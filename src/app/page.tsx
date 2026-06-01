@@ -83,6 +83,9 @@ export default function Home() {
   const [diaData, setDiaData] = useState<DiaData>(createEmptyDiaData(0, now.getMonth() + 1, now.getFullYear(), now.getDate()));
   const [avaliacao, setAvaliacao] = useState<AvaliacaoData>(createEmptyAvaliacaoData(0));
 
+  // Estado para o formulário de adicionar Outro Acto
+  const [novoOutroActo, setNovoOutroActo] = useState<OutroActo>({ inscricao: '', codigo: '', trab: 0 });
+
   // State: Lista de dias preenchidos
   const [diasPreenchidos, setDiasPreenchidos] = useState<Set<number>>(new Set());
   const [todosDias, setTodosDias] = useState<DiaData[]>([]);
@@ -118,8 +121,10 @@ export default function Home() {
             (diaAtual as any).outrosActos = [];
           }
           setDiaData(diaAtual);
+          setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
         } else {
           setDiaData(createEmptyDiaData(info.id!, mes, ano, diaSelecionado));
+          setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
         }
       } else {
         const emptyInfo = createEmptyMedicoInfo(mes, ano);
@@ -128,6 +133,7 @@ export default function Home() {
         setDiasPreenchidos(new Set());
         setAvaliacao(createEmptyAvaliacaoData(0));
         setDiaData(createEmptyDiaData(0, mes, ano, diaSelecionado));
+        setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
       }
     } catch (err) {
       console.error('Erro ao carregar dados:', err);
@@ -288,6 +294,18 @@ export default function Home() {
   // Atualizar campo de avaliação
   const updateAvaliacaoField = (field: keyof AvaliacaoData, value: number | string) => {
     setAvaliacao(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Adicionar um novo Outro Acto à lista
+  const handleAdicionarOutroActo = () => {
+    const inscricao = novoOutroActo.inscricao.trim();
+    const codigo = novoOutroActo.codigo.trim();
+    if (!inscricao && !codigo) return; // precisa de pelo menos um campo preenchido
+    setDiaData(prev => ({
+      ...prev,
+      outrosActos: [...prev.outrosActos, { inscricao, codigo, trab: novoOutroActo.trab }],
+    }));
+    setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 }); // limpar campos
   };
 
   const diasNoMes = getDiasNoMes(mes, ano);
@@ -634,7 +652,7 @@ export default function Home() {
                     </AccordionContent>
                   </AccordionItem>
 
-                  {/* Outros Actos — múltiplas inscrições/códigos */}
+                  {/* Outros Actos — adicionar inscrições/códigos à lista */}
                   <AccordionItem value="outros">
                     <AccordionTrigger className="text-sm font-semibold text-emerald-700 hover:no-underline [&>svg]:shrink-0">
                       Outros Actos
@@ -646,85 +664,95 @@ export default function Home() {
                     </AccordionTrigger>
                     <AccordionContent>
                       <div className="space-y-3">
-                        {diaData.outrosActos.map((acto, idx) => (
-                          <div key={idx} className="relative rounded-lg border border-gray-200 bg-gray-50/50 p-3">
-                            <div className="flex items-start gap-2">
-                              <div className="flex-1 grid grid-cols-3 gap-2">
-                                <div className="space-y-1">
-                                  <Label className="text-xs text-gray-500">Inscrição {idx + 1}</Label>
-                                  <Input
-                                    type="text"
-                                    value={acto.inscricao}
-                                    onChange={e => {
-                                      const updated = [...diaData.outrosActos];
-                                      updated[idx] = { ...updated[idx], inscricao: e.target.value };
-                                      setDiaData(prev => ({ ...prev, outrosActos: updated }));
-                                    }}
-                                    className="h-9"
-                                    placeholder="—"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <Label className="text-xs text-gray-500">Código {idx + 1}</Label>
-                                  <Input
-                                    type="text"
-                                    value={acto.codigo}
-                                    onChange={e => {
-                                      const updated = [...diaData.outrosActos];
-                                      updated[idx] = { ...updated[idx], codigo: e.target.value };
-                                      setDiaData(prev => ({ ...prev, outrosActos: updated }));
-                                    }}
-                                    className="h-9"
-                                    placeholder="—"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <Label className="text-xs text-gray-500">Trab/Horas</Label>
-                                  <Input
-                                    type="number"
-                                    min={0}
-                                    value={acto.trab || ''}
-                                    onChange={e => {
-                                      const updated = [...diaData.outrosActos];
-                                      updated[idx] = { ...updated[idx], trab: parseFloat(e.target.value) || 0 };
-                                      setDiaData(prev => ({ ...prev, outrosActos: updated }));
-                                    }}
-                                    className="h-9 text-center"
-                                    placeholder="0"
-                                  />
-                                </div>
-                              </div>
-                              {diaData.outrosActos.length > 1 && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 shrink-0 text-red-400 hover:text-red-600 hover:bg-red-50"
-                                  onClick={() => {
-                                    const updated = diaData.outrosActos.filter((_, i) => i !== idx);
-                                    setDiaData(prev => ({ ...prev, outrosActos: updated }));
-                                  }}
+                        {/* Campos de entrada + botão adicionar */}
+                        <div className="flex items-end gap-2">
+                          <div className="flex-1 space-y-1">
+                            <Label className="text-xs text-gray-500">Inscrição</Label>
+                            <Input
+                              type="text"
+                              value={novoOutroActo.inscricao}
+                              onChange={e => setNovoOutroActo(prev => ({ ...prev, inscricao: e.target.value }))}
+                              className="h-9"
+                              placeholder="Inscrição"
+                              onKeyDown={e => { if (e.key === 'Enter') handleAdicionarOutroActo(); }}
+                            />
+                          </div>
+                          <div className="flex-1 space-y-1">
+                            <Label className="text-xs text-gray-500">Código</Label>
+                            <Input
+                              type="text"
+                              value={novoOutroActo.codigo}
+                              onChange={e => setNovoOutroActo(prev => ({ ...prev, codigo: e.target.value }))}
+                              className="h-9"
+                              placeholder="Código"
+                              onKeyDown={e => { if (e.key === 'Enter') handleAdicionarOutroActo(); }}
+                            />
+                          </div>
+                          <div className="w-20 space-y-1">
+                            <Label className="text-xs text-gray-500">Horas</Label>
+                            <Input
+                              type="number"
+                              min={0}
+                              value={novoOutroActo.trab || ''}
+                              onChange={e => setNovoOutroActo(prev => ({ ...prev, trab: parseFloat(e.target.value) || 0 }))}
+                              className="h-9 text-center"
+                              placeholder="0"
+                              onKeyDown={e => { if (e.key === 'Enter') handleAdicionarOutroActo(); }}
+                            />
+                          </div>
+                          <Button
+                            type="button"
+                            onClick={handleAdicionarOutroActo}
+                            disabled={!novoOutroActo.inscricao.trim() && !novoOutroActo.codigo.trim()}
+                            className="h-9 w-9 shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg"
+                            size="icon"
+                          >
+                            <Plus className="h-4 w-4" />
+                          </Button>
+                        </div>
+
+                        {/* Lista de actos adicionados */}
+                        {diaData.outrosActos.length > 0 && (
+                          <div className="space-y-1.5">
+                            <div className="text-xs font-medium text-gray-500 px-1">
+                              Itens adicionados ({diaData.outrosActos.length})
+                            </div>
+                            <div className="space-y-1.5">
+                              {diaData.outrosActos.map((acto, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-sm"
                                 >
-                                  <X className="h-4 w-4" />
-                                </Button>
-                              )}
+                                  <span className="font-medium text-emerald-800 min-w-[18px]">{idx + 1}.</span>
+                                  <span className="flex-1 text-gray-700">
+                                    <span className="font-semibold">{acto.inscricao}</span>
+                                    {acto.codigo && (
+                                      <span className="text-gray-400 mx-1">·</span>
+                                    )}
+                                    {acto.codigo && (
+                                      <span>{acto.codigo}</span>
+                                    )}
+                                  </span>
+                                  {acto.trab > 0 && (
+                                    <Badge variant="outline" className="text-xs h-5 border-emerald-300 text-emerald-700">
+                                      {acto.trab}h
+                                    </Badge>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const updated = diaData.outrosActos.filter((_, i) => i !== idx);
+                                      setDiaData(prev => ({ ...prev, outrosActos: updated }));
+                                    }}
+                                    className="shrink-0 h-6 w-6 rounded-full flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              ))}
                             </div>
                           </div>
-                        ))}
-
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="w-full border-dashed border-emerald-300 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-400 gap-1.5"
-                          onClick={() => {
-                            setDiaData(prev => ({
-                              ...prev,
-                              outrosActos: [...prev.outrosActos, { inscricao: '', codigo: '', trab: 0 }],
-                            }));
-                          }}
-                        >
-                          <Plus className="h-4 w-4" />
-                          Adicionar Inscrição / Código
-                        </Button>
+                        )}
                       </div>
                     </AccordionContent>
                   </AccordionItem>
