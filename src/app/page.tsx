@@ -7,10 +7,12 @@ import {
   createEmptyMedicoInfo,
   createEmptyDiaData,
   createEmptyAvaliacaoData,
+  hashPassword,
   type MedicoInfo,
   type DiaData,
   type AvaliacaoData,
   type OutroActo,
+  type UserProfile,
 } from '@/lib/schema';
 import {
   getMedicoInfo,
@@ -22,6 +24,9 @@ import {
   saveAvaliacaoData,
   getMesesGuardados,
   deleteMesData,
+  loginUser,
+  registerUser,
+  getUserById,
 } from '@/lib/db';
 import { exportToExcel, generateFileName, downloadBlob } from '@/lib/excel-export';
 
@@ -63,6 +68,10 @@ import {
   Stethoscope,
   Plus,
   X,
+  LogOut,
+  Eye,
+  EyeOff,
+  Shield,
 } from 'lucide-react';
 
 // ============================================================
@@ -73,12 +82,156 @@ export default function Home() {
   const { toast } = useToast();
   const now = new Date();
 
+  // ============================================================
+  // Auth State
+  // ============================================================
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const [loginUsername, setLoginUsername] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [registerNome, setRegisterNome] = useState('');
+  const [registerUsername, setRegisterUsername] = useState('');
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [registerConfirmPassword, setRegisterConfirmPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showRegisterConfirmPassword, setShowRegisterConfirmPassword] = useState(false);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+
+  // Check localStorage on mount for existing session
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const storedId = localStorage.getItem('obmc_current_user_id');
+        if (storedId) {
+          const userId = parseInt(storedId, 10);
+          const user = await getUserById(userId);
+          if (user) {
+            setCurrentUser(user);
+          } else {
+            localStorage.removeItem('obmc_current_user_id');
+          }
+        }
+      } catch {
+        localStorage.removeItem('obmc_current_user_id');
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    checkSession();
+  }, []);
+
+  // Login handler
+  const handleLogin = async () => {
+    setAuthError('');
+    if (!loginUsername.trim()) {
+      setAuthError('Introduza o nome de utilizador.');
+      return;
+    }
+    if (!loginPassword || !/^\d{6}$/.test(loginPassword)) {
+      setAuthError('A password deve ter exactamente 6 dígitos.');
+      return;
+    }
+    setAuthSubmitting(true);
+    try {
+      const result = await loginUser(loginUsername.trim(), loginPassword);
+      if (result.success && result.user) {
+        setCurrentUser(result.user);
+        localStorage.setItem('obmc_current_user_id', result.user.id!.toString());
+        setLoginUsername('');
+        setLoginPassword('');
+        setAuthError('');
+        toast({
+          title: 'Sessão iniciada',
+          description: `Bem-vindo(a), ${result.user.nomeMedico}!`,
+        });
+      } else {
+        setAuthError(result.error || 'Erro ao fazer login.');
+      }
+    } catch {
+      setAuthError('Erro ao fazer login. Tente novamente.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  // Register handler
+  const handleRegister = async () => {
+    setAuthError('');
+    if (!registerNome.trim()) {
+      setAuthError('Introduza o seu nome completo.');
+      return;
+    }
+    if (!registerUsername.trim()) {
+      setAuthError('Introduza o nome de utilizador.');
+      return;
+    }
+    if (!registerPassword || !/^\d{6}$/.test(registerPassword)) {
+      setAuthError('A password deve ter exactamente 6 dígitos.');
+      return;
+    }
+    if (registerPassword !== registerConfirmPassword) {
+      setAuthError('As passwords não coincidem.');
+      return;
+    }
+    setAuthSubmitting(true);
+    try {
+      const result = await registerUser(registerUsername.trim(), registerPassword, registerNome.trim());
+      if (result.success && result.userId) {
+        const user = await getUserById(result.userId);
+        if (user) {
+          setCurrentUser(user);
+          localStorage.setItem('obmc_current_user_id', user.id!.toString());
+          setRegisterNome('');
+          setRegisterUsername('');
+          setRegisterPassword('');
+          setRegisterConfirmPassword('');
+          setAuthError('');
+          toast({
+            title: 'Conta criada com sucesso',
+            description: `Bem-vindo(a), ${user.nomeMedico}!`,
+          });
+        }
+      } else {
+        setAuthError(result.error || 'Erro ao criar conta.');
+      }
+    } catch {
+      setAuthError('Erro ao criar conta. Tente novamente.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  // Logout handler
+  const handleLogout = () => {
+    localStorage.removeItem('obmc_current_user_id');
+    setCurrentUser(null);
+    setMedicoInfo(createEmptyMedicoInfo(0, now.getMonth() + 1, now.getFullYear()));
+    setDiaSelecionado(now.getDate());
+    setDiaData(createEmptyDiaData(0, now.getMonth() + 1, now.getFullYear(), now.getDate()));
+    setAvaliacao(createEmptyAvaliacaoData(0));
+    setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+    setDiasPreenchidos(new Set());
+    setTodosDias([]);
+    setMesesGuardados([]);
+    toast({
+      title: 'Sessão terminada',
+      description: 'Até logo!',
+    });
+  };
+
+  // ============================================================
+  // App State
+  // ============================================================
+
   // State: Mês/Ano selecionado
   const [mes, setMes] = useState(now.getMonth() + 1);
   const [ano, setAno] = useState(now.getFullYear());
 
   // State: Dados do médico e do dia
-  const [medicoInfo, setMedicoInfo] = useState<MedicoInfo>(createEmptyMedicoInfo(now.getMonth() + 1, now.getFullYear()));
+  const [medicoInfo, setMedicoInfo] = useState<MedicoInfo>(createEmptyMedicoInfo(0, now.getMonth() + 1, now.getFullYear()));
   const [diaSelecionado, setDiaSelecionado] = useState(now.getDate());
   const [diaData, setDiaData] = useState<DiaData>(createEmptyDiaData(0, now.getMonth() + 1, now.getFullYear(), now.getDate()));
   const [avaliacao, setAvaliacao] = useState<AvaliacaoData>(createEmptyAvaliacaoData(0));
@@ -100,9 +253,10 @@ export default function Home() {
 
   // Carregar dados quando o mês/ano muda
   const carregarDados = useCallback(async () => {
+    if (!currentUser?.id) return;
     setLoading(true);
     try {
-      const info = await getMedicoInfo(mes, ano);
+      const info = await getMedicoInfo(currentUser.id!, mes, ano);
       if (info) {
         setMedicoInfo(info);
         const allDias = await getAllDiaData(info.id!);
@@ -127,7 +281,8 @@ export default function Home() {
           setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
         }
       } else {
-        const emptyInfo = createEmptyMedicoInfo(mes, ano);
+        const emptyInfo = createEmptyMedicoInfo(currentUser.id!, mes, ano);
+        emptyInfo.nomeMedico = currentUser.nomeMedico;
         setMedicoInfo(emptyInfo);
         setTodosDias([]);
         setDiasPreenchidos(new Set());
@@ -140,7 +295,7 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }, [mes, ano, diaSelecionado]);
+  }, [mes, ano, diaSelecionado, currentUser?.id]);
 
   useEffect(() => {
     carregarDados();
@@ -148,8 +303,193 @@ export default function Home() {
 
   // Carregar lista de meses guardados
   useEffect(() => {
-    getMesesGuardados().then(setMesesGuardados);
-  }, [mes, ano]);
+    if (currentUser?.id) {
+      getMesesGuardados(currentUser.id!).then(setMesesGuardados);
+    }
+  }, [mes, ano, currentUser?.id]);
+
+  // ============================================================
+  // Auth Loading Screen
+  // ============================================================
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+        <div className="flex flex-col items-center gap-3">
+          <Stethoscope className="h-12 w-12 text-emerald-600 animate-pulse" />
+          <p className="text-emerald-700 font-medium">A carregar...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================
+  // Login / Register Screen
+  // ============================================================
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-100 via-emerald-50 to-teal-100 p-4">
+        <Card className="w-full max-w-md border-emerald-200 shadow-xl bg-white/95 backdrop-blur">
+          <CardHeader className="text-center pb-2">
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
+              <Stethoscope className="h-8 w-8 text-white" />
+            </div>
+            <CardTitle className="text-2xl font-bold text-emerald-800">OBMC</CardTitle>
+            <CardDescription className="text-emerald-600">Resumo Mensal Médicos</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs value={authTab} onValueChange={(v) => { setAuthTab(v as 'login' | 'register'); setAuthError(''); }} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-emerald-50 mb-4">
+                <TabsTrigger value="login" className="text-sm">Entrar</TabsTrigger>
+                <TabsTrigger value="register" className="text-sm">Criar Conta</TabsTrigger>
+              </TabsList>
+
+              {/* Login Tab */}
+              <TabsContent value="login" className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="login-username" className="text-sm font-medium text-gray-700">Nome de Utilizador</Label>
+                  <Input
+                    id="login-username"
+                    type="text"
+                    value={loginUsername}
+                    onChange={e => setLoginUsername(e.target.value)}
+                    placeholder="nome.utilizador"
+                    onKeyDown={e => { if (e.key === 'Enter') handleLogin(); }}
+                    className="h-10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="login-password" className="text-sm font-medium text-gray-700">Password (6 dígitos)</Label>
+                  <div className="relative">
+                    <Input
+                      id="login-password"
+                      type={showLoginPassword ? 'text' : 'password'}
+                      value={loginPassword}
+                      onChange={e => setLoginPassword(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="000000"
+                      maxLength={6}
+                      onKeyDown={e => { if (e.key === 'Enter') handleLogin(); }}
+                      className="h-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword(!showLoginPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                {authError && authTab === 'login' && (
+                  <div className="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    {authError}
+                  </div>
+                )}
+                <Button
+                  onClick={handleLogin}
+                  disabled={authSubmitting}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-10 gap-2"
+                >
+                  <Shield className="h-4 w-4" />
+                  {authSubmitting ? 'A entrar...' : 'Entrar'}
+                </Button>
+              </TabsContent>
+
+              {/* Register Tab */}
+              <TabsContent value="register" className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-nome" className="text-sm font-medium text-gray-700">Nome Completo</Label>
+                  <Input
+                    id="register-nome"
+                    type="text"
+                    value={registerNome}
+                    onChange={e => setRegisterNome(e.target.value)}
+                    placeholder="Dr. / Dra. Nome Completo"
+                    onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+                    className="h-10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-username" className="text-sm font-medium text-gray-700">Nome de Utilizador</Label>
+                  <Input
+                    id="register-username"
+                    type="text"
+                    value={registerUsername}
+                    onChange={e => setRegisterUsername(e.target.value)}
+                    placeholder="nome.utilizador"
+                    onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+                    className="h-10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-password" className="text-sm font-medium text-gray-700">Password (6 dígitos)</Label>
+                  <div className="relative">
+                    <Input
+                      id="register-password"
+                      type={showRegisterPassword ? 'text' : 'password'}
+                      value={registerPassword}
+                      onChange={e => setRegisterPassword(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="000000"
+                      maxLength={6}
+                      onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+                      className="h-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      {showRegisterPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-confirm" className="text-sm font-medium text-gray-700">Confirmar Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="register-confirm"
+                      type={showRegisterConfirmPassword ? 'text' : 'password'}
+                      value={registerConfirmPassword}
+                      onChange={e => setRegisterConfirmPassword(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="000000"
+                      maxLength={6}
+                      onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+                      className="h-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegisterConfirmPassword(!showRegisterConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      {showRegisterConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                {authError && authTab === 'register' && (
+                  <div className="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    {authError}
+                  </div>
+                )}
+                <Button
+                  onClick={handleRegister}
+                  disabled={authSubmitting}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-10 gap-2"
+                >
+                  <Shield className="h-4 w-4" />
+                  {authSubmitting ? 'A criar conta...' : 'Criar Conta'}
+                </Button>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // ============================================================
+  // Main App (Authenticated)
+  // ============================================================
 
   // Navegar mês
   const navegarMes = (direcao: number) => {
@@ -270,13 +610,13 @@ export default function Home() {
   // Eliminar dados do mês
   const handleDeleteMes = async () => {
     try {
-      await deleteMesData(mes, ano);
+      await deleteMesData(currentUser.id!, mes, ano);
       toast({
         title: 'Dados eliminados',
         description: `Os dados de ${MESES_PT[mes - 1]} ${ano} foram eliminados.`,
       });
       await carregarDados();
-      getMesesGuardados().then(setMesesGuardados);
+      getMesesGuardados(currentUser.id!).then(setMesesGuardados);
     } catch (err) {
       toast({
         title: 'Erro ao eliminar',
@@ -324,6 +664,11 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {/* User name display */}
+              <div className="hidden sm:flex items-center gap-1.5 text-sm text-emerald-700 mr-1">
+                <User className="h-3.5 w-3.5" />
+                <span className="font-medium max-w-[120px] truncate">{currentUser.nomeMedico}</span>
+              </div>
               {mesesGuardados.length > 0 && (
                 <Badge variant="secondary" className="text-xs">
                   {mesesGuardados.length} mês{mesesGuardados.length > 1 ? 'es' : ''} guardado{mesesGuardados.length > 1 ? 's' : ''}
@@ -337,6 +682,15 @@ export default function Home() {
               >
                 <Download className="h-4 w-4" />
                 {exporting ? 'A exportar...' : 'Exportar Excel'}
+              </Button>
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                size="sm"
+                className="gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Sair</span>
               </Button>
             </div>
           </div>

@@ -3,9 +3,19 @@
 // Mapeamento exacto do template Excel OBMC.xlsx
 // ============================================================
 
+/** Perfil de utilizador com autenticação local */
+export interface UserProfile {
+  id?: number;
+  username: string;        // Nome de utilizador (único)
+  passwordHash: string;    // Hash SHA-256 da password de 6 dígitos
+  nomeMedico: string;      // Nome completo (pré-preenchido no formulário)
+  criadoEm: number;        // Timestamp de criação
+}
+
 /** Informações do cabeçalho do formulário (Linhas 4-6 do Excel) */
 export interface MedicoInfo {
   id?: number;
+  userId: number;           // FK para UserProfile — separa dados por utilizador
   nomeMedico: string;        // Célula B4 (Col B, Row 4) - Nome do Médico
   especialidade: string;     // Célula H4 (Col H, Row 4) - Especialidade pretendida
   mes: number;               // Célula O4 (Col O, Row 4) - Mês (1-12)
@@ -173,9 +183,10 @@ export function createEmptyDiaData(medicoInfoId: number, mes: number, ano: numbe
 }
 
 /** Cria um MedicoInfo vazio */
-export function createEmptyMedicoInfo(mes?: number, ano?: number): MedicoInfo {
+export function createEmptyMedicoInfo(userId: number, mes?: number, ano?: number): MedicoInfo {
   const now = new Date();
   return {
+    userId,
     nomeMedico: '',
     especialidade: '',
     mes: mes || now.getMonth() + 1,
@@ -212,4 +223,13 @@ export function createEmptyAvaliacaoData(medicoInfoId: number): AvaliacaoData {
 /** Número de dias num mês/ano */
 export function getDiasNoMes(mes: number, ano: number): number {
   return new Date(ano, mes, 0).getDate();
+}
+
+/** Gera hash SHA-256 de uma string (para passwords) */
+export async function hashPassword(password: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password + '_obmc_salt_2025');
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
