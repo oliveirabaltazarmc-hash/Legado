@@ -19,6 +19,35 @@ class OBMCDatabase extends Dexie {
       diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
       avaliacaoData: '++id, medicoInfoId',
     });
+
+    // v2: migra outrosActos de campos planos para array
+    this.version(2).stores({
+      medicoInfo: '++id, mes, ano, [mes+ano]',
+      diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
+      avaliacaoData: '++id, medicoInfoId',
+    }).upgrade(tx => {
+      // Migrar dados antigos: campos planos → array outrosActos[]
+      const table = tx.table<DiaData & { outrosActos_Inscricao?: string; outrosActos_Codigo?: string; outrosActos_Trab?: number }>('diaData');
+      return table.toCollection().modify(row => {
+        if (!row.outrosActos || !Array.isArray(row.outrosActos)) {
+          const inscricao = (row as any).outrosActos_Inscricao || '';
+          const codigo = (row as any).outrosActos_Codigo || '';
+          const trab = (row as any).outrosActos_Trab || 0;
+          
+          // Só cria entrada se houver dados
+          if (inscricao || codigo || trab) {
+            row.outrosActos = [{ inscricao, codigo, trab }];
+          } else {
+            row.outrosActos = [];
+          }
+          
+          // Limpar campos antigos
+          delete (row as any).outrosActos_Inscricao;
+          delete (row as any).outrosActos_Codigo;
+          delete (row as any).outrosActos_Trab;
+        }
+      });
+    });
   }
 }
 

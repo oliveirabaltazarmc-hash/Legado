@@ -53,10 +53,15 @@ export interface DiaData {
   preTriagem_NumHoras: number;     // Col P - N.º Horas
   preTriagem_NumDTria: number;     // Col Q - N.º D Tria
 
-  // Outros Actos (Cols R-T)
-  outrosActos_Inscricao: string;    // Col R - Inscrição (texto)
-  outrosActos_Codigo: string;       // Col S - Código (texto)
-  outrosActos_Trab: number;         // Col T - Trab/Horas
+  // Outros Actos (Cols R-T) — suporta múltiplas inscrições/códigos
+  outrosActos: OutroActo[];
+}
+
+/** Cada entrada individual de Outros Actos */
+export interface OutroActo {
+  inscricao: string;   // Col R - Inscrição (texto)
+  codigo: string;      // Col S - Código (texto)
+  trab: number;        // Col T - Trab/Horas
 }
 
 /** Avaliação (Colunas U-V, Linhas 10-38) */
@@ -114,9 +119,7 @@ export const EXCEL_COLUMN_MAP = {
   turnosResidencia_FimSemana: 15,   // Col O
   preTriagem_NumHoras: 16,          // Col P
   preTriagem_NumDTria: 17,          // Col Q
-  outrosActos_Inscricao: 18,        // Col R
-  outrosActos_Codigo: 19,           // Col S
-  outrosActos_Trab: 20,             // Col T
+  // Outros Actos: cols 18-20 são preenchidos a partir do array outrosActos[]
 } as const;
 
 /** Cálculo da linha Excel para um dado dia: Dia 1 = Row 10 */
@@ -140,13 +143,6 @@ export const DIA_NUMERIC_FIELDS: (keyof DiaData)[] = [
   'turnosResidencia_FimSemana',
   'preTriagem_NumHoras',
   'preTriagem_NumDTria',
-  'outrosActos_Trab',
-];
-
-/** Campos de texto do DiaData */
-export const DIA_TEXT_FIELDS: (keyof DiaData)[] = [
-  'outrosActos_Inscricao',
-  'outrosActos_Codigo',
 ];
 
 /** Cria um DiaData vazio */
@@ -172,9 +168,7 @@ export function createEmptyDiaData(medicoInfoId: number, mes: number, ano: numbe
     turnosResidencia_FimSemana: 0,
     preTriagem_NumHoras: 0,
     preTriagem_NumDTria: 0,
-    outrosActos_Inscricao: '',
-    outrosActos_Codigo: '',
-    outrosActos_Trab: 0,
+    outrosActos: [],
   };
 }
 

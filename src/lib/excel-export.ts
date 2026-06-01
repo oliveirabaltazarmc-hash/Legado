@@ -4,7 +4,7 @@
 // ============================================================
 
 import ExcelJS from 'exceljs';
-import type { MedicoInfo, DiaData, AvaliacaoData } from './schema';
+import type { MedicoInfo, DiaData, AvaliacaoData, OutroActo } from './schema';
 import { DIA_ROW_OFFSET, MESES_PT } from './schema';
 
 /** Mapeamento dos campos de avaliação para linhas Excel (Col V) */
@@ -150,12 +150,15 @@ function fillDailyData(ws: ExcelJS.Worksheet, diasData: DiaData[]): void {
     setNumericCell(ws, row, 16, dia.preTriagem_NumHoras);
     // Col Q (17): N.º D Tria
     setNumericCell(ws, row, 17, dia.preTriagem_NumDTria);
-    // Col R (18): Inscrição (Outros Actos) - texto
-    setTextCell(ws, row, 18, dia.outrosActos_Inscricao);
-    // Col S (19): Código - texto
-    setTextCell(ws, row, 19, dia.outrosActos_Codigo);
-    // Col T (20): Trab/Horas
-    setNumericCell(ws, row, 20, dia.outrosActos_Trab);
+    // Col R (18): Inscrição (Outros Actos) — concatena múltiplas com " / "
+    const inscricoes = dia.outrosActos.map(o => o.inscricao).filter(Boolean);
+    setTextCell(ws, row, 18, inscricoes.join(' / '));
+    // Col S (19): Código — concatena múltiplas com " / "
+    const codigos = dia.outrosActos.map(o => o.codigo).filter(Boolean);
+    setTextCell(ws, row, 19, codigos.join(' / '));
+    // Col T (20): Trab/Horas — soma de todas as entradas
+    const totalTrab = dia.outrosActos.reduce((sum, o) => sum + (o.trab || 0), 0);
+    setNumericCell(ws, row, 20, totalTrab);
   }
 }
 
