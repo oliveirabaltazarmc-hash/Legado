@@ -7,7 +7,6 @@ import {
   createEmptyMedicoInfo,
   createEmptyDiaData,
   createEmptyAvaliacaoData,
-  hashPassword,
   type MedicoInfo,
   type DiaData,
   type AvaliacaoData,
@@ -15,6 +14,7 @@ import {
   type UserProfile,
 } from '@/lib/schema';
 import {
+  initDb,
   getMedicoInfo,
   saveMedicoInfo,
   getDiaData,
@@ -104,15 +104,8 @@ export default function Home() {
   useEffect(() => {
     const checkSession = async () => {
       try {
-        // Garantir que a BD está aberta e operacional
-        const { db } = await import('@/lib/db');
-        try {
-          await db.open();
-        } catch {
-          // BD corrompida — apagar e recriar
-          await db.delete();
-          await db.open();
-        }
+        // Inicializar a BD de forma segura
+        await initDb();
         
         const storedId = localStorage.getItem('obmc_current_user_id');
         if (storedId) {

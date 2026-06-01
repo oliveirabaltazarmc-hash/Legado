@@ -5,7 +5,6 @@
 
 import Dexie, { type Table } from 'dexie';
 import type { UserProfile, MedicoInfo, DiaData, AvaliacaoData } from './schema';
-import { hashPassword } from './schema';
 
 class OBMCDatabase extends Dexie {
   users!: Table<UserProfile, number>;
@@ -64,31 +63,74 @@ class OBMCDatabase extends Dexie {
   }
 }
 
-export const db = new OBMCDatabase();
+// Singleton — só criado no client
+let _db: OBMCDatabase | null = null;
 
-// Tentar abrir a BD; se falhar (corrupção/migração), apagar e recriar
-db.open().catch(async (err) => {
-  console.warn('Erro ao abrir BD, a recriar:', err);
-  await db.delete();
-  // Reabrir — o construtor já definiu os schemas
-  window.location.reload();
+/** Retorna a instância da BD (só no client) */
+export function getDb(): OBMCDatabase {
+  if (!_db) {
+    _db = new OBMCDatabase();
+  }
+  return _db;
+}
+
+/** Inicializa a BD de forma segura (só no client) */
+export async function initDb(): Promise<OBMCDatabase> {
+  const database = getDb();
+  try {
+    await database.open();
+  } catch (err) {
+    console.warn('Erro ao abrir BD, a recriar:', err);
+    try {
+      await database.delete();
+      await database.open();
+    } catch {
+      // Último recurso: recarregar a página
+      if (typeof window !== 'undefined') {
+        window.location.reload();
+      }
+    }
+  }
+  return database;
+}
+
+/** Alias para compatibilidade */
+export const db = new Proxy({} as OBMCDatabase, {
+  get(_target, prop, receiver) {
+    const database = getDb();
+    const value = Reflect.get(database, prop, receiver);
+    if (typeof value === 'function') {
+      return value.bind(database);
+    }
+    return value;
+  },
 });
 
 // ============================================================
 // Operações de Utilizador (Login / Registo)
 // ============================================================
 
+/** Hash SHA-256 de uma password (só no client) */
+async function hashPasswordLocal(password: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password + '_obmc_salt_2025');
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** Registar novo utilizador. Retorna o ID ou -1 se username já existe */
 export async function registerUser(username: string, password: string, nomeMedico: string): Promise<{ success: boolean; userId?: number; error?: string }> {
-  const existing = await db.users.where({ username }).first();
+  const database = getDb();
+  const existing = await database.users.where({ username }).first();
   if (existing) {
     return { success: false, error: 'Este nome de utilizador já existe.' };
   }
   if (password.length !== 6 || !/^\d{6}$/.test(password)) {
     return { success: false, error: 'A password deve ter exactamente 6 dígitos.' };
   }
-  const passwordHash = await hashPassword(password);
-  const userId = await db.users.add({
+  const passwordHash = await hashPasswordLocal(password);
+  const userId = await database.users.add({
     username,
     passwordHash,
     nomeMedico,
@@ -99,11 +141,12 @@ export async function registerUser(username: string, password: string, nomeMedic
 
 /** Fazer login. Retorna o perfil ou erro */
 export async function loginUser(username: string, password: string): Promise<{ success: boolean; user?: UserProfile; error?: string }> {
-  const user = await db.users.where({ username }).first();
+  const database = getDb();
+  const user = await database.users.where({ username }).first();
   if (!user) {
     return { success: false, error: 'Utilizador não encontrado.' };
   }
-  const passwordHash = await hashPassword(password);
+  const passwordHash = await hashPasswordLocal(password);
   if (user.passwordHash !== passwordHash) {
     return { success: false, error: 'Password incorrecta.' };
   }
@@ -112,12 +155,14 @@ export async function loginUser(username: string, password: string): Promise<{ s
 
 /** Obter perfil de utilizador por ID */
 export async function getUserById(userId: number): Promise<UserProfile | undefined> {
-  return db.users.get(userId);
+  const database = getDb();
+  return database.users.get(userId);
 }
 
 /** Obter todos os utilizadores (para lista) */
 export async function getAllUsers(): Promise<UserProfile[]> {
-  return db.users.toArray();
+  const database = getDb();
+  return database.users.toArray();
 }
 
 // ============================================================
@@ -126,72 +171,80 @@ export async function getAllUsers(): Promise<UserProfile[]> {
 
 /** Guardar ou actualizar informações do médico para um mês/ano */
 export async function saveMedicoInfo(info: MedicoInfo): Promise<number> {
+  const database = getDb();
   if (info.id) {
-    await db.medicoInfo.update(info.id, info);
+    await database.medicoInfo.update(info.id, info);
     return info.id;
   }
   // Verificar se já existe para este userId/mês/ano
-  const existing = await db.medicoInfo.where({ userId: info.userId, mes: info.mes, ano: info.ano }).first();
+  const existing = await database.medicoInfo.where({ userId: info.userId, mes: info.mes, ano: info.ano }).first();
   if (existing) {
-    await db.medicoInfo.update(existing.id!, { ...info, id: existing.id });
+    await database.medicoInfo.update(existing.id!, { ...info, id: existing.id });
     return existing.id!;
   }
-  return db.medicoInfo.add(info);
+  return database.medicoInfo.add(info);
 }
 
 /** Obter informações do médico para um mês/ano do utilizador actual */
 export async function getMedicoInfo(userId: number, mes: number, ano: number): Promise<MedicoInfo | undefined> {
-  return db.medicoInfo.where({ userId, mes, ano }).first();
+  const database = getDb();
+  return database.medicoInfo.where({ userId, mes, ano }).first();
 }
 
 /** Guardar dados de um dia */
 export async function saveDiaData(dia: DiaData): Promise<number> {
+  const database = getDb();
   if (dia.id) {
-    await db.diaData.update(dia.id, dia);
+    await database.diaData.update(dia.id, dia);
     return dia.id;
   }
-  const existing = await db.diaData
+  const existing = await database.diaData
     .where({ medicoInfoId: dia.medicoInfoId, dia: dia.dia })
     .first();
   if (existing) {
-    await db.diaData.update(existing.id!, { ...dia, id: existing.id });
+    await database.diaData.update(existing.id!, { ...dia, id: existing.id });
     return existing.id!;
   }
-  return db.diaData.add(dia);
+  return database.diaData.add(dia);
 }
 
 /** Obter dados de um dia específico */
 export async function getDiaData(medicoInfoId: number, dia: number): Promise<DiaData | undefined> {
-  return db.diaData.where({ medicoInfoId, dia }).first();
+  const database = getDb();
+  return database.diaData.where({ medicoInfoId, dia }).first();
 }
 
 /** Obter todos os dados do mês */
 export async function getAllDiaData(medicoInfoId: number): Promise<DiaData[]> {
-  return db.diaData.where({ medicoInfoId }).sortBy('dia');
+  const database = getDb();
+  return database.diaData.where({ medicoInfoId }).sortBy('dia');
 }
 
 /** Guardar dados de avaliação */
 export async function saveAvaliacaoData(avaliacao: AvaliacaoData): Promise<number> {
+  const database = getDb();
   if (avaliacao.id) {
-    await db.avaliacaoData.update(avaliacao.id, avaliacao);
+    await database.avaliacaoData.update(avaliacao.id, avaliacao);
     return avaliacao.id;
   }
-  const existing = await db.avaliacaoData.where({ medicoInfoId: avaliacao.medicoInfoId }).first();
+  const existing = await database.avaliacaoData.where({ medicoInfoId: avaliacao.medicoInfoId }).first();
   if (existing) {
-    await db.avaliacaoData.update(existing.id!, { ...avaliacao, id: existing.id });
+    await database.avaliacaoData.update(existing.id!, { ...avaliacao, id: existing.id });
     return existing.id!;
   }
-  return db.avaliacaoData.add(avaliacao);
+  return database.avaliacaoData.add(avaliacao);
 }
 
 /** Obter dados de avaliação */
 export async function getAvaliacaoData(medicoInfoId: number): Promise<AvaliacaoData | undefined> {
-  return db.avaliacaoData.where({ medicoInfoId }).first();
+  const database = getDb();
+  return database.avaliacaoData.where({ medicoInfoId }).first();
 }
 
 /** Obter lista de meses/anos com dados guardados para um utilizador */
 export async function getMesesGuardados(userId: number): Promise<{ mes: number; ano: number; nomeMedico: string }[]> {
-  const allInfo = await db.medicoInfo.where({ userId }).toArray();
+  const database = getDb();
+  const allInfo = await database.medicoInfo.where({ userId }).toArray();
   return allInfo.map(info => ({
     mes: info.mes,
     ano: info.ano,
@@ -201,10 +254,11 @@ export async function getMesesGuardados(userId: number): Promise<{ mes: number; 
 
 /** Eliminar todos os dados de um mês/ano */
 export async function deleteMesData(userId: number, mes: number, ano: number): Promise<void> {
+  const database = getDb();
   const info = await getMedicoInfo(userId, mes, ano);
   if (info?.id) {
-    await db.diaData.where({ medicoInfoId: info.id }).delete();
-    await db.avaliacaoData.where({ medicoInfoId: info.id }).delete();
-    await db.medicoInfo.delete(info.id);
+    await database.diaData.where({ medicoInfoId: info.id }).delete();
+    await database.avaliacaoData.where({ medicoInfoId: info.id }).delete();
+    await database.medicoInfo.delete(info.id);
   }
 }
