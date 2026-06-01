@@ -636,15 +636,13 @@ export default function Home() {
 
                   {/* Outros Actos — múltiplas inscrições/códigos */}
                   <AccordionItem value="outros">
-                    <AccordionTrigger className="text-sm font-semibold text-emerald-700 hover:no-underline">
-                      <span className="flex items-center gap-2">
-                        Outros Actos
-                        {diaData.outrosActos.length > 0 && (
-                          <Badge variant="secondary" className="text-xs bg-emerald-100 text-emerald-700 h-5">
-                            {diaData.outrosActos.length}
-                          </Badge>
-                        )}
-                      </span>
+                    <AccordionTrigger className="text-sm font-semibold text-emerald-700 hover:no-underline [&>svg]:shrink-0">
+                      Outros Actos
+                      {diaData.outrosActos.length > 0 && (
+                        <Badge variant="secondary" className="text-xs bg-emerald-100 text-emerald-700 h-5 ml-2">
+                          {diaData.outrosActos.length}
+                        </Badge>
+                      )}
                     </AccordionTrigger>
                     <AccordionContent>
                       <div className="space-y-3">
