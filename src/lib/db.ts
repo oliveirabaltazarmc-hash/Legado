@@ -66,6 +66,14 @@ class OBMCDatabase extends Dexie {
 
 export const db = new OBMCDatabase();
 
+// Tentar abrir a BD; se falhar (corrupção/migração), apagar e recriar
+db.open().catch(async (err) => {
+  console.warn('Erro ao abrir BD, a recriar:', err);
+  await db.delete();
+  // Reabrir — o construtor já definiu os schemas
+  window.location.reload();
+});
+
 // ============================================================
 // Operações de Utilizador (Login / Registo)
 // ============================================================
