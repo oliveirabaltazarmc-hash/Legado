@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBMC - Resumo Mensal Médicos</title>
+<meta name="description" content="Aplicação para registar atividade hospitalar diária e exportar para Excel">
+<meta name="theme-color" content="#059669">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiT0JNQyAtIFJlc3VtbyBNZW5zYWwgTcOpZGljb3MiLCJzaG9ydF9uYW1lIjoiT0JNQyIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZWNmZGY1IiwidGhlbWVfY29sb3IiOiIjMDU5NjY5In0=">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/dexie@3/dist/dexie.js"></script>
+<script src="https://unpkg.com/exceljs@4/dist/exceljs.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+  /* Accordion styles */
+  .acc-item { border-bottom: 1px solid #d1fae5; }
+  .acc-trigger {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; font-size: 0.875rem; font-weight: 600; color: #047857;
+    cursor: pointer; background: none; border: none; text-align: left;
+  }
+  .acc-trigger:hover { color: #065f46; }
+  .acc-trigger svg { transition: transform 0.2s; flex-shrink: 0; }
+  .acc-trigger.open svg { transform: rotate(180deg); }
+  .acc-content { overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; max-height: 0; padding: 0; }
+  .acc-content.open { max-height: 800px; padding-bottom: 12px; }
+  /* Tabs styles */
+  .tab-list { display: grid; grid-template-columns: repeat(4,1fr); background: #ecfdf5; border-radius: 8px; padding: 4px; }
+  .tab-btn {
+    padding: 8px 4px; font-size: 0.8rem; border: none; background: none; cursor: pointer;
+    border-radius: 6px; color: #6b7280; font-weight: 500; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .tab-btn:hover { color: #047857; }
+  .tab-btn.active { background: #fff; color: #047857; box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* Auth tabs */
+  .auth-tab-list { display: grid; grid-template-columns: 1fr 1fr; background: #ecfdf5; border-radius: 8px; padding: 4px; margin-bottom: 16px; }
+  .auth-tab-btn {
+    padding: 8px; font-size: 0.875rem; border: none; background: none; cursor: pointer;
+    border-radius: 6px; color: #6b7280; font-weight: 500; transition: all 0.2s;
+  }
+  .auth-tab-btn.active { background: #fff; color: #047857; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  /* Input styles */
+  .obmc-input {
+    width: 100%; height: 36px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 0.875rem; outline: none; transition: border-color 0.2s;
+  }
+  .obmc-input:focus { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,0.15); }
+  .obmc-input::placeholder { color: #9ca3af; }
+  /* Select */
+  .obmc-select {
+    width: 100%; height: 36px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 0.875rem; outline: none; background: #fff; cursor: pointer;
+  }
+  .obmc-select:focus { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,0.15); }
+  /* Button */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 16px; font-size: 0.875rem; font-weight: 500; border-radius: 6px;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.2s; line-height: 1;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #059669; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #047857; }
+  .btn-outline { background: #fff; color: #047857; border-color: #a7f3d0; }
+  .btn-outline:hover:not(:disabled) { background: #ecfdf5; }
+  .btn-ghost { background: transparent; color: #374151; }
+  .btn-ghost:hover:not(:disabled) { background: #f3f4f6; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+  .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+  .btn-icon { width: 36px; height: 36px; padding: 0; }
+  .btn-icon-sm { width: 32px; height: 32px; padding: 0; }
+  /* Badge */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 8px; font-size: 0.75rem;
+    font-weight: 500; border-radius: 9999px; white-space: nowrap;
+  }
+  .badge-emerald { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+  .badge-outline { background: #fff; color: #047857; border: 1px solid #a7f3d0; }
+  .badge-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  /* Card */
+  .card { background: #fff; border: 1px solid #d1fae5; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .card-header { padding: 16px 20px 8px; }
+  .card-content { padding: 8px 20px 20px; }
+  /* Toast */
+  .toast-container { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    padding: 12px 20px; border-radius: 8px; font-size: 0.875rem; color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: toastIn 0.3s ease;
+    max-width: 360px; display: flex; align-items: flex-start; gap: 8px;
+  }
+  .toast-success { background: #059669; }
+  .toast-error { background: #dc2626; }
+  .toast-info { background: #2563eb; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(100%); } }
+  /* Dialog overlay */
+  .dialog-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+  .dialog-box {
+    background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: scaleIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* Scroll area */
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .scroll-x::-webkit-scrollbar { height: 6px; }
+  .scroll-x::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  /* Mobile save bar */
+  @media (min-width: 640px) { .mobile-save { display: none !important; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ============================================================
+// TEMPLATE BASE64 - Embedded Excel template
+// ============================================================
+var TEMPLATE_BASE64 = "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NeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNeYMNd7PUGPOUGPOUPNvruRfXYk5Q82/vJJ/eyX/+kr+/ZWYM9T8Gyz5V1hizlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjzlBjztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBgztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBiztBizpBtvw0atl5/zOfLvbvl3eePT/OX7/Mv88fH1437xe8/l582bRGs5I2X+bdPm7/UO7+0m1sD/bTeOWtG9PN652JMv6x3rsb0m3rndsz/br2zN2Z/UO8cjulH9c5sTJ/UO/v1yDgnzc7+yn4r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";
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+var MESES_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var DIA_ROW_OFFSET = 9;
+
+var AVALIACAO_ROW_MAP = {
+  pontualidade: 11, assiduidade: 12, disponibilidade: 13, efectividade: 14,
+  trabalhoEquipa: 15, responsabilidade: 16, evolucao: 17, honestidade: 18,
+  rentabilidade: 19, lideranca: 20, diasUCI: 29, numDiasPeriferia: 34
+};
+
+function getDiasNoMes(mes, ano) { return new Date(ano, mes, 0).getDate(); }
+
+function createEmptyDiaData(medicoInfoId, mes, ano, dia) {
+  return {
+    medicoInfoId: medicoInfoId, mes: mes, ano: ano, dia: dia,
+    casosConsultados_CAlta: 0, casosConsultados_Especialista: 0, casosConsultados_FoiInternado: 0,
+    horasObservacao_TurnoAnt: 0, horasObservacao_SeuTurno: 0,
+    traumaEmergencia_Horas: 0, traumaEmergencia_Inscricao: 0,
+    enfermaria_R1: 0, enfermaria_R2: 0, enfermaria_R3: 0, enfermaria_R4: 0, enfermaria_R5: 0,
+    turnosResidencia_Noites: 0, turnosResidencia_FimSemana: 0,
+    preTriagem_NumHoras: 0, preTriagem_NumDTria: 0,
+    outrosActos: []
+  };
+}
+
+function createEmptyMedicoInfo(userId, mes, ano) {
+  var now = new Date();
+  return {
+    userId: userId, nomeMedico: '', especialidade: '',
+    mes: mes || now.getMonth()+1, ano: ano || now.getFullYear(),
+    numOrdemMedicos: '', localRotacao: '', chefeServico: '',
+    internoAno: 1, localPeriferia: ''
+  };
+}
+
+function createEmptyAvaliacaoData(medicoInfoId) {
+  return {
+    medicoInfoId: medicoInfoId,
+    pontualidade: 0, assiduidade: 0, disponibilidade: 0, efectividade: 0,
+    trabalhoEquipa: 0, responsabilidade: 0, evolucao: 0, honestidade: 0,
+    rentabilidade: 0, lideranca: 0, diasUCI: 0, numDiasPeriferia: 0,
+    outros: '', avaliacaoFinal: ''
+  };
+}
+
+async function hashPassword(password) {
+  var encoder = new TextEncoder();
+  var data = encoder.encode(password + '_obmc_salt_2025');
+  var hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  var hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+}
+
+// ============================================================
+// DATABASE (Dexie.js)
+// ============================================================
+var db = new Dexie('OBMCDatabase');
+db.version(1).stores({
+  medicoInfo: '++id, mes, ano, [mes+ano]',
+  diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
+  avaliacaoData: '++id, medicoInfoId'
+});
+db.version(2).stores({
+  medicoInfo: '++id, mes, ano, [mes+ano]',
+  diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
+  avaliacaoData: '++id, medicoInfoId'
+}).upgrade(function(tx) {
+  var table = tx.table('diaData');
+  return table.toCollection().modify(function(row) {
+    if (!row.outrosActos || !Array.isArray(row.outrosActos)) {
+      var inscricao = row.outrosActos_Inscricao || '';
+      var codigo = row.outrosActos_Codigo || '';
+      var trab = row.outrosActos_Trab || 0;
+      if (inscricao || codigo || trab) {
+        row.outrosActos = [{ inscricao: inscricao, codigo: codigo, trab: trab }];
+      } else {
+        row.outrosActos = [];
+      }
+      delete row.outrosActos_Inscricao;
+      delete row.outrosActos_Codigo;
+      delete row.outrosActos_Trab;
+    }
+  });
+});
+db.version(3).stores({
+  users: '++id, &username',
+  medicoInfo: '++id, userId, mes, ano, [userId+mes+ano]',
+  diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
+  avaliacaoData: '++id, medicoInfoId'
+}).upgrade(function(tx) {
+  var medicoTable = tx.table('medicoInfo');
+  return medicoTable.toCollection().modify(function(row) {
+    if (!row.userId) { row.userId = 0; }
+  });
+});
+
+async function initDb() {
+  try { await db.open(); } catch(e) {
+    console.warn('Erro ao abrir BD, a recriar:', e);
+    try { await db.delete(); await db.open(); } catch(e2) { window.location.reload(); }
+  }
+}
+
+async function registerUser(username, password, nomeMedico) {
+  var existing = await db.users.where({ username: username }).first();
+  if (existing) return { success: false, error: 'Este nome de utilizador já existe.' };
+  if (password.length !== 6 || !/^\d{6}$/.test(password))
+    return { success: false, error: 'A password deve ter exactamente 6 dígitos.' };
+  var passwordHash = await hashPassword(password);
+  var userId = await db.users.add({ username: username, passwordHash: passwordHash, nomeMedico: nomeMedico, criadoEm: Date.now() });
+  return { success: true, userId: userId };
+}
+
+async function loginUser(username, password) {
+  var user = await db.users.where({ username: username }).first();
+  if (!user) return { success: false, error: 'Utilizador não encontrado.' };
+  var passwordHash = await hashPassword(password);
+  if (user.passwordHash !== passwordHash) return { success: false, error: 'Password incorrecta.' };
+  return { success: true, user: user };
+}
+
+async function getUserById(userId) { return db.users.get(userId); }
+
+async function saveMedicoInfo(info) {
+  if (info.id) { await db.medicoInfo.update(info.id, info); return info.id; }
+  var existing = await db.medicoInfo.where({ userId: info.userId, mes: info.mes, ano: info.ano }).first();
+  if (existing) { await db.medicoInfo.update(existing.id, Object.assign({}, info, { id: existing.id })); return existing.id; }
+  return db.medicoInfo.add(info);
+}
+
+async function getMedicoInfo(userId, mes, ano) {
+  return db.medicoInfo.where({ userId: userId, mes: mes, ano: ano }).first();
+}
+
+async function saveDiaData(dia) {
+  if (dia.id) { await db.diaData.update(dia.id, dia); return dia.id; }
+  var existing = await db.diaData.where({ medicoInfoId: dia.medicoInfoId, dia: dia.dia }).first();
+  if (existing) { await db.diaData.update(existing.id, Object.assign({}, dia, { id: existing.id })); return existing.id; }
+  return db.diaData.add(dia);
+}
+
+async function getDiaData(medicoInfoId, dia) {
+  return db.diaData.where({ medicoInfoId: medicoInfoId, dia: dia }).first();
+}
+
+async function getAllDiaData(medicoInfoId) {
+  return db.diaData.where({ medicoInfoId: medicoInfoId }).sortBy('dia');
+}
+
+async function saveAvaliacaoData(avaliacao) {
+  if (avaliacao.id) { await db.avaliacaoData.update(avaliacao.id, avaliacao); return avaliacao.id; }
+  var existing = await db.avaliacaoData.where({ medicoInfoId: avaliacao.medicoInfoId }).first();
+  if (existing) { await db.avaliacaoData.update(existing.id, Object.assign({}, avaliacao, { id: existing.id })); return existing.id; }
+  return db.avaliacaoData.add(avaliacao);
+}
+
+async function getAvaliacaoData(medicoInfoId) {
+  return db.avaliacaoData.where({ medicoInfoId: medicoInfoId }).first();
+}
+
+async function getMesesGuardados(userId) {
+  var allInfo = await db.medicoInfo.where({ userId: userId }).toArray();
+  return allInfo.map(function(info){ return { mes: info.mes, ano: info.ano, nomeMedico: info.nomeMedico }; })
+    .sort(function(a,b){ return b.ano - a.ano || b.mes - a.mes; });
+}
+
+async function deleteMesData(userId, mes, ano) {
+  var info = await getMedicoInfo(userId, mes, ano);
+  if (info && info.id) {
+    await db.diaData.where({ medicoInfoId: info.id }).delete();
+    await db.avaliacaoData.where({ medicoInfoId: info.id }).delete();
+    await db.medicoInfo.delete(info.id);
+  }
+}
+
+// ============================================================
+// EXCEL EXPORT (ExcelJS)
+// ============================================================
+function base64ToArrayBuffer(b64) {
+  var binary = atob(b64);
+  var bytes = new Uint8Array(binary.length);
+  for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function setNumericCell(ws, row, col, value) {
+  var cell = ws.getCell(row, col);
+  cell.value = (value !== 0) ? value : null;
+}
+
+function setTextCell(ws, row, col, value) {
+  var cell = ws.getCell(row, col);
+  if (value && value.trim()) cell.value = value;
+}
+
+function fillHeader(ws, info) {
+  ws.getCell(4, 2).value = 'Nome do Médico: ' + info.nomeMedico;
+  ws.getCell(4, 8).value = 'Especialidade pretendida:  ' + info.especialidade;
+  ws.getCell(4, 15).value = 'Mês: ' + MESES_PT[info.mes - 1];
+  ws.getCell(4, 18).value = 'Ano: ' + info.ano.toString();
+  ws.getCell(5, 2).value = 'N.º Ordem Médicos: ' + info.numOrdemMedicos;
+  ws.getCell(5, 6).value = 'Local de rotação: ' + info.localRotacao;
+  ws.getCell(5, 16).value = 'Chefe de serviço / Unidade:  ' + info.chefeServico;
+  var anos = ['1ºano','2ºano','3ºano','4ºano','5ºano'];
+  var anoMarks = anos.map(function(a,i){ return (i+1 === info.internoAno) ? a+' _X_' : a+'___'; }).join('    ');
+  ws.getCell(6, 6).value = 'Interno de:         ' + anoMarks + '   ';
+  ws.getCell(6, 19).value = 'Local de periferia ' + info.localPeriferia;
+}
+
+function fillDailyData(ws, diasData) {
+  for (var d = 0; d < diasData.length; d++) {
+    var dia = diasData[d];
+    var row = DIA_ROW_OFFSET + dia.dia;
+    setNumericCell(ws, row, 2, dia.casosConsultados_CAlta);
+    setNumericCell(ws, row, 3, dia.casosConsultados_Especialista);
+    setNumericCell(ws, row, 4, dia.casosConsultados_FoiInternado);
+    setNumericCell(ws, row, 5, dia.horasObservacao_TurnoAnt);
+    setNumericCell(ws, row, 6, dia.horasObservacao_SeuTurno);
+    setNumericCell(ws, row, 7, dia.traumaEmergencia_Horas);
+    setNumericCell(ws, row, 8, dia.traumaEmergencia_Inscricao);
+    setNumericCell(ws, row, 9, dia.enfermaria_R1);
+    setNumericCell(ws, row, 10, dia.enfermaria_R2);
+    setNumericCell(ws, row, 11, dia.enfermaria_R3);
+    setNumericCell(ws, row, 12, dia.enfermaria_R4);
+    setNumericCell(ws, row, 13, dia.enfermaria_R5);
+    setNumericCell(ws, row, 14, dia.turnosResidencia_Noites);
+    setNumericCell(ws, row, 15, dia.turnosResidencia_FimSemana);
+    setNumericCell(ws, row, 16, dia.preTriagem_NumHoras);
+    setNumericCell(ws, row, 17, dia.preTriagem_NumDTria);
+    var inscricoes = dia.outrosActos.map(function(o){ return o.inscricao; }).filter(Boolean);
+    setTextCell(ws, row, 18, inscricoes.join(' / '));
+    var codigos = dia.outrosActos.map(function(o){ return o.codigo; }).filter(Boolean);
+    setTextCell(ws, row, 19, codigos.join(' / '));
+    var totalTrab = dia.outrosActos.reduce(function(s,o){ return s + (o.trab || 0); }, 0);
+    setNumericCell(ws, row, 20, totalTrab);
+  }
+}
+
+function fillAvaliacao(ws, avaliacao) {
+  var colV = 22;
+  for (var key in AVALIACAO_ROW_MAP) {
+    var row = AVALIACAO_ROW_MAP[key];
+    var value = avaliacao[key];
+    if (typeof value === 'number') setNumericCell(ws, row, colV, value);
+  }
+  setTextCell(ws, 36, colV, avaliacao.outros);
+  setTextCell(ws, 38, colV, avaliacao.avaliacaoFinal);
+}
+
+async function exportToExcel(medicoInfo, diasData, avaliacao) {
+  var arrayBuffer = base64ToArrayBuffer(TEMPLATE_BASE64);
+  var workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(arrayBuffer);
+  var worksheet = workbook.worksheets[0];
+  if (!worksheet) throw new Error('O template não contém nenhuma folha de cálculo.');
+  fillHeader(worksheet, medicoInfo);
+  fillDailyData(worksheet, diasData);
+  if (avaliacao) fillAvaliacao(worksheet, avaliacao);
+  var outBuffer = await workbook.xlsx.writeBuffer();
+  return new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+function generateFileName(medicoInfo) {
+  var mesNome = MESES_PT[medicoInfo.mes - 1];
+  var nome = medicoInfo.nomeMedico.replace(/\s+/g, '_') || 'Medico';
+  return 'OBMC_' + nome + '_' + mesNome + '_' + medicoInfo.ano + '.xlsx';
+}
+
+function downloadBlob(blob, fileName) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+</script>
+
+<script type="text/babel">
+// ============================================================
+// REACT APP
+// ============================================================
+const { useState, useEffect, useCallback, useRef } = React;
+
+// --- SVG Icon Components ---
+const IconStethoscope = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+    <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+    <circle cx="20" cy="10" r="2"/>
+  </svg>
+);
+const IconChevronLeft = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m15 18-6-6 6-6"/>
+  </svg>
+);
+const IconChevronRight = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m9 18 6-6-6-6"/>
+  </svg>
+);
+const IconChevronDown = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m6 9 6 6 6-6"/>
+  </svg>
+);
+const IconSave = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+  </svg>
+);
+const IconDownload = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>
+);
+const IconLogOut = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </svg>
+);
+const IconUser = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+  </svg>
+);
+const IconCalendar = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+  </svg>
+);
+const IconClipboard = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+  </svg>
+);
+const IconFileSheet = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>
+  </svg>
+);
+const IconTrash = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+  </svg>
+);
+const IconPlus = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+);
+const IconX = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </svg>
+);
+const IconCheck = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+);
+const IconAlertTriangle = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </svg>
+);
+const IconEye = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+  </svg>
+);
+const IconEyeOff = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>
+  </svg>
+);
+const IconShield = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+  </svg>
+);
+
+// --- Toast Component ---
+function ToastContainer({ toasts, removeToast }) {
+  return (
+    <div className="toast-container">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast toast-${t.type || 'success'}`}
+          style={{ animation: t.removing ? 'toastOut 0.3s ease forwards' : undefined }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{t.title}</div>
+            {t.description && <div style={{ fontSize: '0.8rem', opacity: 0.9, marginTop: 2 }}>{t.description}</div>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// --- Accordion Component ---
+function AccordionSection({ id, title, badge, children, defaultOpen = true }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="acc-item">
+      <button className={`acc-trigger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {title}
+          {badge ? <span className="badge badge-emerald">{badge}</span> : null}
+        </span>
+        <IconChevronDown />
+      </button>
+      <div className={`acc-content ${open ? 'open' : ''}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// --- Confirm Dialog ---
+function ConfirmDialog({ open, title, description, onConfirm, onCancel }) {
+  if (!open) return null;
+  return (
+    <div className="dialog-overlay" onClick={onCancel}>
+      <div className="dialog-box" onClick={e => e.stopPropagation()}>
+        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1f2937', marginBottom: 8 }}>{title}</h3>
+        <p style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: 20, lineHeight: 1.5 }}>{description}</p>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button className="btn btn-outline" onClick={onCancel}>Cancelar</button>
+          <button className="btn btn-danger" onClick={onConfirm}>Eliminar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MAIN APP
+// ============================================================
+function App() {
+  const now = new Date();
+  const [toasts, setToasts] = useState([]);
+  const toastIdRef = useRef(0);
+
+  const addToast = useCallback((title, description, type = 'success') => {
+    const id = ++toastIdRef.current;
+    setToasts(prev => [...prev, { id, title, description, type }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3500);
+  }, []);
+
+  // Auth State
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authTab, setAuthTab] = useState('login');
+  const [loginUsername, setLoginUsername] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [registerNome, setRegisterNome] = useState('');
+  const [registerUsername, setRegisterUsername] = useState('');
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [registerConfirmPassword, setRegisterConfirmPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showRegisterConfirmPassword, setShowRegisterConfirmPassword] = useState(false);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+
+  // App State
+  const [mes, setMes] = useState(now.getMonth() + 1);
+  const [ano, setAno] = useState(now.getFullYear());
+  const [medicoInfo, setMedicoInfo] = useState(createEmptyMedicoInfo(0, now.getMonth()+1, now.getFullYear()));
+  const [diaSelecionado, setDiaSelecionado] = useState(now.getDate());
+  const [diaData, setDiaData] = useState(createEmptyDiaData(0, now.getMonth()+1, now.getFullYear(), now.getDate()));
+  const [avaliacao, setAvaliacao] = useState(createEmptyAvaliacaoData(0));
+  const [novoOutroActo, setNovoOutroActo] = useState({ inscricao: '', codigo: '', trab: 0 });
+  const [diasPreenchidos, setDiasPreenchidos] = useState(new Set());
+  const [todosDias, setTodosDias] = useState([]);
+  const [mesesGuardados, setMesesGuardados] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('diario');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  // Check session on mount
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        await initDb();
+        const storedId = localStorage.getItem('obmc_current_user_id');
+        if (storedId) {
+          const userId = parseInt(storedId, 10);
+          const user = await getUserById(userId);
+          if (user) setCurrentUser(user);
+          else localStorage.removeItem('obmc_current_user_id');
+        }
+      } catch(e) {
+        localStorage.removeItem('obmc_current_user_id');
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    checkSession();
+  }, []);
+
+  // Login
+  const handleLogin = async () => {
+    setAuthError('');
+    if (!loginUsername.trim()) { setAuthError('Introduza o nome de utilizador.'); return; }
+    if (!loginPassword || !/^\d{6}$/.test(loginPassword)) { setAuthError('A password deve ter exactamente 6 dígitos.'); return; }
+    setAuthSubmitting(true);
+    try {
+      const result = await loginUser(loginUsername.trim(), loginPassword);
+      if (result.success && result.user) {
+        setCurrentUser(result.user);
+        localStorage.setItem('obmc_current_user_id', result.user.id.toString());
+        setLoginUsername(''); setLoginPassword(''); setAuthError('');
+        addToast('Sessão iniciada', 'Bem-vindo(a), ' + result.user.nomeMedico + '!');
+      } else {
+        setAuthError(result.error || 'Erro ao fazer login.');
+      }
+    } catch(e) {
+      setAuthError('Erro ao fazer login. Tente novamente.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  // Register
+  const handleRegister = async () => {
+    setAuthError('');
+    if (!registerNome.trim()) { setAuthError('Introduza o seu nome completo.'); return; }
+    if (!registerUsername.trim()) { setAuthError('Introduza o nome de utilizador.'); return; }
+    if (!registerPassword || !/^\d{6}$/.test(registerPassword)) { setAuthError('A password deve ter exactamente 6 dígitos.'); return; }
+    if (registerPassword !== registerConfirmPassword) { setAuthError('As passwords não coincidem.'); return; }
+    setAuthSubmitting(true);
+    try {
+      const result = await registerUser(registerUsername.trim(), registerPassword, registerNome.trim());
+      if (result.success && result.userId) {
+        const user = await getUserById(result.userId);
+        if (user) {
+          setCurrentUser(user);
+          localStorage.setItem('obmc_current_user_id', user.id.toString());
+          setRegisterNome(''); setRegisterUsername(''); setRegisterPassword(''); setRegisterConfirmPassword(''); setAuthError('');
+          addToast('Conta criada com sucesso', 'Bem-vindo(a), ' + user.nomeMedico + '!');
+        }
+      } else {
+        setAuthError(result.error || 'Erro ao criar conta.');
+      }
+    } catch(e) {
+      setAuthError('Erro ao criar conta. Tente novamente.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem('obmc_current_user_id');
+    setCurrentUser(null);
+    setMedicoInfo(createEmptyMedicoInfo(0, now.getMonth()+1, now.getFullYear()));
+    setDiaSelecionado(now.getDate());
+    setDiaData(createEmptyDiaData(0, now.getMonth()+1, now.getFullYear(), now.getDate()));
+    setAvaliacao(createEmptyAvaliacaoData(0));
+    setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+    setDiasPreenchidos(new Set()); setTodosDias([]); setMesesGuardados([]);
+    addToast('Sessão terminada', 'Até logo!');
+  };
+
+  // Load data
+  const carregarDados = useCallback(async () => {
+    if (!currentUser?.id) return;
+    setLoading(true);
+    try {
+      const info = await getMedicoInfo(currentUser.id, mes, ano);
+      if (info) {
+        setMedicoInfo(info);
+        const allDias = await getAllDiaData(info.id);
+        setTodosDias(allDias);
+        setDiasPreenchidos(new Set(allDias.map(d => d.dia)));
+        const aval = await getAvaliacaoData(info.id);
+        if (aval) setAvaliacao(aval);
+        else setAvaliacao(createEmptyAvaliacaoData(info.id));
+        const diaAtual = await getDiaData(info.id, diaSelecionado);
+        if (diaAtual) {
+          if (!diaAtual.outrosActos) diaAtual.outrosActos = [];
+          setDiaData(diaAtual);
+          setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+        } else {
+          setDiaData(createEmptyDiaData(info.id, mes, ano, diaSelecionado));
+          setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+        }
+      } else {
+        const emptyInfo = createEmptyMedicoInfo(currentUser.id, mes, ano);
+        emptyInfo.nomeMedico = currentUser.nomeMedico;
+        setMedicoInfo(emptyInfo);
+        setTodosDias([]); setDiasPreenchidos(new Set());
+        setAvaliacao(createEmptyAvaliacaoData(0));
+        setDiaData(createEmptyDiaData(0, mes, ano, diaSelecionado));
+        setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+      }
+    } catch(e) { console.error('Erro ao carregar dados:', e); }
+    finally { setLoading(false); }
+  }, [mes, ano, diaSelecionado, currentUser?.id]);
+
+  useEffect(() => { carregarDados(); }, [carregarDados]);
+  useEffect(() => {
+    if (currentUser?.id) getMesesGuardados(currentUser.id).then(setMesesGuardados);
+  }, [mes, ano, currentUser?.id]);
+
+  // Navigation
+  const navegarMes = (dir) => {
+    let nm = mes + dir, na = ano;
+    if (nm < 1) { nm = 12; na--; }
+    if (nm > 12) { nm = 1; na++; }
+    setMes(nm); setAno(na); setDiaSelecionado(1);
+  };
+
+  // Save handlers
+  const handleSaveMedicoInfo = async () => {
+    setSaving(true);
+    try {
+      const id = await saveMedicoInfo(medicoInfo);
+      setMedicoInfo(prev => ({ ...prev, id }));
+      addToast('Informações guardadas', 'Os dados do médico foram guardados com sucesso.');
+      await carregarDados();
+    } catch(e) {
+      addToast('Erro ao guardar', 'Não foi possível guardar os dados.', 'error');
+    } finally { setSaving(false); }
+  };
+
+  const handleSaveDia = async () => {
+    setSaving(true);
+    try {
+      const infoId = medicoInfo.id || (await saveMedicoInfo(medicoInfo));
+      if (!medicoInfo.id) setMedicoInfo(prev => ({ ...prev, id: infoId }));
+      await saveDiaData({ ...diaData, medicoInfoId: infoId });
+      addToast('Dia ' + diaSelecionado + ' guardado', 'Os dados do dia foram guardados com sucesso.');
+      await carregarDados();
+    } catch(e) {
+      addToast('Erro ao guardar', 'Não foi possível guardar os dados do dia.', 'error');
+    } finally { setSaving(false); }
+  };
+
+  const handleSaveAvaliacao = async () => {
+    setSaving(true);
+    try {
+      const infoId = medicoInfo.id || (await saveMedicoInfo(medicoInfo));
+      if (!medicoInfo.id) setMedicoInfo(prev => ({ ...prev, id: infoId }));
+      await saveAvaliacaoData({ ...avaliacao, medicoInfoId: infoId });
+      addToast('Avaliação guardada', 'Os dados de avaliação foram guardados com sucesso.');
+    } catch(e) {
+      addToast('Erro ao guardar', 'Não foi possível guardar a avaliação.', 'error');
+    } finally { setSaving(false); }
+  };
+
+  const handleExport = async () => {
+    if (!medicoInfo.nomeMedico.trim()) {
+      addToast('Nome do médico obrigatório', 'Preencha o nome do médico antes de exportar.', 'error');
+      return;
+    }
+    setExporting(true);
+    try {
+      let currentInfo = medicoInfo;
+      if (!currentInfo.id) {
+        const id = await saveMedicoInfo(currentInfo);
+        currentInfo = { ...currentInfo, id };
+        setMedicoInfo(currentInfo);
+      }
+      const allDias = await getAllDiaData(currentInfo.id);
+      const aval = await getAvaliacaoData(currentInfo.id);
+      const blob = await exportToExcel(currentInfo, allDias, aval || undefined);
+      const fileName = generateFileName(currentInfo);
+      downloadBlob(blob, fileName);
+      addToast('Ficheiro exportado', fileName + ' foi descarregado com sucesso.');
+    } catch(e) {
+      addToast('Erro na exportação', e.message || 'Não foi possível exportar o ficheiro.', 'error');
+    } finally { setExporting(false); }
+  };
+
+  const handleDeleteMes = async () => {
+    setDeleteDialogOpen(false);
+    try {
+      await deleteMesData(currentUser.id, mes, ano);
+      addToast('Dados eliminados', 'Os dados de ' + MESES_PT[mes - 1] + ' ' + ano + ' foram eliminados.');
+      await carregarDados();
+      getMesesGuardados(currentUser.id).then(setMesesGuardados);
+    } catch(e) {
+      addToast('Erro ao eliminar', 'Não foi possível eliminar os dados.', 'error');
+    }
+  };
+
+  const updateDiaField = (field, value) => setDiaData(prev => ({ ...prev, [field]: value }));
+  const updateAvaliacaoField = (field, value) => setAvaliacao(prev => ({ ...prev, [field]: value }));
+
+  const handleAdicionarOutroActo = () => {
+    const inscricao = novoOutroActo.inscricao.trim();
+    const codigo = novoOutroActo.codigo.trim();
+    if (!inscricao && !codigo) return;
+    setDiaData(prev => ({
+      ...prev,
+      outrosActos: [...prev.outrosActos, { inscricao, codigo, trab: novoOutroActo.trab }]
+    }));
+    setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+  };
+
+  const diasNoMes = getDiasNoMes(mes, ano);
+
+  // ============ AUTH LOADING ============
+  if (authLoading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #ecfdf5, #fff, #f0fdfa)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+          <div style={{ color: '#059669', animation: 'pulse 2s infinite' }}><IconStethoscope /></div>
+          <p style={{ color: '#047857', fontWeight: 500 }}>A carregar...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ============ LOGIN / REGISTER ============
+  if (!currentUser) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #d1fae5, #ecfdf5, #ccfbf1)', padding: 16 }}>
+        <div className="card" style={{ width: '100%', maxWidth: 420, boxShadow: '0 25px 50px rgba(0,0,0,0.1)' }}>
+          <div style={{ padding: '24px 24px 0', textAlign: 'center' }}>
+            <div style={{ width: 64, height: 64, borderRadius: 32, background: 'linear-gradient(135deg, #059669, #0d9488)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', boxShadow: '0 4px 12px rgba(5,150,105,0.4)', color: '#fff' }}>
+              <IconStethoscope />
+            </div>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#065f46', marginBottom: 4 }}>OBMC</h1>
+            <p style={{ fontSize: '0.875rem', color: '#059669' }}>Resumo Mensal Médicos</p>
+          </div>
+          <div style={{ padding: '16px 24px 24px' }}>
+            <div className="auth-tab-list">
+              <button className={`auth-tab-btn ${authTab === 'login' ? 'active' : ''}`} onClick={() => { setAuthTab('login'); setAuthError(''); }}>Entrar</button>
+              <button className={`auth-tab-btn ${authTab === 'register' ? 'active' : ''}`} onClick={() => { setAuthTab('register'); setAuthError(''); }}>Criar Conta</button>
+            </div>
+
+            {authTab === 'login' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: 4 }}>Nome de Utilizador</label>
+                  <input className="obmc-input" type="text" value={loginUsername} onChange={e => setLoginUsername(e.target.value)} placeholder="nome.utilizador" onKeyDown={e => e.key === 'Enter' && handleLogin()} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: 4 }}>Password (6 dígitos)</label>
+                  <div style={{ position: 'relative' }}>
+                    <input className="obmc-input" type={showLoginPassword ? 'text' : 'password'} value={loginPassword} onChange={e => setLoginPassword(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="000000" maxLength={6} onKeyDown={e => e.key === 'Enter' && handleLogin()} style={{ paddingRight: 40 }} />
+                    <button type="button" onClick={() => setShowLoginPassword(!showLoginPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+                      {showLoginPassword ? <IconEyeOff /> : <IconEye />}
+                    </button>
+                  </div>
+                </div>
+                {authError && authTab === 'login' && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', padding: '8px 12px', fontSize: '0.875rem', color: '#b91c1c' }}>
+                    <IconAlertTriangle /> {authError}
+                  </div>
+                )}
+                <button className="btn btn-primary" style={{ width: '100%', height: 40, gap: 8 }} onClick={handleLogin} disabled={authSubmitting}>
+                  <IconShield /> {authSubmitting ? 'A entrar...' : 'Entrar'}
+                </button>
+              </div>
+            )}
+
+            {authTab === 'register' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: 4 }}>Nome Completo</label>
+                  <input className="obmc-input" type="text" value={registerNome} onChange={e => setRegisterNome(e.target.value)} placeholder="Dr. / Dra. Nome Completo" onKeyDown={e => e.key === 'Enter' && handleRegister()} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: 4 }}>Nome de Utilizador</label>
+                  <input className="obmc-input" type="text" value={registerUsername} onChange={e => setRegisterUsername(e.target.value)} placeholder="nome.utilizador" onKeyDown={e => e.key === 'Enter' && handleRegister()} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: 4 }}>Password (6 dígitos)</label>
+                  <div style={{ position: 'relative' }}>
+                    <input className="obmc-input" type={showRegisterPassword ? 'text' : 'password'} value={registerPassword} onChange={e => setRegisterPassword(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="000000" maxLength={6} onKeyDown={e => e.key === 'Enter' && handleRegister()} style={{ paddingRight: 40 }} />
+                    <button type="button" onClick={() => setShowRegisterPassword(!showRegisterPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+                      {showRegisterPassword ? <IconEyeOff /> : <IconEye />}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: '#374151', marginBottom: 4 }}>Confirmar Password</label>
+                  <div style={{ position: 'relative' }}>
+                    <input className="obmc-input" type={showRegisterConfirmPassword ? 'text' : 'password'} value={registerConfirmPassword} onChange={e => setRegisterConfirmPassword(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="000000" maxLength={6} onKeyDown={e => e.key === 'Enter' && handleRegister()} style={{ paddingRight: 40 }} />
+                    <button type="button" onClick={() => setShowRegisterConfirmPassword(!showRegisterConfirmPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+                      {showRegisterConfirmPassword ? <IconEyeOff /> : <IconEye />}
+                    </button>
+                  </div>
+                </div>
+                {authError && authTab === 'register' && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', padding: '8px 12px', fontSize: '0.875rem', color: '#b91c1c' }}>
+                    <IconAlertTriangle /> {authError}
+                  </div>
+                )}
+                <button className="btn btn-primary" style={{ width: '100%', height: 40, gap: 8 }} onClick={handleRegister} disabled={authSubmitting}>
+                  <IconShield /> {authSubmitting ? 'A criar conta...' : 'Criar Conta'}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <ToastContainer toasts={toasts} />
+      </div>
+    );
+  }
+
+  // ============ MAIN APP ============
+  const numInput = (value, onChange, placeholder, step) => (
+    <input className="obmc-input" type="number" min={0} step={step}
+      value={value || ''} onChange={e => onChange(parseFloat(e.target.value) || 0)}
+      placeholder={placeholder || '0'} style={{ height: 36, textAlign: 'center' }} />
+  );
+  const intInput = (value, onChange, placeholder) => (
+    <input className="obmc-input" type="number" min={0}
+      value={value || ''} onChange={e => onChange(parseInt(e.target.value) || 0)}
+      placeholder={placeholder || '0'} style={{ height: 36, textAlign: 'center' }} />
+  );
+
+  const fieldCol = (label, inputEl) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <label style={{ fontSize: '0.75rem', color: '#6b7280' }}>{label}</label>
+      {inputEl}
+    </div>
+  );
+
+  // Summary table totals
+  const sumField = (field) => todosDias.reduce((s,d) => s + (d[field] || 0), 0);
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #ecfdf5, #fff, #f0fdfa)' }}>
+      {/* Header */}
+      <header style={{ position: 'sticky', top: 0, zIndex: 50, borderBottom: '1px solid #d1fae5', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(12px)', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+        <div style={{ maxWidth: 896, margin: '0 auto', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ color: '#059669' }}><IconStethoscope /></span>
+            <div>
+              <h1 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#065f46', lineHeight: 1.2 }}>OBMC</h1>
+              <p style={{ fontSize: '0.75rem', color: '#059669', lineHeight: 1.2 }}>Resumo Mensal Médicos</p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.875rem', color: '#047857' }} className="hidden-mobile">
+              <IconUser /> <span style={{ fontWeight: 500, maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{currentUser.nomeMedico}</span>
+            </div>
+            {mesesGuardados.length > 0 && (
+              <span className="badge badge-emerald">{mesesGuardados.length} mês{mesesGuardados.length > 1 ? 'es' : ''} guardado{mesesGuardados.length > 1 ? 's' : ''}</span>
+            )}
+            <button className="btn btn-primary btn-sm" onClick={handleExport} disabled={exporting}>
+              <IconDownload /> {exporting ? 'A exportar...' : 'Exportar Excel'}
+            </button>
+            <button className="btn btn-outline btn-sm" onClick={handleLogout}>
+              <IconLogOut /> <span className="hidden-mobile">Sair</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Month Navigation */}
+      <div style={{ maxWidth: 896, margin: '0 auto', padding: '16px 16px 0' }}>
+        <div className="card">
+          <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <button className="btn btn-ghost btn-icon" onClick={() => navegarMes(-1)}><IconChevronLeft /></button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ color: '#059669' }}><IconCalendar /></span>
+              <div style={{ textAlign: 'center' }}>
+                <span style={{ fontSize: '1.25rem', fontWeight: 700, color: '#065f46' }}>{MESES_PT[mes - 1]}</span>
+                <span style={{ fontSize: '1.25rem', fontWeight: 700, color: '#065f46', marginLeft: 8 }}>{ano}</span>
+              </div>
+              {diasPreenchidos.size > 0 && (
+                <span className="badge badge-emerald">{diasPreenchidos.size}/{diasNoMes} dias</span>
+              )}
+            </div>
+            <button className="btn btn-ghost btn-icon" onClick={() => navegarMes(1)}><IconChevronRight /></button>
+          </div>
+        </div>
+      </div>
+
+      {/* Day Calendar */}
+      <div style={{ maxWidth: 896, margin: '0 auto', padding: '8px 16px 0', display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+        {Array.from({ length: diasNoMes }, (_, i) => i + 1).map(d => {
+          const preenchido = diasPreenchidos.has(d);
+          const isToday = d === now.getDate() && mes === now.getMonth()+1 && ano === now.getFullYear();
+          const isSelected = d === diaSelecionado;
+          let bg = '#f3f4f6', color = '#6b7280', border = 'none', ring = '', scale = '';
+          if (isSelected) { bg = '#059669'; color = '#fff'; border = 'none'; scale = 'scale(1.1)'; }
+          else if (preenchido) { bg = '#d1fae5'; color = '#047857'; border = '1px solid #6ee7b7'; }
+          if (isToday && !isSelected) ring = '2px solid #34d399';
+          return (
+            <button key={d} onClick={() => setDiaSelecionado(d)} style={{
+              width: 32, height: 32, borderRadius: 16, fontSize: '0.75rem', fontWeight: 500,
+              background: bg, color: color, border: border, boxShadow: isSelected ? '0 2px 8px rgba(5,150,105,0.3)' : 'none',
+              transform: scale, transition: 'all 0.2s', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              outline: ring ? 'none' : undefined, outlineOffset: ring ? 2 : undefined, boxShadow: ring ? `0 0 0 ${ring}` : isSelected ? '0 2px 8px rgba(5,150,105,0.3)' : 'none'
+            }}>
+              {preenchido ? <IconCheck /> : d}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Content */}
+      <main style={{ maxWidth: 896, margin: '0 auto', padding: '16px 16px 96px' }}>
+        {/* Tabs */}
+        <div className="tab-list" style={{ marginBottom: 16 }}>
+          {[
+            { key: 'diario', label: 'Diário', icon: <IconClipboard /> },
+            { key: 'medico', label: 'Médico', icon: <IconUser /> },
+            { key: 'avaliacao', label: 'Avaliação', icon: <IconFileSheet /> },
+            { key: 'resumo', label: 'Resumo', icon: <IconCalendar /> }
+          ].map(tab => (
+            <button key={tab.key} className={`tab-btn ${activeTab === tab.key ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab.key)}>
+              <span className="hidden-mobile">{tab.icon}</span> {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* TAB: Diário */}
+        {activeTab === 'diario' && (
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#065f46', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  Dia {diaSelecionado} de {MESES_PT[mes - 1]}
+                </h2>
+                <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: 2 }}>Preencha os dados do dia {diaSelecionado}</p>
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={handleSaveDia} disabled={saving}>
+                <IconSave /> {saving ? 'A guardar...' : 'Guardar'}
+              </button>
+            </div>
+            <div className="card-content">
+              {/* Casos Consultados */}
+              <AccordionSection id="consultas" title="Casos Consultados" defaultOpen={true}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                  {fieldCol('C. Alta', intInput(diaData.casosConsultados_CAlta, v => updateDiaField('casosConsultados_CAlta', v)))}
+                  {fieldCol('Especialista', intInput(diaData.casosConsultados_Especialista, v => updateDiaField('casosConsultados_Especialista', v)))}
+                  {fieldCol('Foi Internado', intInput(diaData.casosConsultados_FoiInternado, v => updateDiaField('casosConsultados_FoiInternado', v)))}
+                </div>
+              </AccordionSection>
+
+              {/* Horas Observação */}
+              <AccordionSection id="observacao" title="Horas de Observação" defaultOpen={true}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+                  {fieldCol('Turno Anterior', numInput(diaData.horasObservacao_TurnoAnt, v => updateDiaField('horasObservacao_TurnoAnt', v), '0', 0.5))}
+                  {fieldCol('Seu Turno', numInput(diaData.horasObservacao_SeuTurno, v => updateDiaField('horasObservacao_SeuTurno', v), '0', 0.5))}
+                </div>
+              </AccordionSection>
+
+              {/* Trauma/Emergência */}
+              <AccordionSection id="trauma" title="Trauma / Emergência" defaultOpen={true}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+                  {fieldCol('Horas', numInput(diaData.traumaEmergencia_Horas, v => updateDiaField('traumaEmergencia_Horas', v), '0', 0.5))}
+                  {fieldCol('Inscrição', intInput(diaData.traumaEmergencia_Inscricao, v => updateDiaField('traumaEmergencia_Inscricao', v)))}
+                </div>
+              </AccordionSection>
+
+              {/* Enfermaria */}
+              <AccordionSection id="enfermaria" title="Enfermaria" defaultOpen={true}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
+                  {['R1','R2','R3','R4','R5'].map(r => fieldCol(r, intInput(diaData['enfermaria_' + r], v => updateDiaField('enfermaria_' + r, v))))}
+                </div>
+              </AccordionSection>
+
+              {/* Turnos Residência */}
+              <AccordionSection id="turnos" title="Turnos Residência" defaultOpen={true}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+                  {fieldCol('Noites', intInput(diaData.turnosResidencia_Noites, v => updateDiaField('turnosResidencia_Noites', v)))}
+                  {fieldCol('Fim de Semana', intInput(diaData.turnosResidencia_FimSemana, v => updateDiaField('turnosResidencia_FimSemana', v)))}
+                </div>
+              </AccordionSection>
+
+              {/* Pré-Triagem */}
+              <AccordionSection id="triagem" title="Pré-Triagem" defaultOpen={true}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+                  {fieldCol('N.º Horas', numInput(diaData.preTriagem_NumHoras, v => updateDiaField('preTriagem_NumHoras', v), '0', 0.5))}
+                  {fieldCol('N.º D Tria', intInput(diaData.preTriagem_NumDTria, v => updateDiaField('preTriagem_NumDTria', v)))}
+                </div>
+              </AccordionSection>
+
+              {/* Outros Actos */}
+              <AccordionSection id="outros" title="Outros Actos" badge={diaData.outrosActos.length > 0 ? diaData.outrosActos.length : undefined} defaultOpen={true}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ fontSize: '0.75rem', color: '#6b7280' }}>Inscrição</label>
+                      <input className="obmc-input" type="text" value={novoOutroActo.inscricao} onChange={e => setNovoOutroActo(prev => ({...prev, inscricao: e.target.value}))} placeholder="Inscrição" onKeyDown={e => e.key === 'Enter' && handleAdicionarOutroActo()} />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <label style={{ fontSize: '0.75rem', color: '#6b7280' }}>Código</label>
+                      <input className="obmc-input" type="text" value={novoOutroActo.codigo} onChange={e => setNovoOutroActo(prev => ({...prev, codigo: e.target.value}))} placeholder="Código" onKeyDown={e => e.key === 'Enter' && handleAdicionarOutroActo()} />
+                    </div>
+                    <div style={{ width: 80 }}>
+                      <label style={{ fontSize: '0.75rem', color: '#6b7280' }}>Horas</label>
+                      <input className="obmc-input" type="number" min={0} value={novoOutroActo.trab || ''} onChange={e => setNovoOutroActo(prev => ({...prev, trab: parseFloat(e.target.value) || 0}))} placeholder="0" style={{ height: 36, textAlign: 'center' }} onKeyDown={e => e.key === 'Enter' && handleAdicionarOutroActo()} />
+                    </div>
+                    <button className="btn btn-primary" style={{ height: 36, width: 36, padding: 0, flexShrink: 0, borderRadius: 8 }} onClick={handleAdicionarOutroActo} disabled={!novoOutroActo.inscricao.trim() && !novoOutroActo.codigo.trim()}>
+                      <IconPlus />
+                    </button>
+                  </div>
+                  {diaData.outrosActos.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 500, color: '#6b7280', paddingLeft: 4 }}>Itens adicionados ({diaData.outrosActos.length})</div>
+                      {diaData.outrosActos.map((acto, idx) => (
+                        <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 8, border: '1px solid #a7f3d0', background: 'rgba(209,250,229,0.6)', padding: '8px 12px', fontSize: '0.875rem' }}>
+                          <span style={{ fontWeight: 600, color: '#065f46', minWidth: 18 }}>{idx + 1}.</span>
+                          <span style={{ flex: 1, color: '#374151' }}>
+                            <span style={{ fontWeight: 600 }}>{acto.inscricao}</span>
+                            {acto.codigo && <span style={{ color: '#9ca3af', margin: '0 4px' }}>·</span>}
+                            {acto.codigo && <span>{acto.codigo}</span>}
+                          </span>
+                          {acto.trab > 0 && <span className="badge badge-outline">{acto.trab}h</span>}
+                          <button type="button" onClick={() => setDiaData(prev => ({...prev, outrosActos: prev.outrosActos.filter((_,i) => i !== idx)}))} style={{ width: 24, height: 24, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f87171', border: 'none', background: 'none', cursor: 'pointer', transition: 'color 0.2s' }}>
+                            <IconX />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </AccordionSection>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: Médico */}
+        {activeTab === 'medico' && (
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#065f46' }}>Informações do Médico</h2>
+                <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: 2 }}>Dados de identificação para o cabeçalho do formulário</p>
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={handleSaveMedicoInfo} disabled={saving}>
+                <IconSave /> {saving ? 'A guardar...' : 'Guardar'}
+              </button>
+            </div>
+            <div className="card-content" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                {fieldCol('Nome do Médico', <input className="obmc-input" value={medicoInfo.nomeMedico} onChange={e => setMedicoInfo(prev => ({...prev, nomeMedico: e.target.value}))} placeholder="Dr. / Dra. ..." />)}
+                {fieldCol('N.º Ordem Médicos', <input className="obmc-input" value={medicoInfo.numOrdemMedicos} onChange={e => setMedicoInfo(prev => ({...prev, numOrdemMedicos: e.target.value}))} placeholder="N.º" />)}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                {fieldCol('Especialidade Pretendida', <input className="obmc-input" value={medicoInfo.especialidade} onChange={e => setMedicoInfo(prev => ({...prev, especialidade: e.target.value}))} placeholder="Ex: Medicina Interna" />)}
+                {fieldCol('Interno de', (
+                  <select className="obmc-select" value={medicoInfo.internoAno} onChange={e => setMedicoInfo(prev => ({...prev, internoAno: parseInt(e.target.value)}))}>
+                    {[1,2,3,4,5].map(a => <option key={a} value={a}>{a}º Ano</option>)}
+                  </select>
+                ))}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                {fieldCol('Local de Rotação', <input className="obmc-input" value={medicoInfo.localRotacao} onChange={e => setMedicoInfo(prev => ({...prev, localRotacao: e.target.value}))} placeholder="Departamento..." />)}
+                {fieldCol('Chefe de Serviço / Unidade', <input className="obmc-input" value={medicoInfo.chefeServico} onChange={e => setMedicoInfo(prev => ({...prev, chefeServico: e.target.value}))} placeholder="Nome do chefe" />)}
+              </div>
+              {fieldCol('Local de Periferia', <input className="obmc-input" value={medicoInfo.localPeriferia} onChange={e => setMedicoInfo(prev => ({...prev, localPeriferia: e.target.value}))} placeholder="Local de periferia (se aplicável)" />)}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: Avaliação */}
+        {activeTab === 'avaliacao' && (
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#065f46' }}>Avaliação</h2>
+                <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: 2 }}>Classificação de 0 a 10 por critério (Coluna V do Excel)</p>
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={handleSaveAvaliacao} disabled={saving}>
+                <IconSave /> {saving ? 'A guardar...' : 'Guardar'}
+              </button>
+            </div>
+            <div className="card-content" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {[
+                { key: 'pontualidade', label: 'Pontualidade' },
+                { key: 'assiduidade', label: 'Assiduidade' },
+                { key: 'disponibilidade', label: 'Disponibilidade' },
+                { key: 'efectividade', label: 'Efectividade' },
+                { key: 'trabalhoEquipa', label: 'Trabalho em Equipa' },
+                { key: 'responsabilidade', label: 'Responsabilidade' },
+                { key: 'evolucao', label: 'Evolução' },
+                { key: 'honestidade', label: 'Honestidade' },
+                { key: 'rentabilidade', label: 'Rentabilidade' },
+                { key: 'lideranca', label: 'Liderança' }
+              ].map(item => (
+                <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <label style={{ width: 160, flexShrink: 0, fontSize: '0.875rem' }}>{item.label}</label>
+                  <input className="obmc-input" type="number" min={0} max={10} step={0.1}
+                    value={avaliacao[item.key] || ''}
+                    onChange={e => updateAvaliacaoField(item.key, parseFloat(e.target.value) || 0)}
+                    style={{ height: 36, width: 96, textAlign: 'center' }} placeholder="0" />
+                  <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>/10</span>
+                </div>
+              ))}
+
+              <div style={{ borderTop: '1px solid #d1fae5', margin: '12px 0' }} />
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                {fieldCol('Dias em UCI', intInput(avaliacao.diasUCI, v => updateAvaliacaoField('diasUCI', v)))}
+                {fieldCol('N.º Dias em Periferia', intInput(avaliacao.numDiasPeriferia, v => updateAvaliacaoField('numDiasPeriferia', v)))}
+              </div>
+              {fieldCol('Outros', <input className="obmc-input" value={avaliacao.outros} onChange={e => updateAvaliacaoField('outros', e.target.value)} placeholder="Observações adicionais" />)}
+              {fieldCol('Avaliação Final', <input className="obmc-input" value={avaliacao.avaliacaoFinal} onChange={e => updateAvaliacaoField('avaliacaoFinal', e.target.value)} placeholder="Avaliação final" />)}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: Resumo */}
+        {activeTab === 'resumo' && (
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#065f46' }}>Resumo de {MESES_PT[mes - 1]} {ano}</h2>
+                <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: 2 }}>Visão geral de todos os dias preenchidos</p>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="btn btn-primary btn-sm" onClick={handleExport} disabled={exporting}>
+                  <IconDownload /> Exportar
+                </button>
+                <button className="btn btn-danger btn-sm" onClick={() => setDeleteDialogOpen(true)}>
+                  <IconTrash /> Eliminar
+                </button>
+              </div>
+            </div>
+            <div className="card-content">
+              {todosDias.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '48px 0', color: '#9ca3af' }}>
+                  <div style={{ opacity: 0.5, marginBottom: 12 }}><IconCalendar /></div>
+                  <p>Nenhum dia preenchido ainda.</p>
+                  <p style={{ fontSize: '0.875rem', marginTop: 4 }}>Vá ao separador "Diário" para começar a registar.</p>
+                </div>
+              ) : (
+                <div className="scroll-x">
+                  <table style={{ width: '100%', fontSize: '0.75rem', borderCollapse: 'collapse', minWidth: 640 }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid #d1fae5', background: '#ecfdf5' }}>
+                        {['Dia','C.Alta','Esp.','Intern.','T.Ant','S.Tur','T.Hr','T.Ins','R1','R2','R3','R4','R5','Noi.','F.S.','P.Hr','P.Tr'].map(h => (
+                          <th key={h} style={{ padding: '8px', textAlign: h === 'Dia' ? 'left' : 'center', fontWeight: 600, color: '#047857', whiteSpace: 'nowrap' }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {todosDias.map(d => (
+                        <tr key={d.dia} style={{ borderBottom: '1px solid #e5e7eb', cursor: 'pointer', background: d.dia === diaSelecionado ? '#ecfdf5' : 'transparent' }}
+                          onClick={() => setDiaSelecionado(d.dia)}
+                          onMouseEnter={e => e.currentTarget.style.background = d.dia === diaSelecionado ? '#ecfdf5' : '#f0fdf4'}
+                          onMouseLeave={e => e.currentTarget.style.background = d.dia === diaSelecionado ? '#ecfdf5' : 'transparent'}>
+                          <td style={{ padding: '6px 8px', fontWeight: 500 }}>{d.dia}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.casosConsultados_CAlta || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.casosConsultados_Especialista || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.casosConsultados_FoiInternado || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.horasObservacao_TurnoAnt || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.horasObservacao_SeuTurno || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.traumaEmergencia_Horas || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.traumaEmergencia_Inscricao || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.enfermaria_R1 || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.enfermaria_R2 || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.enfermaria_R3 || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.enfermaria_R4 || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.enfermaria_R5 || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.turnosResidencia_Noites || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.turnosResidencia_FimSemana || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.preTriagem_NumHoras || ''}</td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>{d.preTriagem_NumDTria || ''}</td>
+                        </tr>
+                      ))}
+                      <tr style={{ borderTop: '2px solid #6ee7b7', background: '#ecfdf5', fontWeight: 700 }}>
+                        <td style={{ padding: '8px' }}>Total</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('casosConsultados_CAlta')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('casosConsultados_Especialista')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('casosConsultados_FoiInternado')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('horasObservacao_TurnoAnt')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('horasObservacao_SeuTurno')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('traumaEmergencia_Horas')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('traumaEmergencia_Inscricao')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('enfermaria_R1')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('enfermaria_R2')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('enfermaria_R3')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('enfermaria_R4')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('enfermaria_R5')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('turnosResidencia_Noites')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('turnosResidencia_FimSemana')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('preTriagem_NumHoras')}</td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>{sumField('preTriagem_NumDTria')}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Mobile Save Button */}
+      {activeTab === 'diario' && (
+        <div className="mobile-save" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(12px)', borderTop: '1px solid #e5e7eb', padding: 12, zIndex: 50 }}>
+          <button className="btn btn-primary" style={{ width: '100%', height: 44, gap: 8 }} onClick={handleSaveDia} disabled={saving}>
+            <IconSave /> {saving ? 'A guardar...' : 'Guardar Dia ' + diaSelecionado}
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog open={deleteDialogOpen}
+        title="Eliminar dados do mês?"
+        description={'Esta ação irá eliminar permanentemente todos os dados de ' + MESES_PT[mes - 1] + ' ' + ano + '. Esta ação não pode ser revertida.'}
+        onConfirm={handleDeleteMes} onCancel={() => setDeleteDialogOpen(false)} />
+
+      <ToastContainer toasts={toasts} />
+
+      <style>{`
+        @media (min-width: 640px) { .hidden-mobile { display: inline-flex !important; } }
+        @media (max-width: 639px) { .hidden-mobile { display: none !important; } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+      `}</style>
+    </div>
+  );
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

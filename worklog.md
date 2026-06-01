@@ -26,3 +26,23 @@ Stage Summary:
 - Service Worker caches static assets and template for offline use
 - All code passes ESLint linting
 - Application compiles and runs successfully on port 3000
+---
+Task ID: 1
+Agent: Main Agent
+Task: Create standalone OBMC HTML app that works without Node.js
+
+Work Log:
+- Analyzed the full Next.js OBMC application (page.tsx, schema.ts, db.ts, excel-export.ts)
+- Read template.xlsx and encoded as base64 (29KB)
+- Created /home/z/my-project/download/OBMC.html (105KB) - standalone HTML app
+- Copied template.xlsx to /home/z/my-project/download/template.xlsx
+- Embedded template base64 directly in HTML file for file:// protocol compatibility
+- Used React 18 + Babel standalone + Dexie.js + ExcelJS + Tailwind CSS via CDN
+- Implemented all features: login/register, month navigation, day calendar, 4 tabs (Diário, Médico, Avaliação, Resumo), Excel export, delete with confirmation, toast notifications
+- App works by simply opening the HTML file in any browser - NO Node.js required
+
+Stage Summary:
+- Created standalone OBMC.html at /home/z/my-project/download/OBMC.html (105KB)
+- Template embedded as base64 - works with file:// protocol
+- All core functionality preserved: auth, forms, IndexedDB storage, Excel export
+- No server or Node.js installation required
