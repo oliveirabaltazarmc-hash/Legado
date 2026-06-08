@@ -278,6 +278,15 @@ export default function Home() {
   // Especialista State
   // ============================================================
   const [appMode, setAppMode] = useState<'menu' | 'obmc' | 'especialista'>('menu');
+
+  // GARANTIR: sempre que o utilizador faz login (currentUser muda de null para um valor),
+  // o appMode deve ser 'menu' para mostrar o Menu Principal
+  useEffect(() => {
+    if (currentUser) {
+      setAppMode('menu');
+    }
+  }, [currentUser]);
+
   const [espInfo, setEspInfo] = useState<EspecialistaInfo>(createEmptyEspecialistaInfo(0));
   const [espRecords, setEspRecords] = useState<EspecialistaRecord[]>([]);
   const [espMesesGuardados, setEspMesesGuardados] = useState<{ mes: number; ano: number; nomeMedico: string }[]>([]);

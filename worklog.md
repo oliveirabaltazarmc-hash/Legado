@@ -126,3 +126,23 @@ Stage Summary:
 - Logo (logo-endiama.png) is now inserted in the Identificacao sheet area A1:F3
 - Placeholder text "ESPAÇO PARA LOGÓTIPO" is cleared before logo insertion
 - Excel export works correctly with logo in the dedicated location
+
+---
+Task ID: 1-fix
+Agent: main
+Task: Fix navigation - app still going directly to Mapa Interno after login
+
+Work Log:
+- Watched user's screen recording video - confirmed the app goes directly to Mapa Interno after login
+- Found the ROOT CAUSE: Service Worker (sw.js) was using cache-first strategy with CACHE_NAME 'obmc-v1'
+- This meant the browser was loading the OLD JavaScript bundle from cache, ignoring the new code changes
+- Added a robust useEffect that watches currentUser changes and forces appMode to 'menu'
+- Updated Service Worker cache version from 'obmc-v1' to 'obmc-v2' to force cache invalidation
+- The SW's activate handler deletes old caches, so updating the cache name triggers a clean refresh
+- Rebuilt the project and restarted the dev server
+
+Stage Summary:
+- Added useEffect: when currentUser changes to a non-null value, setAppMode('menu') is called
+- Updated SW cache: obmc-v1 → obmc-v2 (forces browser to invalidate old cache)
+- Server is running stably on port 3000, serving HTTP 200
+- The user should clear browser cache or do a hard refresh (Ctrl+Shift+R) to load the new code

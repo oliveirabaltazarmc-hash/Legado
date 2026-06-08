@@ -1,4 +1,4 @@
-const CACHE_NAME = 'obmc-v1';
+const CACHE_NAME = 'obmc-v2';
 const STATIC_ASSETS = [
   '/',
   '/template.xlsx',
