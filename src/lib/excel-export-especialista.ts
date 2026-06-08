@@ -34,8 +34,8 @@ export async function exportEspecialistaExcel(
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(arrayBuffer);
 
-  // 3. Preencher a folha Identificacao
-  fillIdentificacao(workbook, info);
+  // 3. Preencher a folha Identificacao (com logotipo)
+  await fillIdentificacao(workbook, info);
 
   // 4. Preencher as 5 folhas de dados
   for (const cat of ESPECIALISTA_CATEGORIAS) {
@@ -55,11 +55,31 @@ export async function exportEspecialistaExcel(
 }
 
 /**
- * Preenche a folha Identificacao com os dados do médico
+ * Preenche a folha Identificacao com os dados do médico e o logotipo
  */
-function fillIdentificacao(workbook: ExcelJS.Workbook, info: EspecialistaInfo): void {
+async function fillIdentificacao(workbook: ExcelJS.Workbook, info: EspecialistaInfo): Promise<void> {
   const ws = workbook.getWorksheet('Identificacao');
   if (!ws) return;
+
+  // Adicionar logotipo ENDIAMA na área A1:F3 (merged)
+  try {
+    const logoResponse = await fetch('/logo-endiama.png');
+    if (logoResponse.ok) {
+      const logoBuffer = await logoResponse.arrayBuffer();
+      const imageId = workbook.addImage({
+        buffer: Buffer.from(logoBuffer),
+        extension: 'png',
+      });
+      // Inserir imagem sobre a área A1:F3 — tl = top-left, br = bottom-right
+      ws.addImage(imageId, {
+        tl: { col: 0, row: 0 },
+        br: { col: 6, row: 3 },
+        editAs: 'oneCell',
+      });
+    }
+  } catch (err) {
+    console.warn('Não foi possível carregar o logotipo para o Excel:', err);
+  }
 
   // A5: Nome do Médico: {valor}
   const cellNome = ws.getCell('A5');

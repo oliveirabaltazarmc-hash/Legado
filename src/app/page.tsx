@@ -227,6 +227,7 @@ export default function Home() {
   const handleLogout = () => {
     localStorage.removeItem('obmc_current_user_id');
     setCurrentUser(null);
+    setAppMode('menu');
     setMedicoInfo(createEmptyMedicoInfo(0, now.getMonth() + 1, now.getFullYear()));
     setDiaSelecionado(now.getDate());
     setDiaData(createEmptyDiaData(0, now.getMonth() + 1, now.getFullYear(), now.getDate()));
@@ -273,7 +274,7 @@ export default function Home() {
   // ============================================================
   // Especialista State
   // ============================================================
-  const [appMode, setAppMode] = useState<'obmc' | 'especialista'>('obmc');
+  const [appMode, setAppMode] = useState<'menu' | 'obmc' | 'especialista'>('menu');
   const [espInfo, setEspInfo] = useState<EspecialistaInfo>(createEmptyEspecialistaInfo(0));
   const [espRecords, setEspRecords] = useState<EspecialistaRecord[]>([]);
   const [espMesesGuardados, setEspMesesGuardados] = useState<{ mes: number; ano: number; nomeMedico: string }[]>([]);
@@ -654,6 +655,87 @@ export default function Home() {
   }
 
   // ============================================================
+  // Menu Principal (pós-login)
+  // ============================================================
+  if (appMode === 'menu') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+        {/* Header do Menu */}
+        <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-lg shadow-sm">
+          <div className="mx-auto max-w-4xl px-4 py-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img src="/logo-endiama.png" alt="ENDIAMA" className="h-10 w-auto" />
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 text-sm text-emerald-700 mr-1">
+                  <User className="h-3.5 w-3.5" />
+                  <span className="font-medium max-w-[140px] truncate">{currentUser.nomeMedico}</span>
+                </div>
+                <Button
+                  onClick={handleLogout}
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Sair</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Conteúdo do Menu */}
+        <div className="mx-auto max-w-2xl px-4 py-12">
+          <div className="text-center mb-10">
+            <h1 className="text-3xl font-bold text-emerald-800 mb-2">Menu Principal</h1>
+            <p className="text-emerald-600">Selecione o tipo de mapa que pretende preencher</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* MAPA INTERNO */}
+            <button
+              onClick={() => setAppMode('obmc')}
+              className="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-8 shadow-lg hover:shadow-xl hover:border-emerald-400 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg group-hover:shadow-xl transition-shadow">
+                <Stethoscope className="h-10 w-10 text-white" />
+              </div>
+              <h2 className="text-xl font-bold text-emerald-800 mb-2">Mapa Interno</h2>
+              <p className="text-sm text-emerald-600 text-center leading-relaxed">
+                Resumo Mensal de Actividades — registo diário de consultas, observação, enfermaria, turnos e avaliação
+              </p>
+              <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 group-hover:text-emerald-800">
+                <FileSpreadsheet className="h-4 w-4" />
+                OBMC
+              </div>
+            </button>
+
+            {/* MAPA ESPECIALIDADE */}
+            <button
+              onClick={() => setAppMode('especialista')}
+              className="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-8 shadow-lg hover:shadow-xl hover:border-blue-400 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg group-hover:shadow-xl transition-shadow">
+                <Activity className="h-10 w-10 text-white" />
+              </div>
+              <h2 className="text-xl font-bold text-blue-800 mb-2">Mapa Especialidade</h2>
+              <p className="text-sm text-blue-600 text-center leading-relaxed">
+                Mapa de Actividades do Especialista — enfermaria, urgência, interconsultas, MCDTs e procedimentos
+              </p>
+              <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 group-hover:text-blue-800">
+                <ClipboardList className="h-4 w-4" />
+                Especialista
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================
   // Main App (Authenticated)
   // ============================================================
 
@@ -833,34 +915,29 @@ export default function Home() {
                 <Activity className="h-6 w-6 text-blue-600" />
               )}
               <div>
-                <h1 className="text-lg font-bold text-emerald-800 leading-tight">
-                  {appMode === 'obmc' ? 'OBMC' : 'Especialista'}
+                <h1 className={`text-lg font-bold leading-tight ${appMode === 'obmc' ? 'text-emerald-800' : 'text-blue-800'}`}>
+                  {appMode === 'obmc' ? 'Mapa Interno' : 'Mapa Especialidade'}
                 </h1>
-                <p className="text-xs text-emerald-600 leading-tight">
+                <p className={`text-xs leading-tight ${appMode === 'obmc' ? 'text-emerald-600' : 'text-blue-600'}`}>
                   {appMode === 'obmc' ? 'Resumo Mensal Médicos' : 'Mapa de Atividades'}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {/* Mode Switcher */}
-              <div className="flex rounded-lg border border-emerald-200 overflow-hidden">
-                <button
-                  onClick={() => setAppMode('obmc')}
-                  className={`px-2.5 py-1 text-xs font-medium transition-colors ${
-                    appMode === 'obmc' ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-700 hover:bg-emerald-50'
-                  }`}
-                >
-                  OBMC
-                </button>
-                <button
-                  onClick={() => setAppMode('especialista')}
-                  className={`px-2.5 py-1 text-xs font-medium transition-colors ${
-                    appMode === 'especialista' ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 hover:bg-blue-50'
-                  }`}
-                >
-                  Especialista
-                </button>
-              </div>
+              {/* Voltar ao Menu */}
+              <Button
+                onClick={() => setAppMode('menu')}
+                variant="outline"
+                size="sm"
+                className={`gap-1.5 ${
+                  appMode === 'obmc'
+                    ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                    : 'border-blue-200 text-blue-700 hover:bg-blue-50'
+                }`}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span className="hidden sm:inline">Menu</span>
+              </Button>
               {/* User name display */}
               <div className="hidden sm:flex items-center gap-1.5 text-sm text-emerald-700 mr-1">
                 <User className="h-3.5 w-3.5" />

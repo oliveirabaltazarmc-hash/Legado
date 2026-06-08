@@ -74,3 +74,23 @@ Stage Summary:
 - Full CRUD for records per category with IndexedDB persistence
 - Excel export to MAPA DE ATIVIDADES ESPECIALISTA.xlsm template format
 - No breaking changes to existing OBMC functionality
+---
+Task ID: 3
+Agent: Main Agent
+Task: Restructure app flow to Menu Principal + add ENDIAMA logo to Especialista Excel export
+
+Work Log:
+- Changed appMode from 'obmc'|'especialista' to 'menu'|'obmc'|'especialista'
+- Added Menu Principal screen after login with two large cards: MAPA INTERNO and MAPA ESPECIALIDADE
+- Menu screen includes ENDIAMA logo, username display, and logout button
+- Replaced header mode toggle with "Voltar ao Menu" button in both OBMC and Especialista modes
+- Updated header titles: "OBMC" → "Mapa Interno", "Especialista" → "Mapa Especialidade"
+- Added ENDIAMA logo (CSE-Horizontal-Verde-G-ENDIAMA.png) to public/logo-endiama.png
+- Updated excel-export-especialista.ts to embed logo image in Identificacao sheet A1:F3 area
+- Made fillIdentificacao async to support logo fetching and embedding
+- Build compiles successfully, dev server responds with 200
+
+Stage Summary:
+- App flow: Login → Menu Principal (2 options) → Respective interface with back button
+- ENDIAMA logo embedded in Especialista Excel export (Identificacao sheet)
+- Clean navigation with "Voltar ao Menu" instead of toggle switch
