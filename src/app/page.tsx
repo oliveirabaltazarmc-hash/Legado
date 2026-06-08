@@ -7,11 +7,17 @@ import {
   createEmptyMedicoInfo,
   createEmptyDiaData,
   createEmptyAvaliacaoData,
+  createEmptyEspecialistaInfo,
+  createEmptyEspecialistaRecord,
+  ESPECIALISTA_CATEGORIAS,
   type MedicoInfo,
   type DiaData,
   type AvaliacaoData,
   type OutroActo,
   type UserProfile,
+  type EspecialistaInfo,
+  type EspecialistaRecord,
+  type EspecialistaCategoria,
 } from '@/lib/schema';
 import {
   initDb,
@@ -27,8 +33,16 @@ import {
   loginUser,
   registerUser,
   getUserById,
+  saveEspecialistaInfo,
+  getEspecialistaInfo,
+  saveEspecialistaRecords,
+  getEspecialistaRecords,
+  getAllEspecialistaRecords,
+  getEspecialistaMesesGuardados,
+  deleteEspecialistaMesData,
 } from '@/lib/db';
 import { exportToExcel, generateFileName, downloadBlob } from '@/lib/excel-export';
+import { exportEspecialistaExcel, generateEspecialistaFileName } from '@/lib/excel-export-especialista';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -72,6 +86,8 @@ import {
   Eye,
   EyeOff,
   Shield,
+  Activity,
+  Edit,
 } from 'lucide-react';
 
 // ============================================================
@@ -253,6 +269,153 @@ export default function Home() {
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // ============================================================
+  // Especialista State
+  // ============================================================
+  const [appMode, setAppMode] = useState<'obmc' | 'especialista'>('obmc');
+  const [espInfo, setEspInfo] = useState<EspecialistaInfo>(createEmptyEspecialistaInfo(0));
+  const [espRecords, setEspRecords] = useState<EspecialistaRecord[]>([]);
+  const [espMesesGuardados, setEspMesesGuardados] = useState<{ mes: number; ano: number; nomeMedico: string }[]>([]);
+  const [espActiveCategoria, setEspActiveCategoria] = useState<EspecialistaCategoria>('enfermaria');
+  const [espEditingRecord, setEspEditingRecord] = useState<EspecialistaRecord | null>(null);
+  const [espMes, setEspMes] = useState(now.getMonth() + 1);
+  const [espAno, setEspAno] = useState(now.getFullYear());
+
+  // Carregar dados Especialista
+  const carregarDadosEspecialista = useCallback(async () => {
+    if (!currentUser?.id) return;
+    try {
+      const info = await getEspecialistaInfo(currentUser.id!, espMes, espAno);
+      if (info) {
+        setEspInfo(info);
+        const allRecords = await getAllEspecialistaRecords(info.id!);
+        setEspRecords(allRecords);
+      } else {
+        const emptyInfo = createEmptyEspecialistaInfo(currentUser.id!, espMes, espAno);
+        emptyInfo.nomeMedico = currentUser.nomeMedico;
+        setEspInfo(emptyInfo);
+        setEspRecords([]);
+      }
+    } catch (err) {
+      console.error('Erro ao carregar dados Especialista:', err);
+    }
+  }, [espMes, espAno, currentUser?.id]);
+
+  useEffect(() => {
+    if (appMode === 'especialista' && currentUser?.id) {
+      carregarDadosEspecialista();
+    }
+  }, [carregarDadosEspecialista, appMode, currentUser?.id]);
+
+  useEffect(() => {
+    if (currentUser?.id && appMode === 'especialista') {
+      getEspecialistaMesesGuardados(currentUser.id!).then(setEspMesesGuardados);
+    }
+  }, [espMes, espAno, currentUser?.id, appMode]);
+
+  // Navegar mês Especialista
+  const navegarEspMes = (direcao: number) => {
+    let novoMes = espMes + direcao;
+    let novoAno = espAno;
+    if (novoMes < 1) { novoMes = 12; novoAno--; }
+    if (novoMes > 12) { novoMes = 1; novoAno++; }
+    setEspMes(novoMes);
+    setEspAno(novoAno);
+  };
+
+  // Guardar info Especialista
+  const handleSaveEspInfo = async () => {
+    setSaving(true);
+    try {
+      const id = await saveEspecialistaInfo(espInfo);
+      setEspInfo(prev => ({ ...prev, id }));
+      toast({ title: 'Informações guardadas', description: 'Dados do especialista guardados com sucesso.' });
+      await carregarDadosEspecialista();
+    } catch {
+      toast({ title: 'Erro ao guardar', description: 'Não foi possível guardar os dados.', variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Adicionar/editar registo Especialista
+  const handleSaveEspRecord = async () => {
+    if (!espEditingRecord) return;
+    setSaving(true);
+    try {
+      const infoId = espInfo.id || (await saveEspecialistaInfo(espInfo));
+      if (!espInfo.id) setEspInfo(prev => ({ ...prev, id: infoId }));
+
+      const recordWithInfo = { ...espEditingRecord, especialistaInfoId: infoId };
+
+      // Get current records for this category and add/update
+      const currentCatRecords = espRecords.filter(r => r.categoria === recordWithInfo.categoria);
+      if (recordWithInfo.id) {
+        // Update existing
+        const updated = currentCatRecords.map(r => r.id === recordWithInfo.id ? recordWithInfo : r);
+        await saveEspecialistaRecords(updated);
+      } else {
+        // Add new
+        const updated = [...currentCatRecords, { ...recordWithInfo, id: undefined }];
+        await saveEspecialistaRecords(updated);
+      }
+
+      setEspEditingRecord(null);
+      toast({ title: 'Registo guardado', description: 'O registo foi guardado com sucesso.' });
+      await carregarDadosEspecialista();
+    } catch {
+      toast({ title: 'Erro ao guardar', description: 'Não foi possível guardar o registo.', variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Eliminar registo Especialista
+  const handleDeleteEspRecord = async (record: EspecialistaRecord) => {
+    try {
+      const infoId = espInfo.id!;
+      const currentCatRecords = espRecords.filter(r => r.categoria === record.categoria && r.id !== record.id);
+      await saveEspecialistaRecords(currentCatRecords);
+      toast({ title: 'Registo eliminado', description: 'O registo foi eliminado.' });
+      await carregarDadosEspecialista();
+    } catch {
+      toast({ title: 'Erro ao eliminar', description: 'Não foi possível eliminar o registo.', variant: 'destructive' });
+    }
+  };
+
+  // Exportar Especialista Excel
+  const handleExportEspecialista = async () => {
+    if (!espInfo.nomeMedico.trim()) {
+      toast({ title: 'Nome obrigatório', description: 'Preencha o nome do médico antes de exportar.', variant: 'destructive' });
+      return;
+    }
+    setExporting(true);
+    try {
+      const currentInfo = espInfo.id ? espInfo : { ...(await saveEspecialistaInfo(espInfo).then(id => ({ ...espInfo, id }))) };
+      const allRecords = await getAllEspecialistaRecords(currentInfo.id!);
+      const blob = await exportEspecialistaExcel(currentInfo, allRecords);
+      const fileName = generateEspecialistaFileName(currentInfo);
+      downloadBlob(blob, fileName);
+      toast({ title: 'Ficheiro exportado', description: `${fileName} foi descarregado com sucesso.` });
+    } catch (err: any) {
+      toast({ title: 'Erro na exportação', description: err.message || 'Não foi possível exportar o ficheiro.', variant: 'destructive' });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  // Eliminar dados do mês Especialista
+  const handleDeleteEspMes = async () => {
+    try {
+      await deleteEspecialistaMesData(currentUser.id!, espMes, espAno);
+      toast({ title: 'Dados eliminados', description: `Os dados de ${MESES_PT[espMes - 1]} ${espAno} foram eliminados.` });
+      await carregarDadosEspecialista();
+      getEspecialistaMesesGuardados(currentUser.id!).then(setEspMesesGuardados);
+    } catch {
+      toast({ title: 'Erro ao eliminar', description: 'Não foi possível eliminar os dados.', variant: 'destructive' });
+    }
+  };
 
   // Carregar dados quando o mês/ano muda
   const carregarDados = useCallback(async () => {
@@ -653,6 +816,10 @@ export default function Home() {
 
   const diasNoMes = getDiasNoMes(mes, ano);
 
+  // Registo em edição para o formulário
+  const currentCatConfig = ESPECIALISTA_CATEGORIAS.find(c => c.key === espActiveCategoria)!;
+  const currentCatRecords = espRecords.filter(r => r.categoria === espActiveCategoria);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
       {/* Header */}
@@ -660,31 +827,66 @@ export default function Home() {
         <div className="mx-auto max-w-4xl px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Stethoscope className="h-6 w-6 text-emerald-600" />
+              {appMode === 'obmc' ? (
+                <Stethoscope className="h-6 w-6 text-emerald-600" />
+              ) : (
+                <Activity className="h-6 w-6 text-blue-600" />
+              )}
               <div>
-                <h1 className="text-lg font-bold text-emerald-800 leading-tight">OBMC</h1>
-                <p className="text-xs text-emerald-600 leading-tight">Resumo Mensal Médicos</p>
+                <h1 className="text-lg font-bold text-emerald-800 leading-tight">
+                  {appMode === 'obmc' ? 'OBMC' : 'Especialista'}
+                </h1>
+                <p className="text-xs text-emerald-600 leading-tight">
+                  {appMode === 'obmc' ? 'Resumo Mensal Médicos' : 'Mapa de Atividades'}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {/* Mode Switcher */}
+              <div className="flex rounded-lg border border-emerald-200 overflow-hidden">
+                <button
+                  onClick={() => setAppMode('obmc')}
+                  className={`px-2.5 py-1 text-xs font-medium transition-colors ${
+                    appMode === 'obmc' ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-700 hover:bg-emerald-50'
+                  }`}
+                >
+                  OBMC
+                </button>
+                <button
+                  onClick={() => setAppMode('especialista')}
+                  className={`px-2.5 py-1 text-xs font-medium transition-colors ${
+                    appMode === 'especialista' ? 'bg-blue-600 text-white' : 'bg-white text-blue-700 hover:bg-blue-50'
+                  }`}
+                >
+                  Especialista
+                </button>
+              </div>
               {/* User name display */}
               <div className="hidden sm:flex items-center gap-1.5 text-sm text-emerald-700 mr-1">
                 <User className="h-3.5 w-3.5" />
                 <span className="font-medium max-w-[120px] truncate">{currentUser.nomeMedico}</span>
               </div>
-              {mesesGuardados.length > 0 && (
-                <Badge variant="secondary" className="text-xs">
-                  {mesesGuardados.length} mês{mesesGuardados.length > 1 ? 'es' : ''} guardado{mesesGuardados.length > 1 ? 's' : ''}
-                </Badge>
+              {appMode === 'obmc' ? (
+                mesesGuardados.length > 0 && (
+                  <Badge variant="secondary" className="text-xs">
+                    {mesesGuardados.length} mês{mesesGuardados.length > 1 ? 'es' : ''} guardado{mesesGuardados.length > 1 ? 's' : ''}
+                  </Badge>
+                )
+              ) : (
+                espMesesGuardados.length > 0 && (
+                  <Badge variant="secondary" className="text-xs">
+                    {espMesesGuardados.length} mês{espMesesGuardados.length > 1 ? 'es' : ''}
+                  </Badge>
+                )
               )}
               <Button
-                onClick={handleExport}
+                onClick={appMode === 'obmc' ? handleExport : handleExportEspecialista}
                 disabled={exporting}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+                className={appMode === 'obmc' ? 'bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5' : 'bg-blue-600 hover:bg-blue-700 text-white gap-1.5'}
                 size="sm"
               >
                 <Download className="h-4 w-4" />
-                {exporting ? 'A exportar...' : 'Exportar Excel'}
+                {exporting ? 'A exportar...' : 'Exportar'}
               </Button>
               <Button
                 onClick={handleLogout}
@@ -700,6 +902,370 @@ export default function Home() {
         </div>
       </header>
 
+      {/* ============================================================ */}
+      {/* ESPECIALISTA MODE */}
+      {/* ============================================================ */}
+      {appMode === 'especialista' && (
+        <>
+          {/* Navegação Mês/Ano Especialista */}
+          <div className="mx-auto max-w-4xl px-4 pt-4">
+            <Card className="border-blue-200 bg-white/90 shadow-sm">
+              <CardContent className="py-3 px-4">
+                <div className="flex items-center justify-between">
+                  <Button variant="ghost" size="icon" onClick={() => navegarEspMes(-1)} className="h-9 w-9">
+                    <ChevronLeft className="h-5 w-5" />
+                  </Button>
+                  <div className="flex items-center gap-3">
+                    <CalendarDays className="h-5 w-5 text-blue-600" />
+                    <div className="text-center">
+                      <span className="text-xl font-bold text-blue-800">{MESES_PT[espMes - 1]}</span>
+                      <span className="text-xl font-bold text-blue-800 ml-2">{espAno}</span>
+                    </div>
+                    {espRecords.length > 0 && (
+                      <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+                        {espRecords.length} registo{espRecords.length > 1 ? 's' : ''}
+                      </Badge>
+                    )}
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => navegarEspMes(1)} className="h-9 w-9">
+                    <ChevronRight className="h-5 w-5" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Conteúdo Especialista */}
+          <main className="mx-auto max-w-4xl px-4 py-4 pb-24">
+            <Tabs value={espActiveCategoria} onValueChange={v => { setEspActiveCategoria(v as EspecialistaCategoria); setEspEditingRecord(null); }} className="w-full">
+              {/* Categoria Tabs */}
+              <TabsList className="grid w-full grid-cols-6 bg-blue-50">
+                <TabsTrigger value="identificacao" className="text-xs gap-1 data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                  <User className="h-3 w-3 hidden sm:block" />
+                  ID
+                </TabsTrigger>
+                {ESPECIALISTA_CATEGORIAS.map(cat => (
+                  <TabsTrigger key={cat.key} value={cat.key} className="text-xs gap-1 data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                    <span className="hidden sm:inline">{cat.label}</span>
+                    <span className="sm:hidden">{cat.label.slice(0, 3)}</span>
+                    {espRecords.filter(r => r.categoria === cat.key).length > 0 && (
+                      <span className="ml-0.5 bg-blue-200 text-blue-800 rounded-full px-1.5 text-[10px] font-bold">
+                        {espRecords.filter(r => r.categoria === cat.key).length}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              {/* Tab: Identificação */}
+              <TabsContent value="identificacao" className="mt-4">
+                <Card className="border-blue-200 shadow-sm">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="text-blue-800">Identificação</CardTitle>
+                        <CardDescription>Dados do médico especialista</CardDescription>
+                      </div>
+                      <Button onClick={handleSaveEspInfo} disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+                        <Save className="h-4 w-4" />
+                        {saving ? 'A guardar...' : 'Guardar'}
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label>Nome do Médico</Label>
+                        <Input value={espInfo.nomeMedico} onChange={e => setEspInfo(prev => ({ ...prev, nomeMedico: e.target.value }))} placeholder="Dr. / Dra. ..." />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label>Especialidade</Label>
+                        <Input value={espInfo.especialidade} onChange={e => setEspInfo(prev => ({ ...prev, especialidade: e.target.value }))} placeholder="Ex: Cardiologia" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label>Nº da Ordem</Label>
+                        <Input value={espInfo.numOrdem} onChange={e => setEspInfo(prev => ({ ...prev, numOrdem: e.target.value }))} placeholder="Nº da Ordem" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label>Nº Mecanográfico</Label>
+                        <Input value={espInfo.numMecanografico} onChange={e => setEspInfo(prev => ({ ...prev, numMecanografico: e.target.value }))} placeholder="Nº Mecanográfico" />
+                      </div>
+                    </div>
+
+                    <Separator className="my-4" />
+
+                    {/* Resumo por categoria */}
+                    <div className="text-sm font-medium text-gray-700 mb-2">Resumo de Registos</div>
+                    <div className="grid grid-cols-1 gap-2">
+                      {ESPECIALISTA_CATEGORIAS.map(cat => {
+                        const count = espRecords.filter(r => r.categoria === cat.key).length;
+                        return (
+                          <div key={cat.key} className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
+                            <div className="flex items-center gap-2">
+                              <div className={`h-3 w-3 rounded-full ${cat.headerColor}`} />
+                              <span className="text-sm font-medium">{cat.label}</span>
+                            </div>
+                            <Badge variant="outline" className="text-xs">{count} registo{count !== 1 ? 's' : ''}</Badge>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Export & Delete */}
+                    <div className="flex gap-2 pt-2">
+                      <Button onClick={handleExportEspecialista} disabled={exporting} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+                        <Download className="h-4 w-4" />
+                        Exportar Excel
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="destructive" size="sm" className="gap-1.5">
+                            <Trash2 className="h-4 w-4" />
+                            Eliminar Mês
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Eliminar dados do mês?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Esta ação irá eliminar permanentemente todos os dados de {MESES_PT[espMes - 1]} {espAno}. Esta ação não pode ser revertida.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDeleteEspMes} className="bg-red-600 hover:bg-red-700">
+                              Eliminar
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Tab: Cada Categoria de Atividade */}
+              {ESPECIALISTA_CATEGORIAS.map(cat => (
+                <TabsContent key={cat.key} value={cat.key} className="mt-4">
+                  <Card className="border-blue-200 shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className={`h-4 w-4 rounded ${cat.headerColor}`} />
+                          <div>
+                            <CardTitle className="text-blue-800">{cat.label}</CardTitle>
+                            <CardDescription>{cat.campoBLabel} — {currentCatRecords.length} registo{currentCatRecords.length !== 1 ? 's' : ''}</CardDescription>
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => setEspEditingRecord(createEmptyEspecialistaRecord(espInfo.id || 0, cat.key, currentCatRecords.length))}
+                          className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+                          size="sm"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Novo Registo
+                        </Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      {/* Formulário de edição de registo */}
+                      {espEditingRecord && espEditingRecord.categoria === cat.key && (
+                        <div className="mb-4 rounded-lg border-2 border-blue-300 bg-blue-50/50 p-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold text-blue-800">
+                              {espEditingRecord.id ? 'Editar Registo' : 'Novo Registo'}
+                            </span>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEspEditingRecord(null)}>
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <Label className="text-xs">Data</Label>
+                              <Input
+                                type="date"
+                                value={espEditingRecord.data}
+                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, data: e.target.value } : null)}
+                                className="h-9"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">{cat.campoBLabel}</Label>
+                              <Select
+                                value={espEditingRecord.campoB}
+                                onValueChange={v => setEspEditingRecord(prev => prev ? { ...prev, campoB: v } : null)}
+                              >
+                                <SelectTrigger className="h-9">
+                                  <SelectValue placeholder={`Selecionar...`} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {cat.dropdownOptions.map(opt => (
+                                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="space-y-1">
+                              <Label className="text-xs">Nº Processo</Label>
+                              <Input
+                                value={espEditingRecord.numProcesso}
+                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, numProcesso: e.target.value } : null)}
+                                className="h-9"
+                                placeholder="Nº Processo"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">Nome do Doente</Label>
+                              <Input
+                                value={espEditingRecord.nomeDoente}
+                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, nomeDoente: e.target.value } : null)}
+                                className="h-9"
+                                placeholder="Nome do Doente"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">Nº Inscrição</Label>
+                              <Input
+                                value={espEditingRecord.numInscricao}
+                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, numInscricao: e.target.value } : null)}
+                                className="h-9"
+                                placeholder="Nº Inscrição"
+                              />
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <Label className="text-xs">Código do Ato</Label>
+                              <Input
+                                value={espEditingRecord.codigoAto}
+                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, codigoAto: e.target.value } : null)}
+                                className="h-9"
+                                placeholder="Código do Ato"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">Comentários</Label>
+                              <Input
+                                value={espEditingRecord.comentarios}
+                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, comentarios: e.target.value } : null)}
+                                className="h-9"
+                                placeholder="Comentários / Observações"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex justify-end gap-2 pt-1">
+                            <Button variant="outline" size="sm" onClick={() => setEspEditingRecord(null)}>
+                              Cancelar
+                            </Button>
+                            <Button onClick={handleSaveEspRecord} disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+                              <Save className="h-4 w-4" />
+                              {saving ? 'A guardar...' : 'Guardar Registo'}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Lista de registos existentes */}
+                      {currentCatRecords.length === 0 && !espEditingRecord ? (
+                        <div className="text-center py-12 text-gray-400">
+                          <ClipboardList className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                          <p>Nenhum registo em {cat.label}.</p>
+                          <p className="text-sm">Clique em &quot;Novo Registo&quot; para começar.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {currentCatRecords.map(record => (
+                            <div
+                              key={record.id}
+                              className="flex items-start gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors"
+                            >
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  {record.data && (
+                                    <Badge variant="outline" className="text-xs h-5 font-mono">{record.data}</Badge>
+                                  )}
+                                  {record.campoB && (
+                                    <Badge className={`text-xs h-5 text-white ${cat.headerColor}`}>{record.campoB}</Badge>
+                                  )}
+                                  {record.numProcesso && (
+                                    <span className="text-xs text-gray-500">Proc: {record.numProcesso}</span>
+                                  )}
+                                </div>
+                                <div className="mt-1 text-sm font-medium text-gray-800 truncate">{record.nomeDoente || '—'}</div>
+                                <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
+                                  {record.numInscricao && <span>Insc: {record.numInscricao}</span>}
+                                  {record.codigoAto && <span>Cód: {record.codigoAto}</span>}
+                                </div>
+                                {record.comentarios && (
+                                  <div className="text-xs text-gray-400 mt-1 italic truncate">{record.comentarios}</div>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-blue-500 hover:text-blue-700"
+                                  onClick={() => setEspEditingRecord(record)}
+                                >
+                                  <Edit className="h-3.5 w-3.5" />
+                                </Button>
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600">
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Eliminar registo?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        Esta ação não pode ser revertida. O registo de {record.nomeDoente || 'este doente'} será eliminado permanentemente.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleDeleteEspRecord(record)} className="bg-red-600 hover:bg-red-700">
+                                        Eliminar
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              ))}
+            </Tabs>
+          </main>
+
+          {/* Botão flutuante Especialista (mobile) */}
+          <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t p-3 sm:hidden z-50">
+            <div className="flex gap-2">
+              <Button
+                onClick={() => setEspEditingRecord(createEmptyEspecialistaRecord(espInfo.id || 0, espActiveCategoria, currentCatRecords.length))}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white gap-2 h-11"
+              >
+                <Plus className="h-5 w-5" />
+                Novo Registo
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ============================================================ */}
+      {/* OBMC MODE */}
+      {/* ============================================================ */}
+      {appMode === 'obmc' && (
+      <>
       {/* Navegação Mês/Ano */}
       <div className="mx-auto max-w-4xl px-4 pt-4">
         <Card className="border-emerald-200 bg-white/90 shadow-sm">
@@ -1477,6 +2043,8 @@ export default function Home() {
           {saving ? 'A guardar...' : `Guardar Dia ${diaSelecionado}`}
         </Button>
       </div>
+      </>
+      )}
     </div>
   );
 }

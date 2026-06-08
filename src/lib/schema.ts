@@ -233,3 +233,116 @@ export async function hashPassword(password: string): Promise<string> {
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
+
+// ============================================================
+// Schema de Dados - MAPA DE ATIVIDADES ESPECIALISTA
+// Mapeamento exacto do template MAPA DE ATIVIDADES ESPECIALISTA.xlsm
+// ============================================================
+
+/** Identificação do médico especialista */
+export interface EspecialistaInfo {
+  id?: number;
+  userId: number;
+  nomeMedico: string;
+  especialidade: string;
+  numOrdem: string;
+  numMecanografico: string;
+  mes: number;
+  ano: number;
+}
+
+/** Registo individual de atividade por categoria */
+export interface EspecialistaRecord {
+  id?: number;
+  especialistaInfoId: number;
+  categoria: EspecialistaCategoria;
+  data: string;               // Col A - Data (formato YYYY-MM-DD)
+  campoB: string;              // Col B - Varia por categoria (dropdown)
+  numProcesso: string;         // Col C - Nº Processo
+  nomeDoente: string;          // Col D - Nome do Doente
+  numInscricao: string;        // Col E - Nº Inscrição
+  codigoAto: string;           // Col F - Código do Ato
+  comentarios: string;         // Col G - Comentários/Observações
+  ordem: number;               // Ordem do registo na categoria
+}
+
+/** Categorias de atividade do Especialista */
+export type EspecialistaCategoria = 'enfermaria' | 'urgencia' | 'interconsultas' | 'mcdts' | 'procedimentos';
+
+/** Configuração de cada categoria */
+export interface CategoriaConfig {
+  key: EspecialistaCategoria;
+  label: string;
+  headerColor: string;         // Tailwind class para a cor do cabeçalho
+  campoBLabel: string;         // Label da coluna B
+  dropdownOptions: string[];   // Opções do dropdown para coluna B
+}
+
+/** Configurações das 5 categorias */
+export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
+  {
+    key: 'enfermaria',
+    label: 'Enfermaria',
+    headerColor: 'bg-emerald-800',
+    campoBLabel: 'Categoria Principal',
+    dropdownOptions: ['Internamento', 'Visita de Rotina', 'Alta Médica', 'Reavaliação'],
+  },
+  {
+    key: 'urgencia',
+    label: 'Urgência',
+    headerColor: 'bg-orange-600',
+    campoBLabel: 'Tipo de Admissão',
+    dropdownOptions: ['Triagem Vermelha', 'Triagem Laranja', 'Consulta de Urgência', 'Observação em Sala'],
+  },
+  {
+    key: 'interconsultas',
+    label: 'Interconsultas',
+    headerColor: 'bg-blue-600',
+    campoBLabel: 'Serviço Solicitante',
+    dropdownOptions: ['Ginecologia', 'Cirurgia Geral', 'Pediatria', 'Medicina Interna', 'Ortopedia', 'Pneumologia', 'Outro'],
+  },
+  {
+    key: 'mcdts',
+    label: 'MCDTs',
+    headerColor: 'bg-purple-700',
+    campoBLabel: 'Atividade Médica / Exame',
+    dropdownOptions: ['MAPA', 'Holter', 'ECG', 'Ecocardiograma', 'Prova de Esforço'],
+  },
+  {
+    key: 'procedimentos',
+    label: 'Procedimentos e Atos',
+    headerColor: 'bg-red-800',
+    campoBLabel: 'Atividade Médica / Procedimento',
+    dropdownOptions: ['Pericardiocentese', 'Pacemaker transvenoso', 'CVC', 'Linha arterial', 'Cateterismo cardíaco', 'Implante de dispositivo', 'Substituição de dispositivo'],
+  },
+];
+
+/** Cria um EspecialistaInfo vazio */
+export function createEmptyEspecialistaInfo(userId: number, mes?: number, ano?: number): EspecialistaInfo {
+  const now = new Date();
+  return {
+    userId,
+    nomeMedico: '',
+    especialidade: '',
+    numOrdem: '',
+    numMecanografico: '',
+    mes: mes || now.getMonth() + 1,
+    ano: ano || now.getFullYear(),
+  };
+}
+
+/** Cria um EspecialistaRecord vazio */
+export function createEmptyEspecialistaRecord(especialistaInfoId: number, categoria: EspecialistaCategoria, ordem: number): EspecialistaRecord {
+  return {
+    especialistaInfoId,
+    categoria,
+    data: '',
+    campoB: '',
+    numProcesso: '',
+    nomeDoente: '',
+    numInscricao: '',
+    codigoAto: '',
+    comentarios: '',
+    ordem,
+  };
+}

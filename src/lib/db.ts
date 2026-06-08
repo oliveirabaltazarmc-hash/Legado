@@ -4,13 +4,15 @@
 // ============================================================
 
 import Dexie, { type Table } from 'dexie';
-import type { UserProfile, MedicoInfo, DiaData, AvaliacaoData } from './schema';
+import type { UserProfile, MedicoInfo, DiaData, AvaliacaoData, EspecialistaInfo, EspecialistaRecord } from './schema';
 
 class OBMCDatabase extends Dexie {
   users!: Table<UserProfile, number>;
   medicoInfo!: Table<MedicoInfo, number>;
   diaData!: Table<DiaData, number>;
   avaliacaoData!: Table<AvaliacaoData, number>;
+  especialistaInfo!: Table<EspecialistaInfo, number>;
+  especialistaRecords!: Table<EspecialistaRecord, number>;
 
   constructor() {
     super('OBMCDatabase');
@@ -59,6 +61,16 @@ class OBMCDatabase extends Dexie {
           (row as any).userId = 0;
         }
       });
+    });
+
+    // v4: adiciona tabelas Especialista
+    this.version(4).stores({
+      users: '++id, &username',
+      medicoInfo: '++id, userId, mes, ano, [userId+mes+ano]',
+      diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
+      avaliacaoData: '++id, medicoInfoId',
+      especialistaInfo: '++id, userId, mes, ano, [userId+mes+ano]',
+      especialistaRecords: '++id, especialistaInfoId, categoria, [especialistaInfoId+categoria]',
     });
   }
 }
@@ -260,5 +272,89 @@ export async function deleteMesData(userId: number, mes: number, ano: number): P
     await database.diaData.where({ medicoInfoId: info.id }).delete();
     await database.avaliacaoData.where({ medicoInfoId: info.id }).delete();
     await database.medicoInfo.delete(info.id);
+  }
+}
+
+// ============================================================
+// Operações CRUD — Especialista
+// ============================================================
+
+/** Guardar ou actualizar informações do especialista para um mês/ano */
+export async function saveEspecialistaInfo(info: EspecialistaInfo): Promise<number> {
+  const database = getDb();
+  if (info.id) {
+    await database.especialistaInfo.update(info.id, info);
+    return info.id;
+  }
+  const existing = await database.especialistaInfo.where({ userId: info.userId, mes: info.mes, ano: info.ano }).first();
+  if (existing) {
+    await database.especialistaInfo.update(existing.id!, { ...info, id: existing.id });
+    return existing.id!;
+  }
+  return database.especialistaInfo.add(info);
+}
+
+/** Obter informações do especialista para um mês/ano */
+export async function getEspecialistaInfo(userId: number, mes: number, ano: number): Promise<EspecialistaInfo | undefined> {
+  const database = getDb();
+  return database.especialistaInfo.where({ userId, mes, ano }).first();
+}
+
+/** Guardar um registo de atividade */
+export async function saveEspecialistaRecord(record: EspecialistaRecord): Promise<number> {
+  const database = getDb();
+  if (record.id) {
+    await database.especialistaRecords.update(record.id, record);
+    return record.id;
+  }
+  return database.especialistaRecords.add(record);
+}
+
+/** Guardar múltiplos registos de uma categoria (replace all) */
+export async function saveEspecialistaRecords(records: EspecialistaRecord[]): Promise<void> {
+  const database = getDb();
+  if (records.length === 0) return;
+  const infoId = records[0].especialistaInfoId;
+  const categoria = records[0].categoria;
+  // Eliminar registos existentes desta categoria
+  await database.especialistaRecords.where({ especialistaInfoId: infoId, categoria }).delete();
+  // Adicionar todos os novos
+  await database.especialistaRecords.bulkAdd(records.map((r, i) => ({ ...r, id: undefined, ordem: i })));
+}
+
+/** Obter todos os registos de uma categoria */
+export async function getEspecialistaRecords(especialistaInfoId: number, categoria: string): Promise<EspecialistaRecord[]> {
+  const database = getDb();
+  return database.especialistaRecords
+    .where({ especialistaInfoId, categoria })
+    .sortBy('ordem');
+}
+
+/** Obter todos os registos de um mês */
+export async function getAllEspecialistaRecords(especialistaInfoId: number): Promise<EspecialistaRecord[]> {
+  const database = getDb();
+  return database.especialistaRecords
+    .where({ especialistaInfoId })
+    .sortBy('ordem');
+}
+
+/** Obter lista de meses/anos com dados Especialista guardados */
+export async function getEspecialistaMesesGuardados(userId: number): Promise<{ mes: number; ano: number; nomeMedico: string }[]> {
+  const database = getDb();
+  const allInfo = await database.especialistaInfo.where({ userId }).toArray();
+  return allInfo.map(info => ({
+    mes: info.mes,
+    ano: info.ano,
+    nomeMedico: info.nomeMedico,
+  })).sort((a, b) => b.ano - a.ano || b.mes - a.mes);
+}
+
+/** Eliminar todos os dados Especialista de um mês/ano */
+export async function deleteEspecialistaMesData(userId: number, mes: number, ano: number): Promise<void> {
+  const database = getDb();
+  const info = await getEspecialistaInfo(userId, mes, ano);
+  if (info?.id) {
+    await database.especialistaRecords.where({ especialistaInfoId: info.id }).delete();
+    await database.especialistaInfo.delete(info.id);
   }
 }

@@ -46,3 +46,31 @@ Stage Summary:
 - Template embedded as base64 - works with file:// protocol
 - All core functionality preserved: auth, forms, IndexedDB storage, Excel export
 - No server or Node.js installation required
+---
+Task ID: 2
+Agent: Main Agent
+Task: Add Especialista mode (Mapa de Atividades Especialista) to the OBMC Next.js app
+
+Work Log:
+- Analyzed MAPA DE ATIVIDADES ESPECIALISTA.xlsm template structure: 8 sheets (Identificacao, Listas[hidden], Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos, Relatorio Mensal)
+- Identified 5 data entry categories with identical column layout (Data, CampoB[varies], Nº Processo, Nome Doente, Nº Inscrição, Código Ato, Comentários) but different header colors and Campo B labels
+- Mapped dropdown options from hidden "Listas" sheet for each category
+- Updated schema.ts: Added EspecialistaInfo, EspecialistaRecord, EspecialistaCategoria types, ESPECIALISTA_CATEGORIAS config, factory functions
+- Updated db.ts: Added v4 migration with especialistaInfo and especialistaRecords tables, full CRUD operations (save/get/delete)
+- Created excel-export-especialista.ts: Template-based Excel export for Especialista, fills Identificacao sheet and all 5 category data sheets
+- Copied template to public/MAPA DE ATIVIDADES ESPECIALISTA.xlsm
+- Updated page.tsx with mode switcher (OBMC/Especialista toggle in header), complete Especialista UI with:
+  - Month/year navigation with record count badge
+  - 6 tabs (Identificacao + 5 categories) with record counters
+  - Record form with date picker, category-specific dropdown, patient fields
+  - Record list with edit/delete per record, confirmation dialogs
+  - Export and delete month functionality
+  - Mobile floating "Novo Registo" button
+- Build compiles successfully, dev server responds with 200
+
+Stage Summary:
+- Especialista mode fully integrated into existing OBMC app with mode switcher
+- 5 color-coded activity categories with dropdown data entry
+- Full CRUD for records per category with IndexedDB persistence
+- Excel export to MAPA DE ATIVIDADES ESPECIALISTA.xlsm template format
+- No breaking changes to existing OBMC functionality
