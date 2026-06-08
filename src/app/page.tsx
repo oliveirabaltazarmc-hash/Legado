@@ -129,6 +129,7 @@ export default function Home() {
           const user = await getUserById(userId);
           if (user) {
             setCurrentUser(user);
+            setAppMode('menu'); // Garantir que volta ao menu após restaurar sessão
           } else {
             localStorage.removeItem('obmc_current_user_id');
           }
@@ -158,6 +159,7 @@ export default function Home() {
       const result = await loginUser(loginUsername.trim(), loginPassword);
       if (result.success && result.user) {
         setCurrentUser(result.user);
+        setAppMode('menu'); // Garantir que vai para o menu após login
         localStorage.setItem('obmc_current_user_id', result.user.id!.toString());
         setLoginUsername('');
         setLoginPassword('');
@@ -202,6 +204,7 @@ export default function Home() {
         const user = await getUserById(result.userId);
         if (user) {
           setCurrentUser(user);
+          setAppMode('menu'); // Garantir que vai para o menu após registo
           localStorage.setItem('obmc_current_user_id', user.id!.toString());
           setRegisterNome('');
           setRegisterUsername('');

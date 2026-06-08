@@ -61,7 +61,22 @@ async function fillIdentificacao(workbook: ExcelJS.Workbook, info: EspecialistaI
   const ws = workbook.getWorksheet('Identificacao');
   if (!ws) return;
 
-  // Adicionar logotipo ENDIAMA na área A1:F3 (merged)
+  // Limpar o placeholder do logótipo na célula A1
+  const cellA1 = ws.getCell('A1');
+  if (cellA1.value && typeof cellA1.value === 'string' && cellA1.value.includes('LOGÓTIPO')) {
+    cellA1.value = '';
+  }
+  // Limpar também as células mescladas A2-A3 se existirem
+  for (let r = 1; r <= 3; r++) {
+    for (let c = 1; c <= 6; c++) {
+      const cell = ws.getCell(r, c);
+      if (cell.value && typeof cell.value === 'string' && cell.value.includes('LOGÓTIPO')) {
+        cell.value = '';
+      }
+    }
+  }
+
+  // Adicionar logotipo ENDIAMA na área A1:F3
   try {
     const logoResponse = await fetch('/logo-endiama.png');
     if (logoResponse.ok) {
