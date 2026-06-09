@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  output: 'standalone',
   allowedDevOrigins: [
     '.space.chatglm.site',
     '.space-z.ai',
