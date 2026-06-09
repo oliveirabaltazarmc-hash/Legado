@@ -358,3 +358,134 @@ export async function deleteEspecialistaMesData(userId: number, mes: number, ano
     await database.especialistaInfo.delete(info.id);
   }
 }
+
+// ============================================================
+// Exportar / Importar Base de Dados (Backup)
+// ============================================================
+
+interface DatabaseBackup {
+  version: number;
+  exportDate: string;
+  appVersion: string;
+  data: {
+    users: UserProfile[];
+    medicoInfo: MedicoInfo[];
+    diaData: DiaData[];
+    avaliacaoData: AvaliacaoData[];
+    especialistaInfo: EspecialistaInfo[];
+    especialistaRecords: EspecialistaRecord[];
+  };
+}
+
+/** Exportar toda a base de dados como objecto JSON */
+export async function exportDatabase(): Promise<DatabaseBackup> {
+  const database = getDb();
+  const [users, medicoInfo, diaData, avaliacaoData, especialistaInfo, especialistaRecords] = await Promise.all([
+    database.users.toArray(),
+    database.medicoInfo.toArray(),
+    database.diaData.toArray(),
+    database.avaliacaoData.toArray(),
+    database.especialistaInfo.toArray(),
+    database.especialistaRecords.toArray(),
+  ]);
+
+  return {
+    version: 4,
+    exportDate: new Date().toISOString(),
+    appVersion: 'OBMC v1.0',
+    data: {
+      users,
+      medicoInfo,
+      diaData,
+      avaliacaoData,
+      especialistaInfo,
+      especialistaRecords,
+    },
+  };
+}
+
+/** Importar base de dados a partir de um objecto JSON de backup */
+export async function importDatabase(backup: DatabaseBackup): Promise<{ success: boolean; error?: string; imported?: { users: number; medicoInfo: number; diaData: number; avaliacaoData: number; especialistaInfo: number; especialistaRecords: number } }> {
+  try {
+    if (!backup.version || !backup.data) {
+      return { success: false, error: 'Ficheiro de backup inválido.' };
+    }
+
+    const database = getDb();
+
+    // Limpar todas as tabelas existentes
+    await Promise.all([
+      database.especialistaRecords.clear(),
+      database.especialistaInfo.clear(),
+      database.avaliacaoData.clear(),
+      database.diaData.clear(),
+      database.medicoInfo.clear(),
+      database.users.clear(),
+    ]);
+
+    // Importar dados — remover IDs para evitar conflitos (deixar Dexie gerar novos)
+    const users = backup.data.users.map(u => {
+      const { id, ...rest } = u;
+      return rest as Omit<UserProfile, 'id'>;
+    });
+    const medicoInfo = backup.data.medicoInfo.map(m => {
+      const { id, ...rest } = m;
+      return rest as Omit<MedicoInfo, 'id'>;
+    });
+    const diaData = backup.data.diaData.map(d => {
+      const { id, ...rest } = d;
+      return rest as Omit<DiaData, 'id'>;
+    });
+    const avaliacaoData = backup.data.avaliacaoData.map(a => {
+      const { id, ...rest } = a;
+      return rest as Omit<AvaliacaoData, 'id'>;
+    });
+    const especialistaInfo = backup.data.especialistaInfo.map(e => {
+      const { id, ...rest } = e;
+      return rest as Omit<EspecialistaInfo, 'id'>;
+    });
+    const especialistaRecords = backup.data.especialistaRecords.map(e => {
+      const { id, ...rest } = e;
+      return rest as Omit<EspecialistaRecord, 'id'>;
+    });
+
+    // Importar por ordem: primeiro users (para ter IDs), depois o resto
+    // Nota: os IDs vão ser gerados pelo Dexie, mas as referências (userId, medicoInfoId, etc.)
+    // mantêm os IDs originais do backup. Isto funciona se o backup for da mesma BD.
+    // Para simplificar, fazemos bulkAdd com os dados sem ID.
+    // Contudo, precisamos que as chaves estrangeiras mantenham coerência.
+    // A solução mais simples: importar COM os IDs originais preservando-os.
+
+    // Limpar de novo e importar preservando IDs
+    await Promise.all([
+      database.especialistaRecords.clear(),
+      database.especialistaInfo.clear(),
+      database.avaliacaoData.clear(),
+      database.diaData.clear(),
+      database.medicoInfo.clear(),
+      database.users.clear(),
+    ]);
+
+    // Importar preservando IDs para manter integridade referencial
+    const imported = {
+      users: backup.data.users.length,
+      medicoInfo: backup.data.medicoInfo.length,
+      diaData: backup.data.diaData.length,
+      avaliacaoData: backup.data.avaliacaoData.length,
+      especialistaInfo: backup.data.especialistaInfo.length,
+      especialistaRecords: backup.data.especialistaRecords.length,
+    };
+
+    // Usar bulkAdd com { allKeys: true } para preservar os IDs
+    if (backup.data.users.length > 0) await database.users.bulkAdd(backup.data.users as any[], { allKeys: true });
+    if (backup.data.medicoInfo.length > 0) await database.medicoInfo.bulkAdd(backup.data.medicoInfo as any[], { allKeys: true });
+    if (backup.data.diaData.length > 0) await database.diaData.bulkAdd(backup.data.diaData as any[], { allKeys: true });
+    if (backup.data.avaliacaoData.length > 0) await database.avaliacaoData.bulkAdd(backup.data.avaliacaoData as any[], { allKeys: true });
+    if (backup.data.especialistaInfo.length > 0) await database.especialistaInfo.bulkAdd(backup.data.especialistaInfo as any[], { allKeys: true });
+    if (backup.data.especialistaRecords.length > 0) await database.especialistaRecords.bulkAdd(backup.data.especialistaRecords as any[], { allKeys: true });
+
+    return { success: true, imported };
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Erro ao importar backup.' };
+  }
+}

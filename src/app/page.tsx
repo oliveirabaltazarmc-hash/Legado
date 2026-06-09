@@ -40,6 +40,8 @@ import {
   getAllEspecialistaRecords,
   getEspecialistaMesesGuardados,
   deleteEspecialistaMesData,
+  exportDatabase,
+  importDatabase,
 } from '@/lib/db';
 import { exportToExcel, generateFileName, downloadBlob } from '@/lib/excel-export';
 import { exportEspecialistaExcel, generateEspecialistaFileName } from '@/lib/excel-export-especialista';
@@ -88,6 +90,9 @@ import {
   Shield,
   Activity,
   Edit,
+  Database,
+  Upload,
+  HardDrive,
 } from 'lucide-react';
 
 // ============================================================
@@ -741,6 +746,82 @@ export default function Home() {
                 Especialista
               </div>
             </button>
+          </div>
+
+          {/* Secção de Backup / Restauro */}
+          <div className="mt-10 border-t border-emerald-200 pt-8">
+            <div className="text-center mb-6">
+              <h2 className="text-lg font-semibold text-gray-700 mb-1">Base de Dados</h2>
+              <p className="text-sm text-gray-500">Guarde o seu backup ou restaure dados de um ficheiro</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto">
+              {/* Exportar Backup */}
+              <button
+                onClick={async () => {
+                  try {
+                    const backup = await exportDatabase();
+                    const json = JSON.stringify(backup, null, 2);
+                    const blob = new Blob([json], { type: 'application/json' });
+                    const date = new Date().toISOString().slice(0, 10);
+                    downloadBlob(blob, `OBMC_Backup_${date}.json`);
+                    toast({ title: 'Backup exportado', description: `Ficheiro guardado com ${backup.data.medicoInfo.length + backup.data.especialistaInfo.length} mês(es) de dados.` });
+                  } catch (err: any) {
+                    toast({ title: 'Erro ao exportar', description: err.message || 'Não foi possível exportar o backup.', variant: 'destructive' });
+                  }
+                }}
+                className="group flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition-all duration-200 hover:scale-[1.01] active:scale-[0.98]"
+              >
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 group-hover:bg-emerald-200 transition-colors">
+                  <Database className="h-6 w-6 text-emerald-600" />
+                </div>
+                <span className="text-sm font-semibold text-gray-700">Exportar Backup</span>
+                <span className="text-xs text-gray-400 mt-1">Guardar dados em ficheiro JSON</span>
+              </button>
+
+              {/* Importar Backup */}
+              <button
+                onClick={() => {
+                  const input = document.createElement('input');
+                  input.type = 'file';
+                  input.accept = '.json';
+                  input.onchange = async (e: Event) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
+                    if (!file) return;
+                    try {
+                      const text = await file.text();
+                      const backup = JSON.parse(text);
+                      
+                      // Confirmação antes de importar
+                      if (!confirm('ATENÇÃO: Ao restaurar este backup, todos os dados actuais serão substituídos. Deseja continuar?')) {
+                        return;
+                      }
+                      
+                      const result = await importDatabase(backup);
+                      if (result.success) {
+                        toast({ 
+                          title: 'Backup restaurado', 
+                          description: `Dados importados com sucesso. ${result.imported?.users || 0} utilizador(es), ${result.imported?.medicoInfo || 0} mês(es) OBMC, ${result.imported?.especialistaInfo || 0} mês(es) Especialista.` 
+                        });
+                        // Fazer logout para forçar re-login com os novos dados
+                        handleLogout();
+                      } else {
+                        toast({ title: 'Erro ao importar', description: result.error || 'Ficheiro inválido.', variant: 'destructive' });
+                      }
+                    } catch (err: any) {
+                      toast({ title: 'Erro ao importar', description: 'Ficheiro de backup inválido ou corrompido.', variant: 'destructive' });
+                    }
+                  };
+                  input.click();
+                }}
+                className="group flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-blue-400 transition-all duration-200 hover:scale-[1.01] active:scale-[0.98]"
+              >
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 group-hover:bg-blue-200 transition-colors">
+                  <Upload className="h-6 w-6 text-blue-600" />
+                </div>
+                <span className="text-sm font-semibold text-gray-700">Restaurar Backup</span>
+                <span className="text-xs text-gray-400 mt-1">Importar dados de ficheiro JSON</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
