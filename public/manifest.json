@@ -1,7 +1,7 @@
 {
-  "name": "OBMC - Resumo Mensal Médicos",
-  "short_name": "OBMC",
-  "description": "Registo diário de actividade hospitalar e exportação para Excel. 100% Offline.",
+  "name": "Legado - Resumo Mensal Médicos",
+  "short_name": "Legado",
+  "description": "Legado - Registo diário de actividade hospitalar e exportação para Excel. 100% Offline.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'obmc-v3';
+const CACHE_NAME = 'legado-v1';
 const STATIC_ASSETS = [
   '/',
   '/template.xlsx',

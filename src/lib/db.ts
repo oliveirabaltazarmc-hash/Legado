@@ -6,7 +6,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { UserProfile, MedicoInfo, DiaData, AvaliacaoData, EspecialistaInfo, EspecialistaRecord } from './schema';
 
-class OBMCDatabase extends Dexie {
+class LegadoDatabase extends Dexie {
   users!: Table<UserProfile, number>;
   medicoInfo!: Table<MedicoInfo, number>;
   diaData!: Table<DiaData, number>;
@@ -15,7 +15,7 @@ class OBMCDatabase extends Dexie {
   especialistaRecords!: Table<EspecialistaRecord, number>;
 
   constructor() {
-    super('OBMCDatabase');
+    super('LegadoDatabase');
 
     this.version(1).stores({
       medicoInfo: '++id, mes, ano, [mes+ano]',
@@ -76,12 +76,12 @@ class OBMCDatabase extends Dexie {
 }
 
 // Singleton — só criado no client
-let _db: OBMCDatabase | null = null;
+let _db: LegadoDatabase | null = null;
 
 /** Retorna a instância da BD (só no client) */
-export function getDb(): OBMCDatabase {
+export function getDb(): LegadoDatabase {
   if (!_db) {
-    _db = new OBMCDatabase();
+    _db = new LegadoDatabase();
   }
   return _db;
 }
@@ -107,7 +107,7 @@ export async function initDb(): Promise<OBMCDatabase> {
 }
 
 /** Alias para compatibilidade */
-export const db = new Proxy({} as OBMCDatabase, {
+export const db = new Proxy({} as LegadoDatabase, {
   get(_target, prop, receiver) {
     const database = getDb();
     const value = Reflect.get(database, prop, receiver);
@@ -392,7 +392,7 @@ export async function exportDatabase(): Promise<DatabaseBackup> {
   return {
     version: 4,
     exportDate: new Date().toISOString(),
-    appVersion: 'OBMC v1.0',
+    appVersion: 'Legado v1.0',
     data: {
       users,
       medicoInfo,

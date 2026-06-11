@@ -128,7 +128,7 @@ export default function Home() {
         // Inicializar a BD de forma segura
         await initDb();
         
-        const storedId = localStorage.getItem('obmc_current_user_id');
+        const storedId = localStorage.getItem('legado_current_user_id');
         if (storedId) {
           const userId = parseInt(storedId, 10);
           const user = await getUserById(userId);
@@ -136,11 +136,11 @@ export default function Home() {
             setCurrentUser(user);
             setAppMode('menu'); // Garantir que volta ao menu após restaurar sessão
           } else {
-            localStorage.removeItem('obmc_current_user_id');
+            localStorage.removeItem('legado_current_user_id');
           }
         }
       } catch {
-        localStorage.removeItem('obmc_current_user_id');
+        localStorage.removeItem('legado_current_user_id');
       } finally {
         setAuthLoading(false);
       }
@@ -165,7 +165,7 @@ export default function Home() {
       if (result.success && result.user) {
         setCurrentUser(result.user);
         setAppMode('menu'); // Garantir que vai para o menu após login
-        localStorage.setItem('obmc_current_user_id', result.user.id!.toString());
+        localStorage.setItem('legado_current_user_id', result.user.id!.toString());
         setLoginUsername('');
         setLoginPassword('');
         setAuthError('');
@@ -210,7 +210,7 @@ export default function Home() {
         if (user) {
           setCurrentUser(user);
           setAppMode('menu'); // Garantir que vai para o menu após registo
-          localStorage.setItem('obmc_current_user_id', user.id!.toString());
+          localStorage.setItem('legado_current_user_id', user.id!.toString());
           setRegisterNome('');
           setRegisterUsername('');
           setRegisterPassword('');
@@ -233,7 +233,7 @@ export default function Home() {
 
   // Logout handler
   const handleLogout = () => {
-    localStorage.removeItem('obmc_current_user_id');
+    localStorage.removeItem('legado_current_user_id');
     setCurrentUser(null);
     setAppMode('menu');
     setMedicoInfo(createEmptyMedicoInfo(0, now.getMonth() + 1, now.getFullYear()));
@@ -517,7 +517,7 @@ export default function Home() {
             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
               <Stethoscope className="h-8 w-8 text-white" />
             </div>
-            <CardTitle className="text-2xl font-bold text-emerald-800">OBMC</CardTitle>
+            <CardTitle className="text-2xl font-bold text-emerald-800">Legado</CardTitle>
             <CardDescription className="text-emerald-600">Resumo Mensal Médicos</CardDescription>
           </CardHeader>
           <CardContent>
@@ -666,6 +666,10 @@ export default function Home() {
               </TabsContent>
             </Tabs>
           </CardContent>
+          <div className="text-center pb-6 px-6">
+            <p className="text-xs text-emerald-500">&copy; {new Date().getFullYear()} Legado</p>
+            <p className="text-xs text-gray-400 mt-0.5">Criado e Desenvolvido por Oliveira Baltazar, MD</p>
+          </div>
         </Card>
       </div>
     );
@@ -725,7 +729,7 @@ export default function Home() {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 group-hover:text-emerald-800">
                 <FileSpreadsheet className="h-4 w-4" />
-                OBMC
+                Legado
               </div>
             </button>
 
@@ -763,7 +767,7 @@ export default function Home() {
                     const json = JSON.stringify(backup, null, 2);
                     const blob = new Blob([json], { type: 'application/json' });
                     const date = new Date().toISOString().slice(0, 10);
-                    downloadBlob(blob, `OBMC_Backup_${date}.json`);
+                    downloadBlob(blob, `Legado_Backup_${date}.json`);
                     toast({ title: 'Backup exportado', description: `Ficheiro guardado com ${backup.data.medicoInfo.length + backup.data.especialistaInfo.length} mês(es) de dados.` });
                   } catch (err: any) {
                     toast({ title: 'Erro ao exportar', description: err.message || 'Não foi possível exportar o backup.', variant: 'destructive' });
@@ -800,7 +804,7 @@ export default function Home() {
                       if (result.success) {
                         toast({ 
                           title: 'Backup restaurado', 
-                          description: `Dados importados com sucesso. ${result.imported?.users || 0} utilizador(es), ${result.imported?.medicoInfo || 0} mês(es) OBMC, ${result.imported?.especialistaInfo || 0} mês(es) Especialista.` 
+                          description: `Dados importados com sucesso. ${result.imported?.users || 0} utilizador(es), ${result.imported?.medicoInfo || 0} mês(es) Mapa Interno, ${result.imported?.especialistaInfo || 0} mês(es) Especialista.` 
                         });
                         // Fazer logout para forçar re-login com os novos dados
                         handleLogout();
@@ -822,6 +826,12 @@ export default function Home() {
                 <span className="text-xs text-gray-400 mt-1">Importar dados de ficheiro JSON</span>
               </button>
             </div>
+          </div>
+
+          {/* Copyright */}
+          <div className="text-center mt-10 pb-4">
+            <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Legado</p>
+            <p className="text-xs text-gray-300 mt-0.5">Criado e Desenvolvido por Oliveira Baltazar, MD</p>
           </div>
         </div>
       </div>
@@ -2215,6 +2225,11 @@ export default function Home() {
       </div>
       </>
       )}
+
+      {/* Rodapé Copyright */}
+      <footer className="text-center py-3 border-t bg-white/60">
+        <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Legado &mdash; Criado e Desenvolvido por Oliveira Baltazar, MD</p>
+      </footer>
     </div>
   );
 }

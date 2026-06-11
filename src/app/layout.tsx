@@ -15,17 +15,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OBMC - Resumo Mensal Médicos",
-  description: "Aplicação para registo diário de actividade hospitalar e exportação para Excel. Funciona 100% offline.",
-  keywords: ["OBMC", "médico", "resumo mensal", "hospitalar", "offline", "PWA"],
-  authors: [{ name: "OBMC" }],
+  title: "Legado - Resumo Mensal Médicos",
+  description: "Legado - Aplicação para registo diário de actividade hospitalar e exportação para Excel. Funciona 100% offline.",
+  keywords: ["Legado", "médico", "resumo mensal", "hospitalar", "offline", "PWA"],
+  authors: [{ name: "Oliveira Baltazar, MD" }],
   icons: {
     icon: "/favicon.ico",
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "OBMC - Resumo Mensal Médicos",
-    description: "Registo diário de actividade hospitalar - 100% Offline",
+    title: "Legado - Resumo Mensal Médicos",
+    description: "Legado - Registo diário de actividade hospitalar - 100% Offline",
     type: "website",
   },
 };
