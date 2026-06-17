@@ -59,11 +59,67 @@ export async function exportEspecialistaExcel(
     }
   }
 
-  // 5. Gerar o ficheiro como Blob
+  // 5. Ocultar linhas vazias na Folha 2 (Relatorio Mensal)
+  // Cada categoria tem 100 linhas pré-alocadas com fórmulas — as que não têm dados
+  // geram uma grande zona visual vazia. Ocultamos dinamicamente conforme o nº real.
+  hideEmptyRelatorioRows(workbook, records);
+
+  // 6. Gerar o ficheiro como Blob
   const outBuffer = await workbook.xlsx.writeBuffer();
   return new Blob([outBuffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
+}
+
+/**
+ * Oculta as linhas vazias em cada bloco de categoria na Folha 2 (Relatorio Mensal).
+ *
+ * Estrutura da Folha 2 (uma linha por item):
+ *   R1-R2   : Cabeçalho (logótipo + título)
+ *   R3      : Período
+ *   R4      : "DADOS DO MÉDICO"
+ *   R5      : MÉDICO + ESPECIALIDADE
+ *   R6      : Nº ORDEM + Nº MECANOGRÁFICO
+ *   R7      : "1. RESUMO EXECUTIVO"
+ *   R8      : Cabeçalho (Área | Total)
+ *   R9-R13  : 5 categorias do resumo
+ *   R14     : TOTAL GERAL
+ *   R15     : "2. DETALHE POR CATEGORIA"
+ *   R16     : Sub-cabeçalho "2.1 ENFERMARIA"
+ *   R17     : Cabeçalho da tabela (Data | Tipo | ...)
+ *   R18-R117: 100 linhas de fórmulas (MAX_ROWS = 100)
+ *   R118    : Sub-cabeçalho "2.2 URGÊNCIA"
+ *   R119    : Cabeçalho
+ *   R120-R219: 100 linhas
+ *   ... e assim por diante para 2.3, 2.4, 2.5
+ *
+ * Cada bloco de categoria ocupa MAX_ROWS + 2 linhas (sub-cabeçalho + header + dados).
+ */
+function hideEmptyRelatorioRows(workbook: ExcelJS.Workbook, records: EspecialistaRecord[]): void {
+  const ws = workbook.getWorksheet('Relatorio Mensal');
+  if (!ws) return;
+
+  const MAX_ROWS = 100;
+  const CATEGORY_BLOCK_SIZE = MAX_ROWS + 2;     // sub-cab + header-tabela + 100 dados
+  const FIRST_SUBHEADER_ROW = 16;               // R16 = "2.1 ENFERMARIA"
+  const MIN_VISIBLE_DATA_ROWS = 3;              // mostrar pelo menos 3 linhas (mesmo vazias)
+
+  for (let idx = 0; idx < ESPECIALISTA_CATEGORIAS.length; idx++) {
+    const cat = ESPECIALISTA_CATEGORIAS[idx];
+    const subHeaderRow = FIRST_SUBHEADER_ROW + idx * CATEGORY_BLOCK_SIZE;
+    const dataStartRow = subHeaderRow + 2;                       // dados começam 2 linhas abaixo do sub-cabeçalho
+    const dataEndRow = dataStartRow + MAX_ROWS - 1;              // última linha de dados pré-alocada
+
+    const actualCount = records.filter(r => r.categoria === cat.key).length;
+    // Mostrar nº real de registos + 2 linhas de respiro (permite ao médico adicionar manualmente)
+    const visibleRows = Math.max(actualCount + 2, MIN_VISIBLE_DATA_ROWS);
+    const lastVisibleRow = dataStartRow + visibleRows - 1;
+
+    // Ocultar todas as linhas após a última visível
+    for (let r = lastVisibleRow + 1; r <= dataEndRow; r++) {
+      ws.getRow(r).hidden = true;
+    }
+  }
 }
 
 /**

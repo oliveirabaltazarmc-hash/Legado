@@ -121,7 +121,31 @@ async function main() {
     console.log(`✅ Folha ${sheetName} preenchida com ${catRecords.length} registos`);
   }
 
-  // 4. Garantir pasta download
+  // 4. Ocultar linhas vazias na Folha 2 (igual à lógica do excel-export-especialista.ts)
+  const wsRel = wb.getWorksheet('Relatorio Mensal');
+  if (wsRel) {
+    const MAX_ROWS = 100;
+    const CATEGORY_BLOCK_SIZE = MAX_ROWS + 2;
+    const FIRST_SUBHEADER_ROW = 16;
+    const MIN_VISIBLE_DATA_ROWS = 3;
+    const CATEGORIAS_KEYS = ['enfermaria', 'urgencia', 'interconsultas', 'mcdts', 'procedimentos'];
+    for (let idx = 0; idx < CATEGORIAS_KEYS.length; idx++) {
+      const catKey = CATEGORIAS_KEYS[idx];
+      const subHeaderRow = FIRST_SUBHEADER_ROW + idx * CATEGORY_BLOCK_SIZE;
+      const dataStartRow = subHeaderRow + 2;
+      const dataEndRow = dataStartRow + MAX_ROWS - 1;
+      const actualCount = RECORDS.filter(r => r.categoria === catKey).length;
+      const visibleRows = Math.max(actualCount + 2, MIN_VISIBLE_DATA_ROWS);
+      const lastVisibleRow = dataStartRow + visibleRows - 1;
+      for (let r = lastVisibleRow + 1; r <= dataEndRow; r++) {
+        wsRel.getRow(r).hidden = true;
+      }
+      console.log(`   ↳ ${catKey}: ${actualCount} registos → linhas ${dataStartRow}-${lastVisibleRow} visíveis, ${dataEndRow - lastVisibleRow} ocultas`);
+    }
+    console.log('✅ Linhas vazias ocultas na Folha 2 (Relatorio Mensal)');
+  }
+
+  // 5. Garantir pasta download
   const downloadDir = path.dirname(OUTPUT_PATH);
   if (!fs.existsSync(downloadDir)) fs.mkdirSync(downloadDir, { recursive: true });
 
