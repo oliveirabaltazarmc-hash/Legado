@@ -34,29 +34,44 @@ const DROPDOWN_OPTIONS = {
 const MAX_ROWS = 100;
 
 // ============================================================
+// Paleta de cores (sem preto puro — poupança de tinta + P&B friendly)
+// ============================================================
+const COLOR = {
+  VERDE_ESCURO:  'FF047857',   // cabeçalhos de secção + TOTAL + headers tabelas
+  VERDE_CLARO:   'FFD1FAE5',   // sub-cabeçalhos das categorias
+  CINZA_ESCURO:  'FF1F2937',   // texto principal (corpo das tabelas, títulos)
+  CINZA_MEDIO:   'FF6B7280',   // labels (MÉDICO:, Nº ORDEM:, etc)
+  CINZA_CLARO:   'FFE5E7EB',   // cabeçalho cinza da tabela resumo
+  CINZA_BORDA:   'FF9CA3AF',   // bordas internas (finas)
+  CINZA_BORDA_EXT: 'FF4B5563', // bordas externas (médias)
+  ZEBRA:         'FFFAFAFA',   // linhas alternadas (cinza muito claro)
+  BRANCO:        'FFFFFFFF',
+};
+
+// ============================================================
 // Helpers de estilo
 // ============================================================
 const THIN_BORDER = {
-  top:    { style: 'thin', color: { argb: 'FFBFBFBF' } },
-  left:   { style: 'thin', color: { argb: 'FFBFBFBF' } },
-  bottom: { style: 'thin', color: { argb: 'FFBFBFBF' } },
-  right:  { style: 'thin', color: { argb: 'FFBFBFBF' } },
+  top:    { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+  left:   { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+  bottom: { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+  right:  { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
 };
 
 const MEDIUM_BORDER = {
-  top:    { style: 'medium', color: { argb: 'FF333333' } },
-  left:   { style: 'medium', color: { argb: 'FF333333' } },
-  bottom: { style: 'medium', color: { argb: 'FF333333' } },
-  right:  { style: 'medium', color: { argb: 'FF333333' } },
+  top:    { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+  left:   { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+  bottom: { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+  right:  { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
 };
 
-const FONT_TITLE   = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF1F2937' } };
-const FONT_SECTION = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-const FONT_HEADER  = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-const FONT_BODY    = { name: 'Calibri', size: 10, color: { argb: 'FF1F2937' } };
-const FONT_LABEL   = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF6B7280' } };
-const FONT_VALUE   = { name: 'Calibri', size: 10, color: { argb: 'FF111827' } };
-const FONT_TOTAL   = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF047857' } };
+const FONT_TITLE   = { name: 'Calibri', size: 14, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+const FONT_SECTION = { name: 'Calibri', size: 12, bold: true, color: { argb: COLOR.BRANCO } };
+const FONT_HEADER  = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.BRANCO } };
+const FONT_BODY    = { name: 'Calibri', size: 10, color: { argb: COLOR.CINZA_ESCURO } };
+const FONT_LABEL   = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_MEDIO } };
+const FONT_VALUE   = { name: 'Calibri', size: 10, color: { argb: COLOR.CINZA_ESCURO } };
+const FONT_TOTAL   = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.VERDE_ESCURO } };
 
 // ============================================================
 // Folha: Listas (oculta) — Fontes para dropdowns
@@ -223,248 +238,237 @@ function buildIdentificacaoSheet(wb) {
 }
 
 // ============================================================
-// Folha 2: Relatorio Mensal (A4 imprimível com fórmulas)
+// Folha 2: Relatorio Mensal (A4 LANDSCAPE imprimível, P&B friendly, sem preto)
 // ============================================================
 function buildRelatorioMensalSheet(wb) {
   const ws = wb.addWorksheet('Relatorio Mensal');
 
-  // Larguras de coluna (8 colunas A-H)
-  const widths = [14, 18, 12, 24, 12, 12, 8, 14];
+  // Larguras de coluna — 7 colunas A-G (sem coluna H "margem")
+  const widths = [12, 22, 14, 28, 14, 14, 30];
   widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   let currentRow = 1;
 
-  // --- Linha 1: Logótipo placeholder (A1:B2) ---
+  // --- Cabeçalho: Logótipo (A1:B2) + Título (C1:G2) ---
   ws.mergeCells('A1:B2');
   const logoCell = ws.getCell('A1');
   logoCell.value = '[LOGÓTIPO]';
-  logoCell.font = { name: 'Calibri', size: 8, italic: true, color: { argb: 'FF9CA3AF' } };
+  logoCell.font = { name: 'Calibri', size: 8, italic: true, color: { argb: COLOR.CINZA_MEDIO } };
   logoCell.alignment = { vertical: 'middle', horizontal: 'center' };
-  logoCell.border = THIN_BORDER;
 
-  // --- Título principal (D1:H2) ---
-  ws.mergeCells('D1:H1');
-  ws.mergeCells('D2:H2');
-  const t1 = ws.getCell('D1');
+  ws.mergeCells('C1:G1');
+  ws.mergeCells('C2:G2');
+  const t1 = ws.getCell('C1');
   t1.value = 'MAPA DE ATIVIDADES';
-  t1.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FF1F2937' } };
+  t1.font = { name: 'Calibri', size: 16, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
   t1.alignment = { vertical: 'middle', horizontal: 'center' };
 
-  const t2 = ws.getCell('D2');
+  const t2 = ws.getCell('C2');
   t2.value = 'ESPECIALISTA';
-  t2.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF047857' } };
+  t2.font = { name: 'Calibri', size: 13, bold: true, color: { argb: COLOR.VERDE_ESCURO } };
   t2.alignment = { vertical: 'middle', horizontal: 'center' };
 
   ws.getRow(1).height = 22;
   ws.getRow(2).height = 20;
   currentRow = 3;
 
-  // --- Linha do período (A3:H3) ---
-  ws.mergeCells(`A${currentRow}:H${currentRow}`);
+  // --- Linha do período (A3:G3) — com borda inferior verde ---
+  ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const periodCell = ws.getCell(`A${currentRow}`);
-  // Fórmula: referencia Identificacao!B9
   periodCell.value = { formula: '"Período: " & Identificacao!B9' };
-  periodCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF374151' } };
+  periodCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
   periodCell.alignment = { vertical: 'middle', horizontal: 'center' };
-  periodCell.border = { bottom: { style: 'medium', color: { argb: 'FF047857' } } };
+  periodCell.border = { bottom: { style: 'medium', color: { argb: COLOR.VERDE_ESCURO } } };
   ws.getRow(currentRow).height = 22;
   currentRow++;
 
-  // Linha em branco
-  currentRow++;
-
-  // --- Bloco: Dados do Médico ---
-  ws.mergeCells(`A${currentRow}:H${currentRow}`);
+  // --- Bloco: Dados do Médico (sem linha em branco antes) ---
+  ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const medLabel = ws.getCell(`A${currentRow}`);
   medLabel.value = 'DADOS DO MÉDICO';
-  medLabel.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF6B7280' } };
+  medLabel.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_MEDIO } };
   medLabel.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   ws.getRow(currentRow).height = 18;
   currentRow++;
 
-  // Linha: MÉDICO + ESPECIALIDADE (fórmulas)
+  // Linha: MÉDICO + ESPECIALIDADE (fórmulas) — mesclas B:D e E:G
   ws.getCell(`A${currentRow}`).value = 'MÉDICO:';
   ws.getCell(`A${currentRow}`).font = FONT_LABEL;
-  ws.mergeCells(`B${currentRow}:E${currentRow}`);
+  ws.mergeCells(`B${currentRow}:D${currentRow}`);
   ws.getCell(`B${currentRow}`).value = { formula: 'Identificacao!B5' };
   ws.getCell(`B${currentRow}`).font = FONT_VALUE;
-  ws.getCell(`F${currentRow}`).value = 'ESPECIALIDADE:';
-  ws.getCell(`F${currentRow}`).font = FONT_LABEL;
-  ws.mergeCells(`G${currentRow}:H${currentRow}`);
-  ws.getCell(`G${currentRow}`).value = { formula: 'Identificacao!B6' };
-  ws.getCell(`G${currentRow}`).font = FONT_VALUE;
+  ws.getCell(`B${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  ws.getCell(`E${currentRow}`).value = 'ESPECIALIDADE:';
+  ws.getCell(`E${currentRow}`).font = FONT_LABEL;
+  ws.mergeCells(`F${currentRow}:G${currentRow}`);
+  ws.getCell(`F${currentRow}`).value = { formula: 'Identificacao!B6' };
+  ws.getCell(`F${currentRow}`).font = FONT_VALUE;
+  ws.getCell(`F${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   ws.getRow(currentRow).height = 20;
   currentRow++;
 
-  // Linha: Nº ORDEM + Nº MECANOGRÁFICO (fórmulas)
+  // Linha: Nº ORDEM + Nº MECANOGRÁFICO
   ws.getCell(`A${currentRow}`).value = 'Nº ORDEM:';
   ws.getCell(`A${currentRow}`).font = FONT_LABEL;
-  ws.mergeCells(`B${currentRow}:E${currentRow}`);
+  ws.mergeCells(`B${currentRow}:D${currentRow}`);
   ws.getCell(`B${currentRow}`).value = { formula: 'Identificacao!B7' };
   ws.getCell(`B${currentRow}`).font = FONT_VALUE;
-  ws.getCell(`F${currentRow}`).value = 'Nº MECANOGRÁFICO:';
-  ws.getCell(`F${currentRow}`).font = FONT_LABEL;
-  ws.mergeCells(`G${currentRow}:H${currentRow}`);
-  ws.getCell(`G${currentRow}`).value = { formula: 'Identificacao!B8' };
-  ws.getCell(`G${currentRow}`).font = FONT_VALUE;
+  ws.getCell(`B${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  ws.getCell(`E${currentRow}`).value = 'Nº MECANOGRÁFICO:';
+  ws.getCell(`E${currentRow}`).font = FONT_LABEL;
+  ws.mergeCells(`F${currentRow}:G${currentRow}`);
+  ws.getCell(`F${currentRow}`).value = { formula: 'Identificacao!B8' };
+  ws.getCell(`F${currentRow}`).font = FONT_VALUE;
+  ws.getCell(`F${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
   ws.getRow(currentRow).height = 20;
   currentRow++;
 
-  // Linha em branco
-  currentRow++;
-
-  // --- Secção 1: RESUMO EXECUTIVO ---
-  ws.mergeCells(`A${currentRow}:H${currentRow}`);
+  // --- Secção 1: RESUMO EXECUTIVO (sem linha em branco antes) ---
+  ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const sec1 = ws.getCell(`A${currentRow}`);
   sec1.value = '  1. RESUMO EXECUTIVO';
   sec1.font = FONT_SECTION;
   sec1.alignment = { vertical: 'middle', horizontal: 'left' };
-  sec1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F2937' } };
+  sec1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
   ws.getRow(currentRow).height = 22;
   currentRow++;
 
-  // Cabeçalho da tabela do resumo
+  // Cabeçalho da tabela do resumo — A:E + F:G (simétrico)
   ws.mergeCells(`A${currentRow}:E${currentRow}`);
-  ws.mergeCells(`F${currentRow}:H${currentRow}`);
+  ws.mergeCells(`F${currentRow}:G${currentRow}`);
   const rh1 = ws.getCell(`A${currentRow}`);
   rh1.value = 'Área';
-  rh1.font = FONT_HEADER;
-  rh1.alignment = { vertical: 'middle', horizontal: 'center' };
-  rh1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF374151' } };
+  rh1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+  rh1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  rh1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.CINZA_CLARO } };
   rh1.border = THIN_BORDER;
   const rh2 = ws.getCell(`F${currentRow}`);
   rh2.value = 'Total';
-  rh2.font = FONT_HEADER;
+  rh2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
   rh2.alignment = { vertical: 'middle', horizontal: 'center' };
-  rh2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF374151' } };
+  rh2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.CINZA_CLARO } };
   rh2.border = THIN_BORDER;
   ws.getRow(currentRow).height = 20;
   currentRow++;
 
-  // Linhas das 5 categorias (fórmulas referenciando Identificacao)
+  // Linhas das 5 categorias — fundo branco + zebra cinza claro (sem cores por categoria)
   const summaryStart = currentRow;
-  CATEGORIAS.forEach((cat) => {
+  CATEGORIAS.forEach((cat, idx) => {
     ws.mergeCells(`A${currentRow}:E${currentRow}`);
-    ws.mergeCells(`F${currentRow}:H${currentRow}`);
+    ws.mergeCells(`F${currentRow}:G${currentRow}`);
     const lc = ws.getCell(`A${currentRow}`);
     lc.value = cat.label;
     lc.font = FONT_BODY;
     lc.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-    lc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: cat.colorLight } };
     lc.border = THIN_BORDER;
     const vc = ws.getCell(`F${currentRow}`);
-    // Fórmula: contar não-vazios na folha da categoria
     vc.value = { formula: `COUNTA('${cat.sheet}'!A2:A${MAX_ROWS + 1})` };
     vc.font = FONT_VALUE;
     vc.alignment = { vertical: 'middle', horizontal: 'center' };
-    vc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: cat.colorLight } };
     vc.border = THIN_BORDER;
+    // Zebra — linhas pares com fundo cinza muito claro
+    if (idx % 2 === 1) {
+      lc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLOR.ZEBRA } };
+      vc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLOR.ZEBRA } };
+    }
     ws.getRow(currentRow).height = 18;
     currentRow++;
   });
 
-  // Linha TOTAL GERAL
+  // Linha TOTAL GERAL — verde escuro / branco
   ws.mergeCells(`A${currentRow}:E${currentRow}`);
-  ws.mergeCells(`F${currentRow}:H${currentRow}`);
+  ws.mergeCells(`F${currentRow}:G${currentRow}`);
   const tlc = ws.getCell(`A${currentRow}`);
   tlc.value = 'TOTAL GERAL';
-  tlc.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+  tlc.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.BRANCO } };
   tlc.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-  tlc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF047857' } };
+  tlc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
   tlc.border = MEDIUM_BORDER;
   const tvc = ws.getCell(`F${currentRow}`);
   tvc.value = { formula: `SUM(F${summaryStart}:F${currentRow - 1})` };
-  tvc.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+  tvc.font = { name: 'Calibri', size: 12, bold: true, color: { argb: COLOR.BRANCO } };
   tvc.alignment = { vertical: 'middle', horizontal: 'center' };
-  tvc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF047857' } };
+  tvc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
   tvc.border = MEDIUM_BORDER;
   ws.getRow(currentRow).height = 24;
   currentRow++;
 
-  // Linha em branco
-  currentRow++;
-
-  // --- Secção 2: DETALHE POR CATEGORIA ---
-  ws.mergeCells(`A${currentRow}:H${currentRow}`);
+  // --- Secção 2: DETALHE POR CATEGORIA (sem linha em branco antes) ---
+  ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const sec2 = ws.getCell(`A${currentRow}`);
   sec2.value = '  2. DETALHE POR CATEGORIA';
   sec2.font = FONT_SECTION;
   sec2.alignment = { vertical: 'middle', horizontal: 'left' };
-  sec2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F2937' } };
+  sec2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
   ws.getRow(currentRow).height = 22;
   currentRow++;
 
-  // Linha em branco
-  currentRow++;
-
-  // --- 2.1 a 2.5: Listas detalhadas por categoria ---
+  // --- 2.1 a 2.5: Listas detalhadas por categoria (sem linhas em branco entre elas) ---
   CATEGORIAS.forEach((cat, idx) => {
-    // Sub-cabeçalho da categoria
-    ws.mergeCells(`A${currentRow}:H${currentRow}`);
+    // Sub-cabeçalho da categoria — verde claro / cinza escuro
+    ws.mergeCells(`A${currentRow}:G${currentRow}`);
     const subHeader = ws.getCell(`A${currentRow}`);
     subHeader.value = `  2.${idx + 1}  LISTA DETALHADA — ${cat.label.toUpperCase()}`;
-    subHeader.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+    subHeader.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
     subHeader.alignment = { vertical: 'middle', horizontal: 'left' };
-    subHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + cat.color } };
+    subHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_CLARO } };
     ws.getRow(currentRow).height = 22;
     currentRow++;
 
-    // Cabeçalho da tabela
-    const headers = ['Data', cat.campoBLabel, 'Nº Proc.', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Obs.'];
-    // Colunas A-G (7 colunas); H fica em branco como margem
+    // Cabeçalho da tabela — verde escuro / branco (7 colunas A-G)
+    const headers = ['Data', cat.campoBLabel, 'Nº Proc.', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Observações'];
     for (let i = 0; i < 7; i++) {
       const cell = ws.getCell(currentRow, i + 1);
       cell.value = headers[i];
       cell.font = FONT_HEADER;
       cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + cat.color } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
       cell.border = THIN_BORDER;
     }
-    ws.getCell(currentRow, 8).border = THIN_BORDER;
     ws.getRow(currentRow).height = 28;
     currentRow++;
 
     // Linhas de dados (fórmulas referenciando a folha da categoria)
     for (let i = 0; i < MAX_ROWS; i++) {
-      const sourceRow = i + 2; // dados começam na linha 2 da folha fonte
+      const sourceRow = i + 2;
       for (let col = 0; col < 7; col++) {
         const cell = ws.getCell(currentRow, col + 1);
         const colLetter = String.fromCharCode(65 + col);
-        cell.value = { formula: `IF('${cat.sheet}'!${colLetter}${sourceRow}="","",${cat === mcdtsCustom ? `'${cat.sheet}'!${colLetter}${sourceRow}` : `'${cat.sheet}'!${colLetter}${sourceRow}`})` };
+        cell.value = { formula: `IF('${cat.sheet}'!${colLetter}${sourceRow}="","",'${cat.sheet}'!${colLetter}${sourceRow})` };
         cell.font = FONT_BODY;
-        cell.alignment = { vertical: 'middle', horizontal: col === 0 ? 'center' : (col === 3 || col === 6 ? 'left' : 'center'), wrapText: col === 6 };
-        // Zebra
+        cell.alignment = { vertical: 'middle', horizontal: col === 0 ? 'center' : (col === 3 || col === 6 ? 'left' : 'center'), wrapText: col === 6, indent: (col === 3 || col === 6) ? 1 : 0 };
+        // Zebra — cinza muito claro nas linhas ímpares
         if (i % 2 === 1) {
-          cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF9FAFB' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLOR.ZEBRA } };
         }
         cell.border = THIN_BORDER;
       }
-      ws.getCell(currentRow, 8).border = THIN_BORDER;
       ws.getRow(currentRow).height = 16;
       currentRow++;
     }
-
-    // Linha em branco entre categorias
-    currentRow++;
   });
 
-  // --- Bloco de Assinatura ---
-  currentRow++; // espaço extra
-  ws.mergeCells(`A${currentRow}:H${currentRow}`);
+  // --- Bloco de Assinatura (uma linha de respiro) ---
+  ws.getRow(currentRow).height = 8;
+  currentRow++;
+
+  // Borda superior do bloco de assinatura
+  ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const signIntro = ws.getCell(`A${currentRow}`);
   signIntro.value = 'O Médico,';
-  signIntro.font = { name: 'Calibri', size: 11, italic: true, color: { argb: 'FF374151' } };
+  signIntro.font = { name: 'Calibri', size: 11, italic: true, color: { argb: COLOR.CINZA_MEDIO } };
   signIntro.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  signIntro.border = { top: { style: 'thin', color: { argb: COLOR.CINZA_BORDA } } };
   ws.getRow(currentRow).height = 22;
   currentRow++;
 
   // Linha para data (à direita)
   ws.mergeCells(`A${currentRow}:D${currentRow}`);
-  ws.mergeCells(`E${currentRow}:H${currentRow}`);
+  ws.mergeCells(`E${currentRow}:G${currentRow}`);
   ws.getCell(`A${currentRow}`).value = '';
   const dataCell = ws.getCell(`E${currentRow}`);
   dataCell.value = 'Data: __ / __ / ______';
-  dataCell.font = { name: 'Calibri', size: 10, color: { argb: 'FF6B7280' } };
+  dataCell.font = { name: 'Calibri', size: 10, color: { argb: COLOR.CINZA_MEDIO } };
   dataCell.alignment = { vertical: 'middle', horizontal: 'right', indent: 1 };
   ws.getRow(currentRow).height = 22;
   currentRow++;
@@ -476,10 +480,10 @@ function buildRelatorioMensalSheet(wb) {
   // Linha de assinatura (sublinhado)
   ws.mergeCells(`A${currentRow}:D${currentRow}`);
   const signLine = ws.getCell(`A${currentRow}`);
-  signLine.value = { formula: 'Identificacao!B5' }; // Nome do médico
-  signLine.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF1F2937' } };
+  signLine.value = { formula: 'Identificacao!B5' };
+  signLine.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
   signLine.alignment = { vertical: 'bottom', horizontal: 'center' };
-  signLine.border = { top: { style: 'thin', color: { argb: 'FF1F2937' } } };
+  signLine.border = { top: { style: 'thin', color: { argb: COLOR.CINZA_MEDIO } } };
   ws.getRow(currentRow).height = 24;
   currentRow++;
 
@@ -487,25 +491,24 @@ function buildRelatorioMensalSheet(wb) {
   ws.mergeCells(`A${currentRow}:D${currentRow}`);
   const signLabel = ws.getCell(`A${currentRow}`);
   signLabel.value = '(Assinatura)';
-  signLabel.font = { name: 'Calibri', size: 9, italic: true, color: { argb: 'FF6B7280' } };
+  signLabel.font = { name: 'Calibri', size: 9, italic: true, color: { argb: COLOR.CINZA_MEDIO } };
   signLabel.alignment = { vertical: 'middle', horizontal: 'center' };
   ws.getRow(currentRow).height = 16;
   currentRow++;
 
-  // --- Configuração de impressão A4 ---
+  // --- Configuração de impressão A4 LANDSCAPE ---
+  const lastRow = currentRow - 1;
   ws.pageSetup.paperSize = 9; // A4
-  ws.pageSetup.orientation = 'portrait';
+  ws.pageSetup.orientation = 'landscape';
   ws.pageSetup.fitToPage = true;
   ws.pageSetup.fitToWidth = 1;
-  ws.pageSetup.fitToHeight = 0; // 0 = quantas páginas forem necessárias
-  ws.pageMargins = { top: 0.6, bottom: 0.6, left: 0.6, right: 0.6, header: 0.3, footer: 0.3 };
+  ws.pageSetup.fitToHeight = 0;
+  ws.pageMargins = { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5, header: 0.3, footer: 0.3 };
+  ws.printArea = `A1:G${lastRow}`;
   ws.headerFooter.oddFooter = '&CMAPA DE ATIVIDADES — ESPECIALISTA&P de &N';
 
   return ws;
 }
-
-// Placeholder para evitar erro de referência
-const mcdtsCustom = null;
 
 // ============================================================
 // Folhas 3-7: Dados brutos por categoria
