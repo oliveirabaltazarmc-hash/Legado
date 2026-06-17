@@ -266,19 +266,29 @@ export interface EspecialistaRecord {
   ordem: number;               // Ordem do registo na categoria
 }
 
-/** Categorias de atividade do Especialista */
-export type EspecialistaCategoria = 'enfermaria' | 'urgencia' | 'interconsultas' | 'mcdts' | 'procedimentos' | 'consulta_externa';
+/** Categorias de atividade do Especialista — 6 keys default fixas + custom strings permitidas */
+export type EspecialistaCategoria = string;
+export type EspecialistaCategoriaDefault = 'enfermaria' | 'urgencia' | 'interconsultas' | 'mcdts' | 'procedimentos' | 'consulta_externa';
 
-/** Configuração de cada categoria */
+/** Keys default que NÃO podem ser apagados pelo utilizador */
+export const ESPECIALISTA_DEFAULT_KEYS: EspecialistaCategoriaDefault[] = [
+  'enfermaria', 'urgencia', 'interconsultas', 'mcdts', 'procedimentos', 'consulta_externa'
+];
+
+/** Configuração de cada categoria — versão persistível com flags de origem */
 export interface CategoriaConfig {
   key: EspecialistaCategoria;
   label: string;
   headerColor: string;         // Tailwind class para a cor do cabeçalho
   campoBLabel: string;         // Label da coluna B
   dropdownOptions: string[];   // Opções do dropdown para coluna B
+  /** True para as 6 categorias predefinidas (não apagáveis) */
+  isDefault?: boolean;
+  /** Paralelo a dropdownOptions: true se o acto veio dos defaults, false se foi adicionado pelo utilizador */
+  optionIsDefault?: boolean[];
 }
 
-/** Configurações das 5 categorias */
+/** Configurações das 6 categorias predefinidas (também usado como seed inicial) */
 export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
   {
     key: 'enfermaria',
@@ -286,6 +296,8 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-emerald-800',
     campoBLabel: 'Categoria Principal',
     dropdownOptions: ['Internamento', 'Visita de Rotina', 'Alta Médica', 'Reavaliação'],
+    isDefault: true,
+    optionIsDefault: [true, true, true, true],
   },
   {
     key: 'urgencia',
@@ -293,6 +305,8 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-orange-600',
     campoBLabel: 'Tipo de Admissão',
     dropdownOptions: ['Triagem Vermelha', 'Triagem Laranja', 'Consulta de Urgência', 'Observação em Sala'],
+    isDefault: true,
+    optionIsDefault: [true, true, true, true],
   },
   {
     key: 'interconsultas',
@@ -300,6 +314,8 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-blue-600',
     campoBLabel: 'Serviço Solicitante',
     dropdownOptions: ['Ginecologia', 'Cirurgia Geral', 'Pediatria', 'Medicina Interna', 'Ortopedia', 'Pneumologia', 'Outro'],
+    isDefault: true,
+    optionIsDefault: [true, true, true, true, true, true, true],
   },
   {
     key: 'mcdts',
@@ -307,6 +323,8 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-purple-700',
     campoBLabel: 'Atividade Médica / Exame',
     dropdownOptions: ['MAPA', 'Holter', 'ECG', 'Ecocardiograma', 'Prova de Esforço'],
+    isDefault: true,
+    optionIsDefault: [true, true, true, true, true],
   },
   {
     key: 'procedimentos',
@@ -314,6 +332,8 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-red-800',
     campoBLabel: 'Atividade Médica / Procedimento',
     dropdownOptions: ['Pericardiocentese', 'Pacemaker transvenoso', 'CVC', 'Linha arterial', 'Cateterismo cardíaco', 'Implante de dispositivo', 'Substituição de dispositivo'],
+    isDefault: true,
+    optionIsDefault: [true, true, true, true, true, true, true],
   },
   {
     key: 'consulta_externa',
@@ -321,7 +341,14 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-teal-700',
     campoBLabel: 'Tipo de Consulta',
     dropdownOptions: ['Primeira consulta', 'Consulta de seguimento'],
+    isDefault: true,
+    optionIsDefault: [true, true],
   },
+];
+
+/** Cores Tailwind disponíveis para novas categorias criadas pelo utilizador */
+export const CUSTOM_CATEGORY_COLORS: string[] = [
+  'bg-slate-700', 'bg-pink-700', 'bg-amber-700', 'bg-cyan-700', 'bg-lime-700', 'bg-rose-700', 'bg-indigo-700', 'bg-fuchsia-700'
 ];
 
 /** Cria um EspecialistaInfo vazio */

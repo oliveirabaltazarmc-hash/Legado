@@ -12,11 +12,11 @@
 // ============================================================
 
 import * as ExcelJS from 'exceljs';
-import type { EspecialistaInfo, EspecialistaRecord, EspecialistaCategoria } from './schema';
+import type { EspecialistaInfo, EspecialistaRecord, EspecialistaCategoria, CategoriaConfig } from './schema';
 import { MESES_PT, ESPECIALISTA_CATEGORIAS } from './schema';
 
-/** Mapeamento da categoria para o nome da sheet no Excel */
-const CATEGORIA_SHEET_MAP: Record<EspecialistaCategoria, string> = {
+/** Mapeamento fixo das categorias default para o nome da sheet no Excel template */
+const DEFAULT_CATEGORIA_SHEET_MAP: Record<string, string> = {
   enfermaria: 'Enfermaria',
   urgencia: 'Urgencia',
   interconsultas: 'Interconsultas',
@@ -24,6 +24,25 @@ const CATEGORIA_SHEET_MAP: Record<EspecialistaCategoria, string> = {
   procedimentos: 'Procedimentos e Atos',
   consulta_externa: 'Consulta Externa',
 };
+
+/** Sanitiza um nome para sheet Excel (max 31 chars, sem caracteres ilegais) */
+function sanitizeSheetName(name: string, existingNames: Set<string>): string {
+  let clean = name
+    .replace(/[\\/?*\[\]:]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 31);
+  if (!clean) clean = 'Categoria';
+  // Garantir unicidade
+  let candidate = clean;
+  let suffix = 1;
+  while (existingNames.has(candidate.toLowerCase())) {
+    const suffixStr = `_${suffix++}`;
+    candidate = clean.slice(0, 31 - suffixStr.length) + suffixStr;
+  }
+  existingNames.add(candidate.toLowerCase());
+  return candidate;
+}
 
 /** Modos de exportação */
 export type ExportMode = 'completo' | 'relatorio';
@@ -40,11 +59,13 @@ function getMesAnoString(info: EspecialistaInfo): string {
  * @param info        Dados de identificação do médico
  * @param records     Todos os registos do mês
  * @param mode        'completo' (todas as folhas) | 'relatorio' (apenas Identificacao + Relatorio Mensal)
+ * @param categorias  Configuração de categorias (default = ESPECIALISTA_CATEGORIAS)
  */
 export async function exportEspecialistaExcel(
   info: EspecialistaInfo,
   records: EspecialistaRecord[],
-  mode: ExportMode = 'completo'
+  mode: ExportMode = 'completo',
+  categorias: CategoriaConfig[] = ESPECIALISTA_CATEGORIAS
 ): Promise<Blob> {
   // 1. Carregar o template
   const response = await fetch('/MAPA%20DE%20ATIVIDADES%20ESPECIALISTA.xlsm');
@@ -62,15 +83,48 @@ export async function exportEspecialistaExcel(
 
   // 4. Contar registos por categoria (para aplicar Regra 2)
   const countByCat: Record<string, number> = {};
-  for (const cat of ESPECIALISTA_CATEGORIAS) {
+  for (const cat of categorias) {
     countByCat[cat.key] = records.filter(r => r.categoria === cat.key).length;
   }
 
-  // 5. Preencher as folhas de categorias (Folhas 3-8) + aplicar regras de ocultação
-  for (const cat of ESPECIALISTA_CATEGORIAS) {
-    const sheetName = CATEGORIA_SHEET_MAP[cat.key];
-    const ws = workbook.getWorksheet(sheetName);
-    if (!ws) continue;
+  // 5. Track existing sheet names (Excel doesn't allow duplicates)
+  const existingSheetNames = new Set(workbook.worksheets.map(w => w.name.toLowerCase()));
+
+  // 6. Preencher as folhas de categorias (Folhas 3-8) + aplicar regras de ocultação
+  for (const cat of categorias) {
+    // Categorias default usam o sheet name fixo do template
+    // Categorias custom: criar nova sheet no fim do workbook
+    let ws: ExcelJS.Worksheet | undefined;
+    if (DEFAULT_CATEGORIA_SHEET_MAP[cat.key]) {
+      ws = workbook.getWorksheet(DEFAULT_CATEGORIA_SHEET_MAP[cat.key]);
+    }
+    if (!ws) {
+      // Criar nova sheet para categoria custom (ou default cuja sheet não exista no template)
+      const sheetName = sanitizeSheetName(cat.label, existingSheetNames);
+      ws = workbook.addWorksheet(sheetName);
+      // Cabeçalho padrão
+      ws.getCell(1, 1).value = 'Data';
+      ws.getCell(1, 2).value = cat.campoBLabel;
+      ws.getCell(1, 3).value = 'Nº Processo';
+      ws.getCell(1, 4).value = 'Nome do Doente';
+      ws.getCell(1, 5).value = 'Nº Inscrição';
+      ws.getCell(1, 6).value = 'Código do Ato';
+      ws.getCell(1, 7).value = 'Observações';
+      // Estilo do cabeçalho
+      for (let c = 1; c <= 7; c++) {
+        const cell = ws.getCell(1, c);
+        cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF1F2937' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      }
+      ws.getColumn(1).width = 12;
+      ws.getColumn(2).width = 25;
+      ws.getColumn(3).width = 14;
+      ws.getColumn(4).width = 28;
+      ws.getColumn(5).width = 14;
+      ws.getColumn(6).width = 14;
+      ws.getColumn(7).width = 30;
+    }
 
     const catRecords = records
       .filter(r => r.categoria === cat.key)
@@ -87,23 +141,23 @@ export async function exportEspecialistaExcel(
     }
   }
 
-  // 6. Preencher dinamicamente a Folha 2 (Relatorio Mensal) com os dados
-  fillRelatorioMensalData(workbook, records);
+  // 7. Preencher dinamicamente a Folha 2 (Relatorio Mensal) com os dados
+  fillRelatorioMensalData(workbook, records, categorias);
 
-  // 7. Garantir que Identificacao e Relatorio Mensal estão sempre visíveis
+  // 8. Garantir que Identificacao e Relatorio Mensal estão sempre visíveis
   const identWs = workbook.getWorksheet('Identificacao');
   if (identWs) identWs.state = 'visible';
   const relatWs = workbook.getWorksheet('Relatorio Mensal');
   if (relatWs) relatWs.state = 'visible';
 
-  // 8. Definir folha ativa = Relatorio Mensal em modo 'relatorio', Identificacao em modo 'completo'
+  // 9. Definir folha ativa = Relatorio Mensal em modo 'relatorio', Identificacao em modo 'completo'
   const activeTabName = mode === 'relatorio' ? 'Relatorio Mensal' : 'Identificacao';
   const activeIdx = workbook.worksheets.findIndex(w => w.name === activeTabName);
   if (activeIdx >= 0) {
     (workbook as any).views = [{ activeTab: activeIdx }];
   }
 
-  // 9. Gerar o ficheiro como Blob
+  // 10. Gerar o ficheiro como Blob
   const outBuffer = await workbook.xlsx.writeBuffer();
   return new Blob([outBuffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -244,7 +298,7 @@ function fillCategoryData(ws: ExcelJS.Worksheet, records: EspecialistaRecord[]):
  * Nota: spliceRows é processado da ÚLTIMA categoria para a PRIMEIRA
  *       para não invalidar as posições dos headers das categorias seguintes.
  */
-function fillRelatorioMensalData(workbook: ExcelJS.Workbook, records: EspecialistaRecord[]): void {
+function fillRelatorioMensalData(workbook: ExcelJS.Workbook, records: EspecialistaRecord[], categorias: CategoriaConfig[] = ESPECIALISTA_CATEGORIAS): void {
   const ws = workbook.getWorksheet('Relatorio Mensal');
   if (!ws) return;
 
@@ -276,7 +330,7 @@ function fillRelatorioMensalData(workbook: ExcelJS.Workbook, records: Especialis
   // dos headers das categorias ainda não processadas.
   for (let i = entries.length - 1; i >= 0; i--) {
     const entry = entries[i];
-    const cat = ESPECIALISTA_CATEGORIAS.find(c => c.key === entry.catKey);
+    const cat = categorias.find(c => c.key === entry.catKey);
     if (!cat) continue;
 
     const catRecords = records

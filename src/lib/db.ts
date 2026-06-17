@@ -4,7 +4,8 @@
 // ============================================================
 
 import Dexie, { type Table } from 'dexie';
-import type { UserProfile, MedicoInfo, DiaData, AvaliacaoData, EspecialistaInfo, EspecialistaRecord } from './schema';
+import type { UserProfile, MedicoInfo, DiaData, AvaliacaoData, EspecialistaInfo, EspecialistaRecord, CategoriaConfig } from './schema';
+import { ESPECIALISTA_CATEGORIAS } from './schema';
 
 class LegadoDatabase extends Dexie {
   users!: Table<UserProfile, number>;
@@ -13,6 +14,7 @@ class LegadoDatabase extends Dexie {
   avaliacaoData!: Table<AvaliacaoData, number>;
   especialistaInfo!: Table<EspecialistaInfo, number>;
   especialistaRecords!: Table<EspecialistaRecord, number>;
+  especialistaCategorias!: Table<EspecialistaCategoriaPersisted, number>;
 
   constructor() {
     super('LegadoDatabase');
@@ -72,6 +74,17 @@ class LegadoDatabase extends Dexie {
       especialistaInfo: '++id, userId, mes, ano, [userId+mes+ano]',
       especialistaRecords: '++id, especialistaInfoId, categoria, [especialistaInfoId+categoria]',
     });
+
+    // v5: adiciona tabela de categorias configuráveis do Especialista (por utilizador)
+    this.version(5).stores({
+      users: '++id, &username',
+      medicoInfo: '++id, userId, mes, ano, [userId+mes+ano]',
+      diaData: '++id, medicoInfoId, mes, ano, dia, [mes+ano+dia], [medicoInfoId+dia]',
+      avaliacaoData: '++id, medicoInfoId',
+      especialistaInfo: '++id, userId, mes, ano, [userId+mes+ano]',
+      especialistaRecords: '++id, especialistaInfoId, categoria, [especialistaInfoId+categoria]',
+      especialistaCategorias: '++id, userId, key, [userId+key]',
+    });
   }
 }
 
@@ -117,6 +130,60 @@ export const db = new Proxy({} as LegadoDatabase, {
     return value;
   },
 });
+
+// ============================================================
+// Categorias configuráveis do Especialista (v5)
+// ============================================================
+
+/** Tipo persistido — CategoriaConfig + userId + id numérico (Dexie) */
+export interface EspecialistaCategoriaPersisted extends CategoriaConfig {
+  id?: number;
+  userId: number;
+  ordem: number;
+}
+
+/** Retorna as categorias de um utilizador, fazendo seed dos defaults na primeira chamada */
+export async function getEspecialistaCategorias(userId: number): Promise<CategoriaConfig[]> {
+  const database = getDb();
+  const rows = await database.especialistaCategorias
+    .where({ userId })
+    .sortBy('ordem');
+
+  if (rows.length === 0) {
+    // Primeira utilização — criar seed a partir dos defaults
+    const defaults = ESPECIALISTA_CATEGORIAS.map((c, i) => ({
+      ...c,
+      userId,
+      ordem: i,
+    }));
+    await database.especialistaCategorias.bulkAdd(defaults as EspecialistaCategoriaPersisted[]);
+    return defaults.map(({ userId: _u, ordem: _o, ...cfg }) => cfg);
+  }
+
+  // Retornar sem campos de persistência
+  return rows.map(({ id: _id, userId: _u, ordem: _o, ...cfg }) => cfg);
+}
+
+/** Substitui todas as categorias de um utilizador (replace-all) */
+export async function saveEspecialistaCategorias(userId: number, categorias: CategoriaConfig[]): Promise<void> {
+  const database = getDb();
+  await database.especialistaCategorias.where({ userId }).delete();
+  const rows: EspecialistaCategoriaPersisted[] = categorias.map((c, i) => ({
+    ...c,
+    userId,
+    ordem: i,
+  }));
+  if (rows.length > 0) {
+    await database.especialistaCategorias.bulkAdd(rows);
+  }
+}
+
+/** Restaura as categorias default do utilizador (apaga todas as custom) */
+export async function resetEspecialistaCategorias(userId: number): Promise<CategoriaConfig[]> {
+  const defaults = ESPECIALISTA_CATEGORIAS.map(c => ({ ...c }));
+  await saveEspecialistaCategorias(userId, defaults);
+  return defaults;
+}
 
 // ============================================================
 // Operações de Utilizador (Login / Registo)
@@ -374,25 +441,27 @@ interface DatabaseBackup {
     avaliacaoData: AvaliacaoData[];
     especialistaInfo: EspecialistaInfo[];
     especialistaRecords: EspecialistaRecord[];
+    especialistaCategorias?: EspecialistaCategoriaPersisted[];
   };
 }
 
 /** Exportar toda a base de dados como objecto JSON */
 export async function exportDatabase(): Promise<DatabaseBackup> {
   const database = getDb();
-  const [users, medicoInfo, diaData, avaliacaoData, especialistaInfo, especialistaRecords] = await Promise.all([
+  const [users, medicoInfo, diaData, avaliacaoData, especialistaInfo, especialistaRecords, especialistaCategorias] = await Promise.all([
     database.users.toArray(),
     database.medicoInfo.toArray(),
     database.diaData.toArray(),
     database.avaliacaoData.toArray(),
     database.especialistaInfo.toArray(),
     database.especialistaRecords.toArray(),
+    database.especialistaCategorias.toArray(),
   ]);
 
   return {
-    version: 4,
+    version: 5,
     exportDate: new Date().toISOString(),
-    appVersion: 'Legado v1.0',
+    appVersion: 'Médico Interno v1.1',
     data: {
       users,
       medicoInfo,
@@ -400,12 +469,13 @@ export async function exportDatabase(): Promise<DatabaseBackup> {
       avaliacaoData,
       especialistaInfo,
       especialistaRecords,
+      especialistaCategorias,
     },
   };
 }
 
 /** Importar base de dados a partir de um objecto JSON de backup */
-export async function importDatabase(backup: DatabaseBackup): Promise<{ success: boolean; error?: string; imported?: { users: number; medicoInfo: number; diaData: number; avaliacaoData: number; especialistaInfo: number; especialistaRecords: number } }> {
+export async function importDatabase(backup: DatabaseBackup): Promise<{ success: boolean; error?: string; imported?: { users: number; medicoInfo: number; diaData: number; avaliacaoData: number; especialistaInfo: number; especialistaRecords: number; especialistaCategorias: number } }> {
   try {
     if (!backup.version || !backup.data) {
       return { success: false, error: 'Ficheiro de backup inválido.' };
@@ -417,6 +487,7 @@ export async function importDatabase(backup: DatabaseBackup): Promise<{ success:
     await Promise.all([
       database.especialistaRecords.clear(),
       database.especialistaInfo.clear(),
+      database.especialistaCategorias.clear(),
       database.avaliacaoData.clear(),
       database.diaData.clear(),
       database.medicoInfo.clear(),
@@ -460,6 +531,7 @@ export async function importDatabase(backup: DatabaseBackup): Promise<{ success:
     await Promise.all([
       database.especialistaRecords.clear(),
       database.especialistaInfo.clear(),
+      database.especialistaCategorias.clear(),
       database.avaliacaoData.clear(),
       database.diaData.clear(),
       database.medicoInfo.clear(),
@@ -474,6 +546,7 @@ export async function importDatabase(backup: DatabaseBackup): Promise<{ success:
       avaliacaoData: backup.data.avaliacaoData.length,
       especialistaInfo: backup.data.especialistaInfo.length,
       especialistaRecords: backup.data.especialistaRecords.length,
+      especialistaCategorias: backup.data.especialistaCategorias?.length || 0,
     };
 
     // Usar bulkAdd com { allKeys: true } para preservar os IDs
@@ -483,6 +556,7 @@ export async function importDatabase(backup: DatabaseBackup): Promise<{ success:
     if (backup.data.avaliacaoData.length > 0) await database.avaliacaoData.bulkAdd(backup.data.avaliacaoData as any[], { allKeys: true });
     if (backup.data.especialistaInfo.length > 0) await database.especialistaInfo.bulkAdd(backup.data.especialistaInfo as any[], { allKeys: true });
     if (backup.data.especialistaRecords.length > 0) await database.especialistaRecords.bulkAdd(backup.data.especialistaRecords as any[], { allKeys: true });
+    if (backup.data.especialistaCategorias && backup.data.especialistaCategorias.length > 0) await database.especialistaCategorias.bulkAdd(backup.data.especialistaCategorias as any[], { allKeys: true });
 
     return { success: true, imported };
   } catch (err: any) {

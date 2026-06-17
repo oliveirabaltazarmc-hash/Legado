@@ -10,6 +10,8 @@ import {
   createEmptyEspecialistaInfo,
   createEmptyEspecialistaRecord,
   ESPECIALISTA_CATEGORIAS,
+  ESPECIALISTA_DEFAULT_KEYS,
+  CUSTOM_CATEGORY_COLORS,
   type MedicoInfo,
   type DiaData,
   type AvaliacaoData,
@@ -18,6 +20,7 @@ import {
   type EspecialistaInfo,
   type EspecialistaRecord,
   type EspecialistaCategoria,
+  type CategoriaConfig,
 } from '@/lib/schema';
 import {
   initDb,
@@ -40,6 +43,9 @@ import {
   getAllEspecialistaRecords,
   getEspecialistaMesesGuardados,
   deleteEspecialistaMesData,
+  getEspecialistaCategorias,
+  saveEspecialistaCategorias,
+  resetEspecialistaCategorias,
   exportDatabase,
   importDatabase,
 } from '@/lib/db';
@@ -56,6 +62,14 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,6 +107,8 @@ import {
   Database,
   Upload,
   HardDrive,
+  Settings,
+  RotateCcw,
 } from 'lucide-react';
 
 // ============================================================
@@ -302,6 +318,13 @@ export default function Home() {
   const [espDiaSelecionado, setEspDiaSelecionado] = useState<number | null>(null);
   const [espExportDialogOpen, setEspExportDialogOpen] = useState(false);
 
+  // Categorias configuráveis (carregadas por utilizador, com seed dos defaults)
+  const [espCategorias, setEspCategorias] = useState<CategoriaConfig[]>(ESPECIALISTA_CATEGORIAS);
+  const [espSettingsOpen, setEspSettingsOpen] = useState(false);
+  // Rascunho editável dentro do Dialog (só commitido ao Guardar)
+  const [espSettingsDraft, setEspSettingsDraft] = useState<CategoriaConfig[]>(ESPECIALISTA_CATEGORIAS);
+  const [espResetDialogOpen, setEspResetDialogOpen] = useState(false);
+
   // Carregar dados Especialista
   const carregarDadosEspecialista = useCallback(async () => {
     if (!currentUser?.id) return;
@@ -331,6 +354,14 @@ export default function Home() {
   useEffect(() => {
     if (currentUser?.id && appMode === 'especialista') {
       getEspecialistaMesesGuardados(currentUser.id!).then(setEspMesesGuardados);
+      // Carregar categorias configuradas (ou criar seed na primeira vez)
+      getEspecialistaCategorias(currentUser.id!).then((cats) => {
+        setEspCategorias(cats);
+        // Garantir que a categoria activa existe — se não, usar a primeira
+        if (cats.length > 0 && !cats.find(c => c.key === espActiveCategoria)) {
+          setEspActiveCategoria(cats[0].key);
+        }
+      });
     }
   }, [espMes, espAno, currentUser?.id, appMode]);
 
@@ -432,7 +463,7 @@ export default function Home() {
     try {
       const currentInfo = espInfo.id ? espInfo : { ...(await saveEspecialistaInfo(espInfo).then(id => ({ ...espInfo, id }))) };
       const allRecords = await getAllEspecialistaRecords(currentInfo.id!);
-      const blob = await exportEspecialistaExcel(currentInfo, allRecords, mode);
+      const blob = await exportEspecialistaExcel(currentInfo, allRecords, mode, espCategorias);
       const fileName = generateEspecialistaFileName(currentInfo, mode);
       downloadBlob(blob, fileName);
       toast({ title: 'Ficheiro exportado', description: `${fileName} foi descarregado com sucesso.` });
@@ -452,6 +483,115 @@ export default function Home() {
       getEspecialistaMesesGuardados(currentUser.id!).then(setEspMesesGuardados);
     } catch {
       toast({ title: 'Erro ao eliminar', description: 'Não foi possível eliminar os dados.', variant: 'destructive' });
+    }
+  };
+
+  // ============================================================
+  // Settings: gerir categorias e actos do Especialista
+  // ============================================================
+
+  /** Abrir o Dialog — copia espCategorias para o rascunho editável */
+  const handleOpenEspSettings = () => {
+    setEspSettingsDraft(espCategorias.map(c => ({
+      ...c,
+      dropdownOptions: [...c.dropdownOptions],
+      optionIsDefault: c.optionIsDefault ? [...c.optionIsDefault] : c.dropdownOptions.map(() => !!c.isDefault),
+    })));
+    setEspSettingsOpen(true);
+  };
+
+  /** Actualizar uma categoria no rascunho */
+  const updateCategoriaDraft = (idx: number, patch: Partial<CategoriaConfig>) => {
+    setEspSettingsDraft(prev => prev.map((c, i) => i === idx ? { ...c, ...patch } : c));
+  };
+
+  /** Adicionar um acto a uma categoria do rascunho */
+  const addActoToCategoria = (idx: number, acto: string) => {
+    const trimmed = acto.trim();
+    if (!trimmed) return;
+    setEspSettingsDraft(prev => prev.map((c, i) => {
+      if (i !== idx) return c;
+      if (c.dropdownOptions.includes(trimmed)) return c; // não permitir duplicados
+      return {
+        ...c,
+        dropdownOptions: [...c.dropdownOptions, trimmed],
+        optionIsDefault: [...(c.optionIsDefault || []), false],
+      };
+    }));
+  };
+
+  /** Remover um acto de uma categoria do rascunho */
+  const removeActoFromCategoria = (idx: number, actoIdx: number) => {
+    setEspSettingsDraft(prev => prev.map((c, i) => {
+      if (i !== idx) return c;
+      return {
+        ...c,
+        dropdownOptions: c.dropdownOptions.filter((_, j) => j !== actoIdx),
+        optionIsDefault: (c.optionIsDefault || []).filter((_, j) => j !== actoIdx),
+      };
+    }));
+  };
+
+  /** Adicionar uma nova categoria custom ao rascunho */
+  const addNovaCategoria = (label: string, campoBLabel: string, primeiroActo: string) => {
+    const tLabel = label.trim();
+    const tCampoB = campoBLabel.trim() || 'Tipo';
+    const tActo = primeiroActo.trim();
+    if (!tLabel) return;
+    const key = `custom_${Date.now().toString(36)}`;
+    const colorIdx = espSettingsDraft.filter(c => !c.isDefault).length % CUSTOM_CATEGORY_COLORS.length;
+    const nova: CategoriaConfig = {
+      key,
+      label: tLabel,
+      headerColor: CUSTOM_CATEGORY_COLORS[colorIdx],
+      campoBLabel: tCampoB,
+      dropdownOptions: tActo ? [tActo] : [],
+      optionIsDefault: tActo ? [false] : [],
+      isDefault: false,
+    };
+    setEspSettingsDraft(prev => [...prev, nova]);
+  };
+
+  /** Remover uma categoria custom do rascunho (defaults não podem ser removidos) */
+  const removeCategoria = (idx: number) => {
+    setEspSettingsDraft(prev => {
+      const cat = prev[idx];
+      if (!cat || cat.isDefault) return prev;
+      return prev.filter((_, i) => i !== idx);
+    });
+  };
+
+  /** Guardar o rascunho em IndexedDB e actualizar estado */
+  const handleSaveEspSettings = async () => {
+    if (!currentUser?.id) return;
+    try {
+      await saveEspecialistaCategorias(currentUser.id!, espSettingsDraft);
+      setEspCategorias(espSettingsDraft.map(c => ({ ...c, dropdownOptions: [...c.dropdownOptions] })));
+      // Garantir que a categoria activa ainda existe
+      if (!espSettingsDraft.find(c => c.key === espActiveCategoria)) {
+        if (espSettingsDraft.length > 0) setEspActiveCategoria(espSettingsDraft[0].key);
+      }
+      setEspSettingsOpen(false);
+      toast({ title: 'Configurações guardadas', description: 'As atividades e actos foram actualizados.' });
+    } catch (err) {
+      console.error('Erro ao guardar categorias:', err);
+      toast({ title: 'Erro ao guardar', description: 'Não foi possível guardar as configurações.', variant: 'destructive' });
+    }
+  };
+
+  /** Restaurar padrão — repõe as 6 categorias default */
+  const handleResetEspSettings = async () => {
+    if (!currentUser?.id) return;
+    try {
+      const defaults = await resetEspecialistaCategorias(currentUser.id!);
+      setEspCategorias(defaults.map(c => ({ ...c, dropdownOptions: [...c.dropdownOptions] })));
+      setEspSettingsDraft(defaults.map(c => ({ ...c, dropdownOptions: [...c.dropdownOptions] })));
+      setEspActiveCategoria('enfermaria');
+      setEspResetDialogOpen(false);
+      toast({ title: 'Padrão restaurado', description: 'As 6 categorias predefinidas foram repostas.' });
+    } catch (err) {
+      console.error('Erro ao restaurar padrão:', err);
+      toast({ title: 'Erro', description: 'Não foi possível restaurar o padrão.', variant: 'destructive' });
     }
   };
 
@@ -1022,7 +1162,7 @@ export default function Home() {
   const diasNoMes = getDiasNoMes(mes, ano);
 
   // Registo em edição para o formulário
-  const currentCatConfig = ESPECIALISTA_CATEGORIAS.find(c => c.key === espActiveCategoria)!;
+  const currentCatConfig = espCategorias.find(c => c.key === espActiveCategoria) || espCategorias[0];
   // Aplicar filtro de dia quando espDiaSelecionado !== null
   const currentCatRecords = espRecords.filter(r => {
     if (r.categoria !== espActiveCategoria) return false;
@@ -1096,6 +1236,18 @@ export default function Home() {
                 <Download className="h-4 w-4" />
                 {exporting ? 'A exportar...' : 'Exportar'}
               </Button>
+              {appMode === 'especialista' && (
+                <Button
+                  onClick={handleOpenEspSettings}
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50 hover:text-blue-800"
+                  title="Configurar atividades e actos"
+                >
+                  <Settings className="h-4 w-4" />
+                  <span className="hidden sm:inline">Configurar</span>
+                </Button>
+              )}
               <Button
                 onClick={handleLogout}
                 variant="outline"
@@ -1200,7 +1352,7 @@ export default function Home() {
                   <User className="h-3 w-3 hidden sm:block" />
                   ID
                 </TabsTrigger>
-                {ESPECIALISTA_CATEGORIAS.map(cat => (
+                {espCategorias.map(cat => (
                   <TabsTrigger key={cat.key} value={cat.key} className="text-xs gap-1 data-[state=active]:bg-blue-600 data-[state=active]:text-white">
                     <span className="hidden sm:inline">{cat.label}</span>
                     <span className="sm:hidden">{cat.label.slice(0, 3)}</span>
@@ -1255,7 +1407,7 @@ export default function Home() {
                     {/* Resumo por categoria */}
                     <div className="text-sm font-medium text-gray-700 mb-2">Resumo de Registos</div>
                     <div className="grid grid-cols-1 gap-2">
-                      {ESPECIALISTA_CATEGORIAS.map(cat => {
+                      {espCategorias.map(cat => {
                         const count = espRecords.filter(r => r.categoria === cat.key).length;
                         return (
                           <div key={cat.key} className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
@@ -1303,7 +1455,7 @@ export default function Home() {
               </TabsContent>
 
               {/* Tab: Cada Categoria de Atividade */}
-              {ESPECIALISTA_CATEGORIAS.map(cat => (
+              {espCategorias.map(cat => (
                 <TabsContent key={cat.key} value={cat.key} className="mt-4">
                   <Card className="border-blue-200 shadow-sm">
                     <CardHeader className="pb-3">
@@ -1558,6 +1710,152 @@ export default function Home() {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+
+          {/* ============================================================ */}
+          {/* Dialog: Configurar Atividades e Actos do Especialista */}
+          {/* ============================================================ */}
+          <Dialog open={espSettingsOpen} onOpenChange={setEspSettingsOpen}>
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-blue-800">
+                  <Settings className="h-5 w-5" />
+                  Configurar Atividades e Actos
+                </DialogTitle>
+                <DialogDescription>
+                  Adicione novas atividades, adicione ou remova actos das listas existentes. As alterações só ficam visíveis após clicar em Guardar.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="flex-1 overflow-y-auto pr-1 -mr-1">
+                <Accordion type="multiple" className="w-full" defaultValue={espSettingsDraft.length > 0 ? [espSettingsDraft[0].key] : []}>
+                  {espSettingsDraft.map((cat, idx) => (
+                    <AccordionItem key={cat.key} value={cat.key} className="border-blue-100">
+                      <AccordionTrigger className="hover:no-underline">
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className={`h-4 w-4 rounded ${cat.headerColor}`} />
+                          <div className="flex-1 text-left">
+                            <div className="font-semibold text-sm">{cat.label || '(sem nome)'}</div>
+                            <div className="text-xs text-gray-500">
+                              {cat.dropdownOptions.length} acto{cat.dropdownOptions.length !== 1 ? 's' : ''}
+                              {cat.isDefault && <span className="ml-2 text-[10px] uppercase bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">padrão</span>}
+                              {!cat.isDefault && <span className="ml-2 text-[10px] uppercase bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">custom</span>}
+                            </div>
+                          </div>
+                          {!cat.isDefault && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => { e.preventDefault(); removeCategoria(idx); }}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 px-2"
+                              title="Remover esta categoria"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="pt-3 pb-4 space-y-3">
+                        {/* Label e campoBLabel */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs text-gray-600">Nome da atividade</Label>
+                            <Input
+                              value={cat.label}
+                              onChange={(e) => updateCategoriaDraft(idx, { label: e.target.value })}
+                              className="h-8 text-sm mt-1"
+                              placeholder="Ex: Reuniões Clínicas"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-gray-600">Label do campo B</Label>
+                            <Input
+                              value={cat.campoBLabel}
+                              onChange={(e) => updateCategoriaDraft(idx, { campoBLabel: e.target.value })}
+                              className="h-8 text-sm mt-1"
+                              placeholder="Ex: Tipo de Reunião"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Lista de actos */}
+                        <div>
+                          <Label className="text-xs text-gray-600 mb-1 block">Actos (opções do dropdown)</Label>
+                          <div className="space-y-1.5">
+                            {cat.dropdownOptions.length === 0 && (
+                              <div className="text-xs text-gray-400 italic px-2 py-1">Nenhum acto. Adicione abaixo.</div>
+                            )}
+                            {cat.dropdownOptions.map((acto, actoIdx) => {
+                              const isDefaultOption = cat.optionIsDefault?.[actoIdx] === true;
+                              return (
+                                <div key={actoIdx} className="flex items-center gap-2 group">
+                                  <div className={`flex-1 rounded-md border px-2 py-1.5 text-sm ${isDefaultOption ? 'border-blue-100 bg-blue-50/40' : 'border-purple-100 bg-purple-50/40'}`}>
+                                    {acto}
+                                    {isDefaultOption && <span className="ml-2 text-[10px] text-blue-500 uppercase">padrão</span>}
+                                  </div>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeActoFromCategoria(idx, actoIdx)}
+                                    className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0 opacity-60 group-hover:opacity-100"
+                                    title={isDefaultOption ? 'Remover acto padrão' : 'Remover acto'}
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Adicionar novo acto */}
+                          <AddActoInline onAdd={(acto) => addActoToCategoria(idx, acto)} />
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+
+                {/* Adicionar nova categoria */}
+                <AddCategoriaInline onAdd={addNovaCategoria} />
+              </div>
+
+              <DialogFooter className="flex items-center justify-between gap-2 border-t pt-3 mt-2">
+                <AlertDialog open={espResetDialogOpen} onOpenChange={setEspResetDialogOpen}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm" className="text-amber-700 border-amber-200 hover:bg-amber-50 gap-1.5">
+                      <RotateCcw className="h-4 w-4" />
+                      <span className="hidden sm:inline">Restaurar padrão</span>
+                      <span className="sm:hidden">Padrão</span>
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Restaurar padrão?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Isto vai apagar todas as categorias e actos personalizados e repor as 6 categorias predefinidas.
+                        Os registos já preenchidos NÃO serão apagados, mas podem deixar de corresponder a uma categoria visível.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleResetEspSettings} className="bg-amber-600 hover:bg-amber-700">
+                        Sim, restaurar
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setEspSettingsOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button size="sm" onClick={handleSaveEspSettings} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5">
+                    <Save className="h-4 w-4" />
+                    Guardar
+                  </Button>
+                </div>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </>
       )}
 
@@ -2350,6 +2648,137 @@ export default function Home() {
       <footer className="text-center py-3 border-t bg-white/60">
         <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Médico Interno &mdash; Criado e Desenvolvido por Oliveira Baltazar, MD</p>
       </footer>
+    </div>
+  );
+}
+
+// ============================================================
+// Subcomponentes auxiliares para o Dialog de Configurações
+// ============================================================
+
+/** Input inline para adicionar um novo acto a uma categoria */
+function AddActoInline({ onAdd }: { onAdd: (acto: string) => void }) {
+  const [value, setValue] = useState('');
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const submit = () => {
+    if (value.trim()) {
+      onAdd(value);
+      setValue('');
+      inputRef.current?.focus();
+    }
+  };
+
+  return (
+    <div className="flex gap-2 mt-2">
+      <Input
+        ref={inputRef}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        placeholder="Novo acto…"
+        className="h-8 text-sm flex-1"
+      />
+      <Button
+        type="button"
+        size="sm"
+        onClick={submit}
+        disabled={!value.trim()}
+        className="bg-blue-600 hover:bg-blue-700 text-white h-8 gap-1"
+      >
+        <Plus className="h-3.5 w-3.5" />
+        Adicionar
+      </Button>
+    </div>
+  );
+}
+
+/** Formulário inline para adicionar uma nova categoria custom */
+function AddCategoriaInline({ onAdd }: { onAdd: (label: string, campoBLabel: string, primeiroActo: string) => void }) {
+  const [label, setLabel] = useState('');
+  const [campoBLabel, setCampoBLabel] = useState('');
+  const [primeiroActo, setPrimeiroActo] = useState('');
+  const [expanded, setExpanded] = useState(false);
+
+  const submit = () => {
+    if (!label.trim()) return;
+    onAdd(label, campoBLabel, primeiroActo);
+    setLabel('');
+    setCampoBLabel('');
+    setPrimeiroActo('');
+    setExpanded(false);
+  };
+
+  if (!expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        className="w-full mt-4 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-blue-200 bg-blue-50/50 p-3 text-blue-700 hover:bg-blue-100 hover:border-blue-400 transition"
+      >
+        <Plus className="h-4 w-4" />
+        <span className="font-medium text-sm">Adicionar nova atividade</span>
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-4 rounded-lg border-2 border-blue-200 bg-blue-50/50 p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <h4 className="font-semibold text-sm text-blue-800">Nova Atividade</h4>
+        <Button variant="ghost" size="sm" onClick={() => setExpanded(false)} className="h-7 w-7 p-0 text-gray-500">
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <Label className="text-xs text-gray-600">Nome da atividade *</Label>
+          <Input
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="Ex: Reuniões Clínicas"
+            className="h-8 text-sm mt-1"
+            autoFocus
+          />
+        </div>
+        <div>
+          <Label className="text-xs text-gray-600">Label do campo B</Label>
+          <Input
+            value={campoBLabel}
+            onChange={(e) => setCampoBLabel(e.target.value)}
+            placeholder="Ex: Tipo de Reunião"
+            className="h-8 text-sm mt-1"
+          />
+        </div>
+      </div>
+      <div>
+        <Label className="text-xs text-gray-600">Primeiro acto (opcional)</Label>
+        <Input
+          value={primeiroActo}
+          onChange={(e) => setPrimeiroActo(e.target.value)}
+          placeholder="Ex: Sessão Clínica"
+          className="h-8 text-sm mt-1"
+        />
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={() => setExpanded(false)} className="h-8">
+          Cancelar
+        </Button>
+        <Button
+          size="sm"
+          onClick={submit}
+          disabled={!label.trim()}
+          className="bg-blue-600 hover:bg-blue-700 text-white h-8 gap-1.5"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Criar atividade
+        </Button>
+      </div>
     </div>
   );
 }

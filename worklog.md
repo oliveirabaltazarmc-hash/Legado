@@ -318,3 +318,54 @@ Stage Summary:
 - Header Especialista continua com <Activity> azul (mantido conforme confirmação anterior do utilizador)
 - Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + screenshot-login-newlogo.png
 - Para o utilizador: hard-refresh (Ctrl+Shift+R) para o SW v5 assumir e carregar o novo logo; se PWA instalado, reinstalar para o ícone do ecrã principal actualizar
+
+---
+Task ID: especialista-settings-config
+Agent: main
+Task: Adicionar ícone de Configurações ao menu Mapa Especialidade, permitindo adicionar novas atividades e respectivos actos, bem como adicionar/remover actos nas listas existentes.
+
+Work Log:
+- Fase 1 — Camada de dados (schema.ts + db.ts):
+  * schema.ts: EspecialistaCategoria alargado de union fixo para string (mantendo EspecialistaCategoriaDefault para os 6 keys). CategoriaConfig ganhou campos isDefault?:boolean e optionIsDefault?:boolean[]. Criado const CUSTOM_CATEGORY_COLORS (8 cores Tailwind para categorias custom). Mantido ESPECIALISTA_CATEGORIAS como seed com flags preenchidas.
+  * db.ts: schema Dexie bumped v4 → v5 adicionando tabela especialistaCategorias: '++id, userId, key, [userId+key]'. Novas funções: getEspecialistaCategorias(userId) com seed inicial automático, saveEspecialistaCategorias(userId, categorias) replace-all, resetEspecialistaCategorias(userId) restaura defaults. Backup export/import actualizado para incluir nova tabela. appVersion bumped para "Médico Interno v1.1".
+- Fase 2 — Estado em page.tsx:
+  * Imports adicionados: Settings, RotateCcw (lucide); Dialog e subcomponentes (shadcn/ui); ESPECIALISTA_DEFAULT_KEYS, CUSTOM_CATEGORY_COLORS, CategoriaConfig (schema); getEspecialistaCategorias, saveEspecialistaCategorias, resetEspecialistaCategorias (db).
+  * Novo estado: espCategorias, espSettingsOpen, espSettingsDraft (rascunho editável), espResetDialogOpen.
+  * useEffect que carrega espCategorias (com seed) ao entrar no modo Especialista.
+  * 4 substituições de ESPECIALISTA_CATEGORIAS por espCategorias (linhas 1165, 1343, 1398, 1446).
+  * Handlers novos: handleOpenEspSettings, updateCategoriaDraft, addActoToCategoria, removeActoFromCategoria, addNovaCategoria, removeCategoria, handleSaveEspSettings, handleResetEspSettings.
+- Fase 3 — Ícone Settings no header:
+  * Botão <Settings> adicionado apenas quando appMode==='especialista', posicionado depois de "Exportar". Azul com hover claro, title="Configurar atividades e actos".
+- Fase 4 — Dialog de Configurações (300+ linhas):
+  * Dialog com DialogContent max-w-3xl, max-h-[90vh], overflow-hidden flex-col.
+  * Accordion "multiple" com cada categoria expandidível. Mostra: quadrado de cor, label, contagem de actos, badge "padrão" ou "custom", botão trash (só custom).
+  * Cada AccordionContent tem: 2 inputs (Nome, Label campo B), lista de actos com badge "padrão" para defaults e botão X para remover, input + botão "Adicionar" para novo acto.
+  * Subcomponente AddCategoriaInline: botão dashed que expande para formulário com Nome, Label campo B, Primeiro acto (opcional). Gera key `custom_${Date.now().toString(36)}` e cor do ciclo CUSTOM_CATEGORY_COLORS.
+  * Subcomponente AddActoInline: input + botão, aceita Enter para submeter, foco mantido após adicionar.
+  * Footer: AlertDialog "Restaurar padrão" (com confirmação), botão Cancelar, botão Guardar.
+- Fase 5 — Excel export + bump SW + rebuild + smoke test:
+  * excel-export-especialista.ts: CATEGORIA_SHEET_MAP renomeado para DEFAULT_CATEGORIA_SHEET_MAP (apenas 6 defaults). Criada função sanitizeSheetName(name, existingNames) para garantir nomes ≤31 chars e únicos. exportEspecialistaExcel aceita novo param categorias (default = ESPECIALISTA_CATEGORIAS). Categorias custom: cria nova worksheet com cabeçalho padrão + estilos. fillRelatorioMensalData também recebe categorias.
+  * page.tsx handleExportEspecialista passa espCategorias para exportEspecialistaExcel.
+  * sw.js bumped legado-v5 → legado-v6 para forçar reload do bundle.
+  * npm run build: sucesso em ~6s.
+  * Repackage download/Legado-App.zip (25 MB). Servidor reiniciado porta 3000 (PID 9054).
+- Validação end-to-end via agent-browser:
+  * Login OK (utilizador "Dr. Teste" criado).
+  * Header Especialista mostra botão "Configurar" ✓.
+  * Click abre Dialog com título "Configurar Atividades e Actos" + 6 categorias padrão + botão "Adicionar nova atividade" + footer com Restaurar/Cancelar/Guardar ✓.
+  * Adicionar acto "Alta Voluntária" à Enfermaria: passou de 4 para 5 actos, badge muda de "Remover acto padrão" para "Remover acto" ✓.
+  * Adicionar nova categoria "Reuniões Clínicas" com acto "Sessão Clínica": aparece nas tabs com badge "CUSTOM" e botão "Remover esta categoria" ✓.
+  * Click Guardar: Dialog fecha, 7 tabs visíveis (6 default + Reuniões Clínicas) ✓.
+  * Reload página: configurações persistem via IndexedDB ✓.
+  * Restaurar padrão: AlertDialog de confirmação → Sim → voltam apenas as 6 tabs default ✓.
+  * Screenshot guardado em /home/z/my-project/download/screenshot-settings-tabs.png e screenshot-settings-nova-categoria.png.
+
+Stage Summary:
+- Ícone de configurações implementado no header do Mapa Especialidade (modo 'especialista' apenas).
+- Dialog completo permite: editar labels de qualquer categoria, adicionar/remover actos (incluindo defaults com confirmação visual), adicionar novas categorias custom, restaurar padrão.
+- Persistência: nova tabela Dexie especialistaCategorias (schema v5) com seed automático na primeira utilização. Cada utilizador tem as suas próprias categorias.
+- Excel export: categorias custom geram nova worksheet no fim do workbook com cabeçalho padrão. Defaults continuam a usar as sheets do template original.
+- Backup/restore inclui a nova tabela (appVersion bumped para v1.1).
+- SW bumped v5 → v6 para forçar reload do bundle.
+- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + 2 screenshots de validação.
+- Para o utilizador: hard-refresh (Ctrl+Shift+R) para o SW v6 assumir; começar a usar o botão "Configurar" no canto superior direito do Mapa Especialidade.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legado-v5';
+const CACHE_NAME = 'legado-v6';
 const STATIC_ASSETS = [
   '/',
   '/template.xlsx',
