@@ -146,3 +146,29 @@ Stage Summary:
 - Updated SW cache: obmc-v1 → obmc-v2 (forces browser to invalidate old cache)
 - Server is running stably on port 3000, serving HTTP 200
 - The user should clear browser cache or do a hard refresh (Ctrl+Shift+R) to load the new code
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Adicionar Consulta Externa + dias em círculos + 2 regras de exportação ao MAPA Especialista
+
+Work Log:
+- Atualizado src/lib/schema.ts: adicionado 'consulta_externa' ao union EspecialistaCategoria e 6ª entrada em ESPECIALISTA_CATEGORIAS (label='Consulta Externa', headerColor='bg-teal-700', dropdownOptions=['Primeira consulta','Consulta de seguimento'])
+- Atualizado src/lib/excel-export-especialista.ts: adicionado 'consulta_externa': 'Consulta Externa' ao CATEGORIA_SHEET_MAP; introduzido tipo ExportMode ('completo'|'relatorio'); assinatura de exportEspecialistaExcel aceita 3º parâmetro mode; nova função fillRelatorioMensalData escreve dinamicamente os dados na Folha 2 usando spliceRows (sem fórmulas, sem linhas vazias); regra 1 (modo relatório esconde todas as categorias) e regra 2 (categorias vazias ocultas em ambos os modos) implementadas; generateEspecialistaFileName adiciona sufixo '_Relatorio' em modo relatório
+- Reescrito scripts/generate-especialista-template.js: 6 categorias (adicionada Consulta Externa com color teal '0F766E'); removido o loop MAX_ROWS=100 de fórmulas IF em buildRelatorioMensalSheet (Folha 2 agora tem apenas sub-cabeçalhos + headers de tabela); criado "mapa de headers" serializado em Z9999 para o motor saber onde inserir dados; coluna Z fica oculta
+- Template regenerado: 9 folhas (8 visíveis + Listas oculta), 30.2 KB
+- Atualizado src/app/page.tsx: importado ExportMode; adicionados estados espDiaSelecionado e espExportDialogOpen; derivado espDiasPreenchidos (Set<number>) dos espRecords; navegarEspMes limpa o filtro de dia; currentCatRecords aplica filtro de dia quando espDiaSelecionado !== null; inserido bloco de calendário de dias em círculos (azul, réplica do MAPA Internos) com badge "A mostrar dia X" + botão "Ver todos os dias"; mudado grid-cols-6 → grid-cols-7 no TabsList; botões de exportar (header + Identificação) abrem diálogo AlertDialog com 2 opções (Completo/Apenas Relatório)
+- Criado scripts/test-especialista-export.js com 11 registos em 5 categorias (MCDTs vazio) — validou:
+  * Modo completo: 5 categorias visíveis + MCDTs oculto ✓
+  * Modo relatório: todas as 6 categorias ocultas ✓
+  * Espaçamento entre secções na Folha 2: máximo 1 linha em branco (antes era 95+) — problema histórico resolvido ✓
+- Criado scripts/repackage-legado.sh para reempacotar Legado-App.zip após alterações
+- Build Next.js passou com sucesso; reempacotado Legado-App.zip (55 MB)
+
+Stage Summary:
+- ITEM 1 (Consulta Externa): Implementado como 6ª categoria com atos 'Primeira consulta' e 'Consulta de seguimento'
+- ITEM 2 (Dias em círculos): Réplica do MAPA Internos em azul, com filtro aplicado às listas e badge "A mostrar dia X" + botão "Ver todos os dias"
+- REGRA 1 (Escolha de exportação): Diálogo AlertDialog com 2 botões — Completo (azul) e Apenas Relatório Mensal (verde)
+- REGRA 2 (Esconder abas vazias): Aplicada em ambos os modos; categorias sem registos ficam sempre ocultas
+- BÓNUS: Resolvido o problema histórico de espaçamento excessivo na Folha 2 — agora os dados são escritos dinamicamente sem fórmulas pré-alocadas
+- Entregáveis: /home/z/my-project/download/Legado-App.zip (55 MB), /home/z/my-project/download/TESTE_Especialista_Completo.xlsx, /home/z/my-project/download/TESTE_Especialista_Relatorio.xlsx

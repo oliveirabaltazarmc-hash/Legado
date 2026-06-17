@@ -44,7 +44,7 @@ import {
   importDatabase,
 } from '@/lib/db';
 import { exportToExcel, generateFileName, downloadBlob } from '@/lib/excel-export';
-import { exportEspecialistaExcel, generateEspecialistaFileName } from '@/lib/excel-export-especialista';
+import { exportEspecialistaExcel, generateEspecialistaFileName, type ExportMode } from '@/lib/excel-export-especialista';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -299,6 +299,8 @@ export default function Home() {
   const [espEditingRecord, setEspEditingRecord] = useState<EspecialistaRecord | null>(null);
   const [espMes, setEspMes] = useState(now.getMonth() + 1);
   const [espAno, setEspAno] = useState(now.getFullYear());
+  const [espDiaSelecionado, setEspDiaSelecionado] = useState<number | null>(null);
+  const [espExportDialogOpen, setEspExportDialogOpen] = useState(false);
 
   // Carregar dados Especialista
   const carregarDadosEspecialista = useCallback(async () => {
@@ -332,7 +334,7 @@ export default function Home() {
     }
   }, [espMes, espAno, currentUser?.id, appMode]);
 
-  // Navegar mês Especialista
+  // Navegar mês Especialista — limpa filtro de dia ao mudar de mês
   const navegarEspMes = (direcao: number) => {
     let novoMes = espMes + direcao;
     let novoAno = espAno;
@@ -340,7 +342,23 @@ export default function Home() {
     if (novoMes > 12) { novoMes = 1; novoAno++; }
     setEspMes(novoMes);
     setEspAno(novoAno);
+    setEspDiaSelecionado(null);
   };
+
+  // Dias do mês para o calendário Especialista
+  const espDiasNoMes = getDiasNoMes(espMes, espAno);
+
+  // Dias preenchidos: conjunto de dias do mês que têm pelo menos 1 registo
+  const espDiasPreenchidos = new Set<number>(
+    espRecords
+      .map(r => {
+        if (!r.data) return null;
+        const parts = r.data.split('-'); // YYYY-MM-DD
+        if (parts.length === 3) return parseInt(parts[2]);
+        return null;
+      })
+      .filter((d): d is number => d !== null)
+  );
 
   // Guardar info Especialista
   const handleSaveEspInfo = async () => {
@@ -402,18 +420,20 @@ export default function Home() {
     }
   };
 
-  // Exportar Especialista Excel
-  const handleExportEspecialista = async () => {
+  // Exportar Especialista Excel — com escolha de modo (completo vs relatório)
+  const handleExportEspecialista = async (mode: ExportMode) => {
     if (!espInfo.nomeMedico.trim()) {
       toast({ title: 'Nome obrigatório', description: 'Preencha o nome do médico antes de exportar.', variant: 'destructive' });
+      setEspExportDialogOpen(false);
       return;
     }
+    setEspExportDialogOpen(false);
     setExporting(true);
     try {
       const currentInfo = espInfo.id ? espInfo : { ...(await saveEspecialistaInfo(espInfo).then(id => ({ ...espInfo, id }))) };
       const allRecords = await getAllEspecialistaRecords(currentInfo.id!);
-      const blob = await exportEspecialistaExcel(currentInfo, allRecords);
-      const fileName = generateEspecialistaFileName(currentInfo);
+      const blob = await exportEspecialistaExcel(currentInfo, allRecords, mode);
+      const fileName = generateEspecialistaFileName(currentInfo, mode);
       downloadBlob(blob, fileName);
       toast({ title: 'Ficheiro exportado', description: `${fileName} foi descarregado com sucesso.` });
     } catch (err: any) {
@@ -1003,7 +1023,15 @@ export default function Home() {
 
   // Registo em edição para o formulário
   const currentCatConfig = ESPECIALISTA_CATEGORIAS.find(c => c.key === espActiveCategoria)!;
-  const currentCatRecords = espRecords.filter(r => r.categoria === espActiveCategoria);
+  // Aplicar filtro de dia quando espDiaSelecionado !== null
+  const currentCatRecords = espRecords.filter(r => {
+    if (r.categoria !== espActiveCategoria) return false;
+    if (espDiaSelecionado === null) return true;
+    if (!r.data) return false;
+    const parts = r.data.split('-');
+    if (parts.length !== 3) return false;
+    return parseInt(parts[2]) === espDiaSelecionado;
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
@@ -1060,7 +1088,7 @@ export default function Home() {
                 )
               )}
               <Button
-                onClick={appMode === 'obmc' ? handleExport : handleExportEspecialista}
+                onClick={appMode === 'obmc' ? handleExport : () => setEspExportDialogOpen(true)}
                 disabled={exporting}
                 className={appMode === 'obmc' ? 'bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5' : 'bg-blue-600 hover:bg-blue-700 text-white gap-1.5'}
                 size="sm"
@@ -1101,8 +1129,13 @@ export default function Home() {
                       <span className="text-xl font-bold text-blue-800">{MESES_PT[espMes - 1]}</span>
                       <span className="text-xl font-bold text-blue-800 ml-2">{espAno}</span>
                     </div>
-                    {espRecords.length > 0 && (
+                    {espDiasPreenchidos.size > 0 && (
                       <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+                        {espDiasPreenchidos.size}/{espDiasNoMes} dias
+                      </Badge>
+                    )}
+                    {espRecords.length > 0 && (
+                      <Badge variant="outline" className="text-blue-700 border-blue-200">
                         {espRecords.length} registo{espRecords.length > 1 ? 's' : ''}
                       </Badge>
                     )}
@@ -1115,11 +1148,54 @@ export default function Home() {
             </Card>
           </div>
 
+          {/* Calendário de dias (réplica do MAPA Internos, em azul) */}
+          <div className="mx-auto max-w-4xl px-4 pt-2">
+            <div className="flex flex-wrap gap-1.5 justify-center">
+              {Array.from({ length: espDiasNoMes }, (_, i) => i + 1).map(d => {
+                const preenchido = espDiasPreenchidos.has(d);
+                const isToday = d === now.getDate() && espMes === now.getMonth() + 1 && espAno === now.getFullYear();
+                const isSelected = d === espDiaSelecionado;
+                return (
+                  <button
+                    key={d}
+                    onClick={() => setEspDiaSelecionado(isSelected ? null : d)}
+                    className={`
+                      h-8 w-8 rounded-full text-xs font-medium transition-all duration-200 flex items-center justify-center
+                      ${isSelected ? 'bg-blue-600 text-white shadow-md scale-110' : ''}
+                      ${preenchido && !isSelected ? 'bg-blue-100 text-blue-700 border border-blue-300' : ''}
+                      ${!preenchido && !isSelected ? 'bg-gray-100 text-gray-500 hover:bg-gray-200' : ''}
+                      ${isToday && !isSelected ? 'ring-2 ring-blue-400 ring-offset-1' : ''}
+                    `}
+                    title={preenchido ? `Dia ${d} — tem registos` : `Dia ${d}`}
+                  >
+                    {preenchido ? <CheckCircle2 className="h-4 w-4" /> : d}
+                  </button>
+                );
+              })}
+            </div>
+            {espDiaSelecionado !== null && (
+              <div className="mt-2 flex items-center justify-center gap-2 text-sm">
+                <Badge className="bg-blue-600 text-white">
+                  A mostrar dia {espDiaSelecionado}
+                </Badge>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEspDiaSelecionado(null)}
+                  className="h-7 text-xs text-blue-700 hover:bg-blue-50"
+                >
+                  <X className="h-3 w-3 mr-1" />
+                  Ver todos os dias
+                </Button>
+              </div>
+            )}
+          </div>
+
           {/* Conteúdo Especialista */}
           <main className="mx-auto max-w-4xl px-4 py-4 pb-24">
             <Tabs value={espActiveCategoria} onValueChange={v => { setEspActiveCategoria(v as EspecialistaCategoria); setEspEditingRecord(null); }} className="w-full">
               {/* Categoria Tabs */}
-              <TabsList className="grid w-full grid-cols-6 bg-blue-50">
+              <TabsList className="grid w-full grid-cols-7 bg-blue-50">
                 <TabsTrigger value="identificacao" className="text-xs gap-1 data-[state=active]:bg-blue-600 data-[state=active]:text-white">
                   <User className="h-3 w-3 hidden sm:block" />
                   ID
@@ -1195,7 +1271,7 @@ export default function Home() {
 
                     {/* Export & Delete */}
                     <div className="flex gap-2 pt-2">
-                      <Button onClick={handleExportEspecialista} disabled={exporting} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+                      <Button onClick={() => setEspExportDialogOpen(true)} disabled={exporting} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
                         <Download className="h-4 w-4" />
                         Exportar Excel
                       </Button>
@@ -1438,6 +1514,50 @@ export default function Home() {
               </Button>
             </div>
           </div>
+
+          {/* Diálogo: Escolher tipo de exportação (Completo vs Apenas Relatório) */}
+          <AlertDialog open={espExportDialogOpen} onOpenChange={setEspExportDialogOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Exportar para Excel</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Escolha o tipo de exportação para {MESES_PT[espMes - 1]} {espAno}.
+                  As abas sem registos ficam sempre ocultas.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <div className="grid gap-3 py-2">
+                <button
+                  onClick={() => handleExportEspecialista('completo')}
+                  disabled={exporting}
+                  className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-left transition hover:border-blue-400 hover:bg-blue-100 disabled:opacity-50"
+                >
+                  <FileSpreadsheet className="h-6 w-6 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="font-semibold text-blue-900">Excel Completo</div>
+                    <div className="text-sm text-blue-700">
+                      Todas as folhas (Identificação + Relatório + abas com registos). Abas vazias ficam ocultas.
+                    </div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => handleExportEspecialista('relatorio')}
+                  disabled={exporting}
+                  className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-left transition hover:border-emerald-400 hover:bg-emerald-100 disabled:opacity-50"
+                >
+                  <FileSpreadsheet className="h-6 w-6 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="font-semibold text-emerald-900">Apenas Relatório Mensal</div>
+                    <div className="text-sm text-emerald-700">
+                      Mostra só Identificação + Relatório Mensal (folha de dados imprimível). Todas as abas detalhadas ficam ocultas.
+                    </div>
+                  </div>
+                </button>
+              </div>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={exporting}>Cancelar</AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
 

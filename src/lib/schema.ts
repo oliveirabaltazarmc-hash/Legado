@@ -267,7 +267,7 @@ export interface EspecialistaRecord {
 }
 
 /** Categorias de atividade do Especialista */
-export type EspecialistaCategoria = 'enfermaria' | 'urgencia' | 'interconsultas' | 'mcdts' | 'procedimentos';
+export type EspecialistaCategoria = 'enfermaria' | 'urgencia' | 'interconsultas' | 'mcdts' | 'procedimentos' | 'consulta_externa';
 
 /** Configuração de cada categoria */
 export interface CategoriaConfig {
@@ -314,6 +314,13 @@ export const ESPECIALISTA_CATEGORIAS: CategoriaConfig[] = [
     headerColor: 'bg-red-800',
     campoBLabel: 'Atividade Médica / Procedimento',
     dropdownOptions: ['Pericardiocentese', 'Pacemaker transvenoso', 'CVC', 'Linha arterial', 'Cateterismo cardíaco', 'Implante de dispositivo', 'Substituição de dispositivo'],
+  },
+  {
+    key: 'consulta_externa',
+    label: 'Consulta Externa',
+    headerColor: 'bg-teal-700',
+    campoBLabel: 'Tipo de Consulta',
+    dropdownOptions: ['Primeira consulta', 'Consulta de seguimento'],
   },
 ];
 

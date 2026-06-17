@@ -1,10 +1,15 @@
 // ============================================================
 // Gerador do Template MAPA DE ATIVIDADES ESPECIALISTA.xlsm
-// Estrutura: 7 folhas + 1 oculta (Listas)
-//   1. Identificacao     — Cabeçalho + Painel Estatístico
-//   2. Relatorio Mensal  — Relatório A4 imprimível com fórmulas
-//   3-7. Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos
-//   (oculta) Listas      — Listas para validação de dropdowns
+// Estrutura: 8 folhas + 1 oculta (Listas)
+//   1. Identificacao      — Cabeçalho + Painel Estatístico
+//   2. Relatorio Mensal   — Relatório A4 imprimível (dados escritos dinamicamente)
+//   3-8. Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos, Consulta Externa
+//   (oculta) Listas       — Listas para validação de dropdowns
+//
+// IMPORTANTE: A Folha 2 (Relatorio Mensal) NÃO tem linhas pré-alocadas
+// com fórmulas. Apenas contém a estrutura (cabeçalhos, sub-cabeçalhos).
+// O motor de exportação (excel-export-especialista.ts) escreve os dados
+// diretamente na Folha 2, uma linha por registo, sem linhas vazias.
 // ============================================================
 
 const ExcelJS = require('exceljs');
@@ -15,22 +20,25 @@ const OUTPUT_PATH = path.join(__dirname, '..', 'public', 'MAPA DE ATIVIDADES ESP
 
 // Definições de cores por categoria (hex sem #)
 const CATEGORIAS = [
-  { key: 'enfermaria',     label: 'Enfermaria',          sheet: 'Enfermaria',          color: '047857', colorLight: 'D1FAE5', campoBLabel: 'Categoria Principal' },
-  { key: 'urgencia',       label: 'Urgência',            sheet: 'Urgencia',            color: 'EA580C', colorLight: 'FFEDD5', campoBLabel: 'Tipo de Admissão' },
-  { key: 'interconsultas', label: 'Interconsultas',      sheet: 'Interconsultas',      color: '1D4ED8', colorLight: 'DBEAFE', campoBLabel: 'Serviço Solicitante' },
-  { key: 'mcdts',          label: 'MCDTs',               sheet: 'MCDTs',               color: '6D28D9', colorLight: 'EDE9FE', campoBLabel: 'Atividade Médica / Exame' },
-  { key: 'procedimentos',  label: 'Procedimentos e Atos', sheet: 'Procedimentos e Atos', color: 'B91C1C', colorLight: 'FEE2E2', campoBLabel: 'Atividade Médica / Procedimento' },
+  { key: 'enfermaria',       label: 'Enfermaria',           sheet: 'Enfermaria',              color: '047857', colorLight: 'D1FAE5', campoBLabel: 'Categoria Principal' },
+  { key: 'urgencia',         label: 'Urgência',             sheet: 'Urgencia',                color: 'EA580C', colorLight: 'FFEDD5', campoBLabel: 'Tipo de Admissão' },
+  { key: 'interconsultas',   label: 'Interconsultas',       sheet: 'Interconsultas',          color: '1D4ED8', colorLight: 'DBEAFE', campoBLabel: 'Serviço Solicitante' },
+  { key: 'mcdts',            label: 'MCDTs',                sheet: 'MCDTs',                   color: '6D28D9', colorLight: 'EDE9FE', campoBLabel: 'Atividade Médica / Exame' },
+  { key: 'procedimentos',    label: 'Procedimentos e Atos', sheet: 'Procedimentos e Atos',    color: 'B91C1C', colorLight: 'FEE2E2', campoBLabel: 'Atividade Médica / Procedimento' },
+  { key: 'consulta_externa', label: 'Consulta Externa',     sheet: 'Consulta Externa',        color: '0F766E', colorLight: 'CCFBF1', campoBLabel: 'Tipo de Consulta' },
 ];
 
 const DROPDOWN_OPTIONS = {
-  enfermaria:     ['Internamento', 'Visita de Rotina', 'Alta Médica', 'Reavaliação'],
-  urgencia:       ['Triagem Vermelha', 'Triagem Laranja', 'Consulta de Urgência', 'Observação em Sala'],
-  interconsultas: ['Ginecologia', 'Cirurgia Geral', 'Pediatria', 'Medicina Interna', 'Ortopedia', 'Pneumologia', 'Outro'],
-  mcdts:          ['MAPA', 'Holter', 'ECG', 'Ecocardiograma', 'Prova de Esforço'],
-  procedimentos:  ['Pericardiocentese', 'Pacemaker transvenoso', 'CVC', 'Linha arterial', 'Cateterismo cardíaco', 'Implante de dispositivo', 'Substituição de dispositivo'],
+  enfermaria:       ['Internamento', 'Visita de Rotina', 'Alta Médica', 'Reavaliação'],
+  urgencia:         ['Triagem Vermelha', 'Triagem Laranja', 'Consulta de Urgência', 'Observação em Sala'],
+  interconsultas:   ['Ginecologia', 'Cirurgia Geral', 'Pediatria', 'Medicina Interna', 'Ortopedia', 'Pneumologia', 'Outro'],
+  mcdts:            ['MAPA', 'Holter', 'ECG', 'Ecocardiograma', 'Prova de Esforço'],
+  procedimentos:    ['Pericardiocentese', 'Pacemaker transvenoso', 'CVC', 'Linha arterial', 'Cateterismo cardíaco', 'Implante de dispositivo', 'Substituição de dispositivo'],
+  consulta_externa: ['Primeira consulta', 'Consulta de seguimento'],
 };
 
-// Número máximo de linhas pré-alocadas para fórmulas na Folha 2 e linhas nas folhas 3-7
+// Número máximo de linhas pré-formatadas nas folhas 3-8 (dados brutos).
+// A Folha 2 (Relatorio Mensal) NÃO tem linhas pré-alocadas.
 const MAX_ROWS = 100;
 
 // ============================================================
@@ -183,7 +191,7 @@ function buildIdentificacaoSheet(wb) {
   h2.border = THIN_BORDER;
   ws.getRow(12).height = 22;
 
-  // Linhas de cada categoria (13-17) com fórmulas COUNTA
+  // Linhas de cada categoria (13+) com fórmulas COUNTA
   CATEGORIAS.forEach((cat, idx) => {
     const row = 13 + idx;
     ws.mergeCells(`A${row}:C${row}`);
@@ -205,7 +213,7 @@ function buildIdentificacaoSheet(wb) {
     ws.getRow(row).height = 20;
   });
 
-  // Linha TOTAL GERAL (linha 18)
+  // Linha TOTAL GERAL
   const totalRow = 13 + CATEGORIAS.length;
   ws.mergeCells(`A${totalRow}:C${totalRow}`);
   ws.mergeCells(`D${totalRow}:F${totalRow}`);
@@ -218,7 +226,7 @@ function buildIdentificacaoSheet(wb) {
   tl.border = MEDIUM_BORDER;
 
   const tv = ws.getCell(`D${totalRow}`);
-  // Soma das 5 células acima (D13:D17)
+  // Soma das células acima (D13 até linha anterior à total)
   tv.value = { formula: `SUM(D13:D${totalRow - 1})` };
   tv.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
   tv.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -239,15 +247,26 @@ function buildIdentificacaoSheet(wb) {
 
 // ============================================================
 // Folha 2: Relatorio Mensal (A4 LANDSCAPE imprimível, P&B friendly, sem preto)
+//
+// ESTRUTURA DINÂMICA: Apenas cabeçalhos/sub-cabeçalhos são escritos aqui.
+// O motor de exportação (excel-export-especialista.ts) insere os dados
+// diretamente após cada header de tabela — uma linha por registo, sem
+// linhas vazias. Isto elimina o problema de espaçamento entre secções.
+//
+// Para o motor saber ONDE escrever, marcamos as posições via um
+// "mapa" serializado numa célula escondida (A1000) no formato:
+//   catKey:headerRow;catKey:headerRow;...
+// O motor lê este mapa e insere dados a partir de headerRow+1.
 // ============================================================
 function buildRelatorioMensalSheet(wb) {
   const ws = wb.addWorksheet('Relatorio Mensal');
 
-  // Larguras de coluna — 7 colunas A-G (sem coluna H "margem")
+  // Larguras de coluna — 7 colunas A-G
   const widths = [12, 22, 14, 28, 14, 14, 30];
   widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   let currentRow = 1;
+  const headerMap = []; // {catKey, headerRow} — para o motor saber onde inserir dados
 
   // --- Cabeçalho: Logótipo (A1:B2) + Título (C1:G2) ---
   ws.mergeCells('A1:B2');
@@ -282,7 +301,7 @@ function buildRelatorioMensalSheet(wb) {
   ws.getRow(currentRow).height = 22;
   currentRow++;
 
-  // --- Bloco: Dados do Médico (sem linha em branco antes) ---
+  // --- Bloco: Dados do Médico ---
   ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const medLabel = ws.getCell(`A${currentRow}`);
   medLabel.value = 'DADOS DO MÉDICO';
@@ -323,7 +342,7 @@ function buildRelatorioMensalSheet(wb) {
   ws.getRow(currentRow).height = 20;
   currentRow++;
 
-  // --- Secção 1: RESUMO EXECUTIVO (sem linha em branco antes) ---
+  // --- Secção 1: RESUMO EXECUTIVO ---
   ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const sec1 = ws.getCell(`A${currentRow}`);
   sec1.value = '  1. RESUMO EXECUTIVO';
@@ -351,7 +370,8 @@ function buildRelatorioMensalSheet(wb) {
   ws.getRow(currentRow).height = 20;
   currentRow++;
 
-  // Linhas das 5 categorias — fundo branco + zebra cinza claro (sem cores por categoria)
+  // Linhas das categorias — fundo branco + zebra cinza claro
+  // IMPORTANTE: fórmulas COUNTA diretas (não dependem de pré-alocação)
   const summaryStart = currentRow;
   CATEGORIAS.forEach((cat, idx) => {
     ws.mergeCells(`A${currentRow}:E${currentRow}`);
@@ -393,7 +413,7 @@ function buildRelatorioMensalSheet(wb) {
   ws.getRow(currentRow).height = 24;
   currentRow++;
 
-  // --- Secção 2: DETALHE POR CATEGORIA (sem linha em branco antes) ---
+  // --- Secção 2: DETALHE POR CATEGORIA ---
   ws.mergeCells(`A${currentRow}:G${currentRow}`);
   const sec2 = ws.getCell(`A${currentRow}`);
   sec2.value = '  2. DETALHE POR CATEGORIA';
@@ -403,7 +423,10 @@ function buildRelatorioMensalSheet(wb) {
   ws.getRow(currentRow).height = 22;
   currentRow++;
 
-  // --- 2.1 a 2.5: Listas detalhadas por categoria (sem linhas em branco entre elas) ---
+  // --- 2.1 a 2.6: Sub-cabeçalho + Header de tabela por categoria ---
+  // NÃO há linhas de dados pré-alocadas — o motor de exportação insere-as dinamicamente.
+  // Marcamos a posição do header de cada categoria no headerMap para o motor saber onde
+  // começar a escrever dados.
   CATEGORIAS.forEach((cat, idx) => {
     // Sub-cabeçalho da categoria — verde claro / cinza escuro
     ws.mergeCells(`A${currentRow}:G${currentRow}`);
@@ -417,6 +440,8 @@ function buildRelatorioMensalSheet(wb) {
 
     // Cabeçalho da tabela — verde escuro / branco (7 colunas A-G)
     const headers = ['Data', cat.campoBLabel, 'Nº Proc.', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Observações'];
+    // REGISTAR a posição do header para o motor de exportação
+    headerMap.push({ catKey: cat.key, headerRow: currentRow });
     for (let i = 0; i < 7; i++) {
       const cell = ws.getCell(currentRow, i + 1);
       cell.value = headers[i];
@@ -427,28 +452,15 @@ function buildRelatorioMensalSheet(wb) {
     }
     ws.getRow(currentRow).height = 28;
     currentRow++;
-
-    // Linhas de dados (fórmulas referenciando a folha da categoria)
-    for (let i = 0; i < MAX_ROWS; i++) {
-      const sourceRow = i + 2;
-      for (let col = 0; col < 7; col++) {
-        const cell = ws.getCell(currentRow, col + 1);
-        const colLetter = String.fromCharCode(65 + col);
-        cell.value = { formula: `IF('${cat.sheet}'!${colLetter}${sourceRow}="","",'${cat.sheet}'!${colLetter}${sourceRow})` };
-        cell.font = FONT_BODY;
-        cell.alignment = { vertical: 'middle', horizontal: col === 0 ? 'center' : (col === 3 || col === 6 ? 'left' : 'center'), wrapText: col === 6, indent: (col === 3 || col === 6) ? 1 : 0 };
-        // Zebra — cinza muito claro nas linhas ímpares
-        if (i % 2 === 1) {
-          cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLOR.ZEBRA } };
-        }
-        cell.border = THIN_BORDER;
-      }
-      ws.getRow(currentRow).height = 16;
-      currentRow++;
-    }
+    // NOTA: Não há linhas de dados aqui — o motor de exportação insere-as.
+    // Deixamos uma linha placeholder (que será preenchida ou removida pelo motor).
+    // O motor de exportação, ao inserir N registos, vai empurrar o conteúdo seguinte
+    // se usar spliceRows (ou simplesmente escrever nas células após o header).
   });
 
   // --- Bloco de Assinatura (uma linha de respiro) ---
+  // Marcamos também o início do bloco de assinatura para o motor saber onde parar.
+  const signatureStartRow = currentRow;
   ws.getRow(currentRow).height = 8;
   currentRow++;
 
@@ -496,6 +508,14 @@ function buildRelatorioMensalSheet(wb) {
   ws.getRow(currentRow).height = 16;
   currentRow++;
 
+  // --- Serializar o mapa de headers numa célula escondida (linha 9999) ---
+  // Formato: catKey1:headerRow1|catKey2:headerRow2|...|signatureStart:N
+  const mapStr = headerMap.map(h => `${h.catKey}:${h.headerRow}`).join('|') + `|signatureStart:${signatureStartRow}`;
+  const mapCell = ws.getCell('Z9999');
+  mapCell.value = mapStr;
+  // Esconder a coluna Z para não aparecer na impressão
+  ws.getColumn(26).hidden = true;
+
   // --- Configuração de impressão A4 LANDSCAPE ---
   const lastRow = currentRow - 1;
   ws.pageSetup.paperSize = 9; // A4
@@ -511,7 +531,7 @@ function buildRelatorioMensalSheet(wb) {
 }
 
 // ============================================================
-// Folhas 3-7: Dados brutos por categoria
+// Folhas 3-8: Dados brutos por categoria
 // ============================================================
 function buildCategorySheet(wb, cat) {
   const ws = wb.addWorksheet(cat.sheet);
