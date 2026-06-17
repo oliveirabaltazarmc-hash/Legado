@@ -1,7 +1,7 @@
 {
-  "name": "Legado - Resumo Mensal Médicos",
-  "short_name": "Legado",
-  "description": "Legado - Registo diário de actividade hospitalar e exportação para Excel. 100% Offline.",
+  "name": "Médico Interno - Resumo Mensal Médicos",
+  "short_name": "Médico Interno",
+  "description": "Médico Interno - Registo diário de actividade hospitalar e exportação para Excel. 100% Offline.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -17,6 +17,12 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

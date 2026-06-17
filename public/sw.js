@@ -1,8 +1,12 @@
-const CACHE_NAME = 'legado-v3';
+const CACHE_NAME = 'legado-v4';
 const STATIC_ASSETS = [
   '/',
   '/template.xlsx',
   '/manifest.json',
+  '/logo.svg',
+  '/logo-legado.png',
+  '/icon-192.png',
+  '/icon-512.png',
 ];
 
 // Install: cache static assets

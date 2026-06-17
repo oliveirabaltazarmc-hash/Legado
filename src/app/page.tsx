@@ -519,7 +519,7 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50">
         <div className="flex flex-col items-center gap-3">
-          <Stethoscope className="h-12 w-12 text-emerald-600 animate-pulse" />
+          <img src="/logo.svg" alt="Médico Interno" className="h-16 w-16 animate-pulse" />
           <p className="text-emerald-700 font-medium">A carregar...</p>
         </div>
       </div>
@@ -534,10 +534,10 @@ export default function Home() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-100 via-emerald-50 to-teal-100 p-4">
         <Card className="w-full max-w-md border-emerald-200 shadow-xl bg-white/95 backdrop-blur">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
-              <Stethoscope className="h-8 w-8 text-white" />
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg overflow-hidden">
+              <img src="/logo-legado.png" alt="Médico Interno" className="h-12 w-12 object-contain" />
             </div>
-            <CardTitle className="text-2xl font-bold text-emerald-800">Legado</CardTitle>
+            <CardTitle className="text-2xl font-bold text-emerald-800">Médico Interno</CardTitle>
             <CardDescription className="text-emerald-600">Resumo Mensal Médicos</CardDescription>
           </CardHeader>
           <CardContent>
@@ -687,7 +687,7 @@ export default function Home() {
             </Tabs>
           </CardContent>
           <div className="text-center pb-6 px-6">
-            <p className="text-xs text-emerald-500">&copy; {new Date().getFullYear()} Legado</p>
+            <p className="text-xs text-emerald-500">&copy; {new Date().getFullYear()} Médico Interno</p>
             <p className="text-xs text-gray-400 mt-0.5">Criado e Desenvolvido por Oliveira Baltazar, MD</p>
           </div>
         </Card>
@@ -740,8 +740,8 @@ export default function Home() {
               onClick={() => setAppMode('obmc')}
               className="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-8 shadow-lg hover:shadow-xl hover:border-emerald-400 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
             >
-              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg group-hover:shadow-xl transition-shadow">
-                <Stethoscope className="h-10 w-10 text-white" />
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg group-hover:shadow-xl transition-shadow overflow-hidden">
+                <img src="/logo-legado.png" alt="Médico Interno" className="h-14 w-14 object-contain" />
               </div>
               <h2 className="text-xl font-bold text-emerald-800 mb-2">Mapa Interno</h2>
               <p className="text-sm text-emerald-600 text-center leading-relaxed">
@@ -749,7 +749,7 @@ export default function Home() {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 group-hover:text-emerald-800">
                 <FileSpreadsheet className="h-4 w-4" />
-                Legado
+                Médico Interno
               </div>
             </button>
 
@@ -787,7 +787,7 @@ export default function Home() {
                     const json = JSON.stringify(backup, null, 2);
                     const blob = new Blob([json], { type: 'application/json' });
                     const date = new Date().toISOString().slice(0, 10);
-                    downloadBlob(blob, `Legado_Backup_${date}.json`);
+                    downloadBlob(blob, `Medico_Interno_Backup_${date}.json`);
                     toast({ title: 'Backup exportado', description: `Ficheiro guardado com ${backup.data.medicoInfo.length + backup.data.especialistaInfo.length} mês(es) de dados.` });
                   } catch (err: any) {
                     toast({ title: 'Erro ao exportar', description: err.message || 'Não foi possível exportar o backup.', variant: 'destructive' });
@@ -850,7 +850,7 @@ export default function Home() {
 
           {/* Copyright */}
           <div className="text-center mt-10 pb-4">
-            <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Legado</p>
+            <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Médico Interno</p>
             <p className="text-xs text-gray-300 mt-0.5">Criado e Desenvolvido por Oliveira Baltazar, MD</p>
           </div>
         </div>
@@ -1041,7 +1041,7 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {appMode === 'obmc' ? (
-                <Stethoscope className="h-6 w-6 text-emerald-600" />
+                <img src="/logo.svg" alt="Médico Interno" className="h-8 w-8" />
               ) : (
                 <Activity className="h-6 w-6 text-blue-600" />
               )}
@@ -2348,7 +2348,7 @@ export default function Home() {
 
       {/* Rodapé Copyright */}
       <footer className="text-center py-3 border-t bg-white/60">
-        <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Legado &mdash; Criado e Desenvolvido por Oliveira Baltazar, MD</p>
+        <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Médico Interno &mdash; Criado e Desenvolvido por Oliveira Baltazar, MD</p>
       </footer>
     </div>
   );

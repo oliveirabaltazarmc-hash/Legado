@@ -221,3 +221,60 @@ Stage Summary:
 - SW bumped para legado-v3 (user precisa de hard-refresh para ver novo template no browser)
 - Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB), /home/z/my-project/download/TESTE_NovoTemplate.xlsx (validação)
 - Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW actualizar e carregar o novo template.xlsx
+
+---
+Task ID: 6
+Agent: main
+Task: Implementar identidade própria no projeto (logo "Z") + renomear "Legado" → "Médico Interno"
+
+Work Log:
+- Inspecionados todos os assets disponíveis via VLM (z-ai vision): identificado que public/logo.svg (letra "Z" estilizada em quadrado arredondado cinzento) é a identidade própria do projeto, já existente mas não usada na UI; o estetoscópio genérico (lucide-react) estava presente em 4 locais de page.tsx; os ícones PWA (icon-192/icon-512) tinham estetoscópio+OBMC sobre fundo verde/teal
+- Decisões do utilizador confirmadas:
+  1. Header Especialista mantém o ícone Activity azul (não mudar)
+  2. Ícones PWA com fundo branco
+  3. Renomear app "Legado" → "Médico Interno"
+- Passo 1 — assets preparados:
+  * cp upload/pasted_image_1780275934818.png → public/logo-legado.png (10717 bytes, versão raster para login card e menu card)
+  * Gerados novos public/icon-192.png (4154 bytes) e public/icon-512.png (11022 bytes) a partir de logo.svg via scripts/generate-pwa-icons.py: render SVG 4x, inverter cores (dark square + white Z → white square + dark Z), downscale LANCZOS, fundo branco — confirmação VLM: "white letter Z on dark rounded square" → "dark Z on white/light background"
+- Passo 2 — page.tsx atualizado (4 substituições de estetoscópio):
+  * Splash screen (linha 522): <Stethoscope h-12 w-12 text-emerald-600 animate-pulse /> → <img src="/logo.svg" className="h-16 w-16 animate-pulse" alt="Médico Interno" />
+  * Login card (linha 538): <Stethoscope h-8 w-8 text-white /> → <img src="/logo-legado.png" className="h-12 w-12 object-contain" /> (dentro do círculo verde, overflow-hidden)
+  * Menu card Mapa Interno (linha 744): <Stethoscope h-10 w-10 text-white /> → <img src="/logo-legado.png" className="h-14 w-14 object-contain" /> (dentro do círculo verde)
+  * Header app modo Interno (linha 1044): <Stethoscope h-6 w-6 text-emerald-600 /> → <img src="/logo.svg" className="h-8 w-8" alt="Médico Interno" /> (Especialista mantém <Activity className="h-6 w-6 text-blue-600" />)
+- Passo 3 — Renomeações "Legado" → "Médico Interno":
+  * CardTitle login card: "Legado" → "Médico Interno"
+  * Menu card label Mapa Interno: "Legado" → "Médico Interno"
+  * Copyright login (linha 690): "© 2026 Legado" → "© 2026 Médico Interno"
+  * Copyright menu (linha 853): "© 2026 Legado" → "© 2026 Médico Interno"
+  * Copyright footer app (linha 2351): "© 2026 Legado — Criado e..." → "© 2026 Médico Interno — Criado e..."
+  * Backup filename: "Legado_Backup_..." → "Medico_Interno_Backup_..."
+- Passo 4 — layout.tsx metadata atualizado:
+  * title: "Legado - Resumo Mensal Médicos" → "Médico Interno - Resumo Mensal Médicos"
+  * description, keywords, openGraph.title, openGraph.description atualizados
+  * icons: array com logo.svg (svg+xml), icon-192.png (192x192), icon-512.png (512x512), apple touch icons
+- Passo 5 — manifest.json atualizado:
+  * name: "Legado - Resumo Mensal Médicos" → "Médico Interno - Resumo Mensal Médicos"
+  * short_name: "Legado" → "Médico Interno"
+  * description atualizada
+  * Adicionado logo.svg como ícone maskable
+- Passo 6 — Service Worker bumped: legado-v3 → legado-v4; STATIC_ASSETS atualizado para incluir /logo.svg, /logo-legado.png, /icon-192.png, /icon-512.png
+- Passo 7 — Rebuild produção: npm run build completou em ~10s; standalone gerado com todos os assets novos (sw.js=legado-v4, icon-192/512=4154/11022 bytes com fundo branco, logo.svg e logo-legado.png presentes, manifest.json actualizado)
+- Passo 8 — Repackage download/Legado-App.zip (25 MB); restart servidor produção via double-fork (PID 5664 estável há >30s)
+- Passo 9 — Validação end-to-end via agent-browser:
+  * Page title: "Médico Interno - Resumo Mensal Médicos" ✓
+  * Login card: <img src="logo-legado.png" alt="Médico Interno" 48x48> ✓ + CardTitle "Médico Interno" ✓
+  * Menu card: <img src="logo-legado.png" alt="Médico Interno" 56x56> ✓ + label "Médico Interno" ✓
+  * Header Interno: <img src="logo.svg" alt="Médico Interno" 32x32> ✓
+  * Header Especialista: 1 Activity icon, 0 <img> ✓ (mantém-se como pedido)
+  * Sem erros JS ✓
+  * VLM confirma: "The circular badge at the top center of the white card shows the letter 'Z'"
+  * Screenshots guardados em /home/z/my-project/download/screenshot-{login,interno,especialista}.png
+
+Stage Summary:
+- Identidade própria "Z" implementada em toda a app: splash, login, menu, header Interno (5 locais)
+- Header Especialista mantém Activity azul (diferenciação visual preservada)
+- Ícones PWA (192/512) com fundo branco + "Z" escuro (substituem estetoscópio+OBMC)
+- App renomeada "Legado" → "Médico Interno" em: login card, menu card label, 3 rodapés, backup filename, layout.tsx metadata (title/description/keywords/openGraph), manifest.json (name/short_name/description)
+- SW bumped v3 → v4 para forçar browser a recarregar todos os assets
+- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + 3 screenshots de validação
+- Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW actualizar e carregar o novo logo + novo nome; se tiver instalado o PWA, reinstalar para actualizar o ícone no ecrã principal
