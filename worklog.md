@@ -172,3 +172,25 @@ Stage Summary:
 - REGRA 2 (Esconder abas vazias): Aplicada em ambos os modos; categorias sem registos ficam sempre ocultas
 - BÓNUS: Resolvido o problema histórico de espaçamento excessivo na Folha 2 — agora os dados são escritos dinamicamente sem fórmulas pré-alocadas
 - Entregáveis: /home/z/my-project/download/Legado-App.zip (55 MB), /home/z/my-project/download/TESTE_Especialista_Completo.xlsx, /home/z/my-project/download/TESTE_Especialista_Relatorio.xlsx
+
+---
+Task ID: 4-fix
+Agent: main
+Task: Corrigir Item 2 (dias em círculos) e Regra 1 (diálogo de exportação) que não estavam a funcionar para o utilizador
+
+Work Log:
+- Investigado o código: confirmado que todas as 3 funcionalidades estão correctamente implementadas em src/app/page.tsx (calendário com 30 botões em círculos azuis, diálogo AlertDialog com 2 botões "Excel Completo" e "Apenas Relatório Mensal", tab "Consulta Externa")
+- Verificado via agent-browser no dev server: login → menu → Especialista → calendário aparece ✓, diálogo abre com 2 opções ✓, badge "A mostrar dia 15" aparece ao clicar ✓
+- Diagnosticada a causa raiz: o Service Worker estava com CACHE_NAME='legado-v1' (desde 2026-06-11). O browser do utilizador estava a servir o bundle JS ANTIGO da cache, ignorando o novo código
+- Bumped Service Worker cache: legado-v1 → legado-v2 (em public/sw.js). O handler `activate` já apaga caches antigos, então a próxima carga faz cache-miss → busca nova versão
+- Rebuilt produção: npm run build com NODE_OPTIONS="--max-old-space-size=4096" completou em ~10s, gerou .next/standalone com novo sw.js (legado-v2) e chunks JS actualizados
+- Repackaged download/Legado-App.zip (23.9 MB, antes 55 MB) — confirmado que contém sw.js com 'legado-v2' e chunk 2920080e07579c07.js com strings "Consulta Externa", "espDiaSelecionado", "espExportDialogOpen", "Apenas Relat", "Ver todos os dias", "A mostrar dia"
+- Reiniciado servidor em modo produção (em vez de dev) usando double-fork via Python (solução do worklog Task 1-fix): processo PID 3009 estável há >30s na porta 3000
+- Verificado end-to-end via agent-browser no servidor produção: registo nova conta → menu → Especialista → calendário com 30 dias ✓ → clique em "Exportar" → diálogo com "Excel Completo" + "Apenas Relatório Mensal" ✓
+
+Stage Summary:
+- Causa raiz: Service Worker com cache legado-v1 impedia o browser de carregar o novo código
+- Correção: bumped cache para legado-v2 + rebuild + repackage + restart servidor produção
+- Tudo verificado a funcionar no servidor produção (porta 3000)
+- Para o utilizador ver as alterações: deve fazer hard-refresh no browser (Ctrl+Shift+R ou Cmd+Shift+R) para o SW actualizar; alternativamente pode descarregar o novo Legado-App.zip
+- Entregável: /home/z/my-project/download/Legado-App.zip (23.9 MB) + preview URL com novo bundle
