@@ -1,0 +1,452 @@
+  1150→  1150→                        <Save className="h-4 w-4" />
+  1151→  1151→                        {saving ? 'A guardar...' : 'Guardar'}
+  1152→  1152→                      </Button>
+  1153→  1153→                    </div>
+  1154→  1154→                  </CardHeader>
+  1155→  1155→                  <CardContent className="space-y-4">
+  1156→  1156→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  1157→  1157→                      <div className="space-y-1.5">
+  1158→  1158→                        <Label>Nome do Médico</Label>
+  1159→  1159→                        <Input value={espInfo.nomeMedico} onChange={e => setEspInfo(prev => ({ ...prev, nomeMedico: e.target.value }))} placeholder="Dr. / Dra. ..." />
+  1160→  1160→                      </div>
+  1161→  1161→                      <div className="space-y-1.5">
+  1162→  1162→                        <Label>Especialidade</Label>
+  1163→  1163→                        <Input value={espInfo.especialidade} onChange={e => setEspInfo(prev => ({ ...prev, especialidade: e.target.value }))} placeholder="Ex: Cardiologia" />
+  1164→  1164→                      </div>
+  1165→  1165→                    </div>
+  1166→  1166→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  1167→  1167→                      <div className="space-y-1.5">
+  1168→  1168→                        <Label>Nº da Ordem</Label>
+  1169→  1169→                        <Input value={espInfo.numOrdem} onChange={e => setEspInfo(prev => ({ ...prev, numOrdem: e.target.value }))} placeholder="Nº da Ordem" />
+  1170→  1170→                      </div>
+  1171→  1171→                      <div className="space-y-1.5">
+  1172→  1172→                        <Label>Nº Mecanográfico</Label>
+  1173→  1173→                        <Input value={espInfo.numMecanografico} onChange={e => setEspInfo(prev => ({ ...prev, numMecanografico: e.target.value }))} placeholder="Nº Mecanográfico" />
+  1174→  1174→                      </div>
+  1175→  1175→                    </div>
+  1176→  1176→
+  1177→  1177→                    <Separator className="my-4" />
+  1178→  1178→
+  1179→  1179→                    {/* Resumo por categoria */}
+  1180→  1180→                    <div className="text-sm font-medium text-gray-700 mb-2">Resumo de Registos</div>
+  1181→  1181→                    <div className="grid grid-cols-1 gap-2">
+  1182→  1182→                      {ESPECIALISTA_CATEGORIAS.map(cat => {
+  1183→  1183→                        const count = espRecords.filter(r => r.categoria === cat.key).length;
+  1184→  1184→                        return (
+  1185→  1185→                          <div key={cat.key} className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
+  1186→  1186→                            <div className="flex items-center gap-2">
+  1187→  1187→                              <div className={`h-3 w-3 rounded-full ${cat.headerColor}`} />
+  1188→  1188→                              <span className="text-sm font-medium">{cat.label}</span>
+  1189→  1189→                            </div>
+  1190→  1190→                            <Badge variant="outline" className="text-xs">{count} registo{count !== 1 ? 's' : ''}</Badge>
+  1191→  1191→                          </div>
+  1192→  1192→                        );
+  1193→  1193→                      })}
+  1194→  1194→                    </div>
+  1195→  1195→
+  1196→  1196→                    {/* Export & Delete */}
+  1197→  1197→                    <div className="flex gap-2 pt-2">
+  1198→  1198→                      <Button onClick={handleExportEspecialista} disabled={exporting} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+  1199→  1199→                        <Download className="h-4 w-4" />
+  1200→  1200→                        Exportar Excel
+  1201→  1201→                      </Button>
+  1202→  1202→                      <AlertDialog>
+  1203→  1203→                        <AlertDialogTrigger asChild>
+  1204→  1204→                          <Button variant="destructive" size="sm" className="gap-1.5">
+  1205→  1205→                            <Trash2 className="h-4 w-4" />
+  1206→  1206→                            Eliminar Mês
+  1207→  1207→                          </Button>
+  1208→  1208→                        </AlertDialogTrigger>
+  1209→  1209→                        <AlertDialogContent>
+  1210→  1210→                          <AlertDialogHeader>
+  1211→  1211→                            <AlertDialogTitle>Eliminar dados do mês?</AlertDialogTitle>
+  1212→  1212→                            <AlertDialogDescription>
+  1213→  1213→                              Esta ação irá eliminar permanentemente todos os dados de {MESES_PT[espMes - 1]} {espAno}. Esta ação não pode ser revertida.
+  1214→  1214→                            </AlertDialogDescription>
+  1215→  1215→                          </AlertDialogHeader>
+  1216→  1216→                          <AlertDialogFooter>
+  1217→  1217→                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+  1218→  1218→                            <AlertDialogAction onClick={handleDeleteEspMes} className="bg-red-600 hover:bg-red-700">
+  1219→  1219→                              Eliminar
+  1220→  1220→                            </AlertDialogAction>
+  1221→  1221→                          </AlertDialogFooter>
+  1222→  1222→                        </AlertDialogContent>
+  1223→  1223→                      </AlertDialog>
+  1224→  1224→                    </div>
+  1225→  1225→                  </CardContent>
+  1226→  1226→                </Card>
+  1227→  1227→              </TabsContent>
+  1228→  1228→
+  1229→  1229→              {/* Tab: Cada Categoria de Atividade */}
+  1230→  1230→              {ESPECIALISTA_CATEGORIAS.map(cat => (
+  1231→  1231→                <TabsContent key={cat.key} value={cat.key} className="mt-4">
+  1232→  1232→                  <Card className="border-blue-200 shadow-sm">
+  1233→  1233→                    <CardHeader className="pb-3">
+  1234→  1234→                      <div className="flex items-center justify-between">
+  1235→  1235→                        <div className="flex items-center gap-2">
+  1236→  1236→                          <div className={`h-4 w-4 rounded ${cat.headerColor}`} />
+  1237→  1237→                          <div>
+  1238→  1238→                            <CardTitle className="text-blue-800">{cat.label}</CardTitle>
+  1239→  1239→                            <CardDescription>{cat.campoBLabel} — {currentCatRecords.length} registo{currentCatRecords.length !== 1 ? 's' : ''}</CardDescription>
+  1240→  1240→                          </div>
+  1241→  1241→                        </div>
+  1242→  1242→                        <Button
+  1243→  1243→                          onClick={() => setEspEditingRecord(createEmptyEspecialistaRecord(espInfo.id || 0, cat.key, currentCatRecords.length))}
+  1244→  1244→                          className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+  1245→  1245→                          size="sm"
+  1246→  1246→                        >
+  1247→  1247→                          <Plus className="h-4 w-4" />
+  1248→  1248→                          Novo Registo
+  1249→  1249→                        </Button>
+  1250→  1250→                      </div>
+  1251→  1251→                    </CardHeader>
+  1252→  1252→                    <CardContent>
+  1253→  1253→                      {/* Formulário de edição de registo */}
+  1254→  1254→                      {espEditingRecord && espEditingRecord.categoria === cat.key && (
+  1255→  1255→                        <div className="mb-4 rounded-lg border-2 border-blue-300 bg-blue-50/50 p-4 space-y-3">
+  1256→  1256→                          <div className="flex items-center justify-between">
+  1257→  1257→                            <span className="text-sm font-semibold text-blue-800">
+  1258→  1258→                              {espEditingRecord.id ? 'Editar Registo' : 'Novo Registo'}
+  1259→  1259→                            </span>
+  1260→  1260→                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEspEditingRecord(null)}>
+  1261→  1261→                              <X className="h-4 w-4" />
+  1262→  1262→                            </Button>
+  1263→  1263→                          </div>
+  1264→  1264→                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  1265→  1265→                            <div className="space-y-1">
+  1266→  1266→                              <Label className="text-xs">Data</Label>
+  1267→  1267→                              <Input
+  1268→  1268→                                type="date"
+  1269→  1269→                                value={espEditingRecord.data}
+  1270→  1270→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, data: e.target.value } : null)}
+  1271→  1271→                                className="h-9"
+  1272→  1272→                              />
+  1273→  1273→                            </div>
+  1274→  1274→                            <div className="space-y-1">
+  1275→  1275→                              <Label className="text-xs">{cat.campoBLabel}</Label>
+  1276→  1276→                              <Select
+  1277→  1277→                                value={espEditingRecord.campoB}
+  1278→  1278→                                onValueChange={v => setEspEditingRecord(prev => prev ? { ...prev, campoB: v } : null)}
+  1279→  1279→                              >
+  1280→  1280→                                <SelectTrigger className="h-9">
+  1281→  1281→                                  <SelectValue placeholder={`Selecionar...`} />
+  1282→  1282→                                </SelectTrigger>
+  1283→  1283→                                <SelectContent>
+  1284→  1284→                                  {cat.dropdownOptions.map(opt => (
+  1285→  1285→                                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+  1286→  1286→                                  ))}
+  1287→  1287→                                </SelectContent>
+  1288→  1288→                              </Select>
+  1289→  1289→                            </div>
+  1290→  1290→                          </div>
+  1291→  1291→                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  1292→  1292→                            <div className="space-y-1">
+  1293→  1293→                              <Label className="text-xs">Nº Processo</Label>
+  1294→  1294→                              <Input
+  1295→  1295→                                value={espEditingRecord.numProcesso}
+  1296→  1296→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, numProcesso: e.target.value } : null)}
+  1297→  1297→                                className="h-9"
+  1298→  1298→                                placeholder="Nº Processo"
+  1299→  1299→                              />
+  1300→  1300→                            </div>
+  1301→  1301→                            <div className="space-y-1">
+  1302→  1302→                              <Label className="text-xs">Nome do Doente</Label>
+  1303→  1303→                              <Input
+  1304→  1304→                                value={espEditingRecord.nomeDoente}
+  1305→  1305→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, nomeDoente: e.target.value } : null)}
+  1306→  1306→                                className="h-9"
+  1307→  1307→                                placeholder="Nome do Doente"
+  1308→  1308→                              />
+  1309→  1309→                            </div>
+  1310→  1310→                            <div className="space-y-1">
+  1311→  1311→                              <Label className="text-xs">Nº Inscrição</Label>
+  1312→  1312→                              <Input
+  1313→  1313→                                value={espEditingRecord.numInscricao}
+  1314→  1314→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, numInscricao: e.target.value } : null)}
+  1315→  1315→                                className="h-9"
+  1316→  1316→                                placeholder="Nº Inscrição"
+  1317→  1317→                              />
+  1318→  1318→                            </div>
+  1319→  1319→                          </div>
+  1320→  1320→                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  1321→  1321→                            <div className="space-y-1">
+  1322→  1322→                              <Label className="text-xs">Código do Ato</Label>
+  1323→  1323→                              <Input
+  1324→  1324→                                value={espEditingRecord.codigoAto}
+  1325→  1325→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, codigoAto: e.target.value } : null)}
+  1326→  1326→                                className="h-9"
+  1327→  1327→                                placeholder="Código do Ato"
+  1328→  1328→                              />
+  1329→  1329→                            </div>
+  1330→  1330→                            <div className="space-y-1">
+  1331→  1331→                              <Label className="text-xs">Comentários</Label>
+  1332→  1332→                              <Input
+  1333→  1333→                                value={espEditingRecord.comentarios}
+  1334→  1334→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, comentarios: e.target.value } : null)}
+  1335→  1335→                                className="h-9"
+  1336→  1336→                                placeholder="Comentários / Observações"
+  1337→  1337→                              />
+  1338→  1338→                            </div>
+  1339→  1339→                          </div>
+  1340→  1340→                          <div className="flex justify-end gap-2 pt-1">
+  1341→  1341→                            <Button variant="outline" size="sm" onClick={() => setEspEditingRecord(null)}>
+  1342→  1342→                              Cancelar
+  1343→  1343→                            </Button>
+  1344→  1344→                            <Button onClick={handleSaveEspRecord} disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+  1345→  1345→                              <Save className="h-4 w-4" />
+  1346→  1346→                              {saving ? 'A guardar...' : 'Guardar Registo'}
+  1347→  1347→                            </Button>
+  1348→  1348→                          </div>
+  1349→  1349→                        </div>
+  1350→  1350→                      )}
+  1351→  1351→
+  1352→  1352→                      {/* Lista de registos existentes */}
+  1353→  1353→                      {currentCatRecords.length === 0 && !espEditingRecord ? (
+  1354→  1354→                        <div className="text-center py-12 text-gray-400">
+  1355→  1355→                          <ClipboardList className="h-12 w-12 mx-auto mb-3 opacity-50" />
+  1356→  1356→                          <p>Nenhum registo em {cat.label}.</p>
+  1357→  1357→                          <p className="text-sm">Clique em &quot;Novo Registo&quot; para começar.</p>
+  1358→  1358→                        </div>
+  1359→  1359→                      ) : (
+  1360→  1360→                        <div className="space-y-2">
+  1361→  1361→                          {currentCatRecords.map(record => (
+  1362→  1362→                            <div
+  1363→  1363→                              key={record.id}
+  1364→  1364→                              className="flex items-start gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors"
+  1365→  1365→                            >
+  1366→  1366→                              <div className="flex-1 min-w-0">
+  1367→  1367→                                <div className="flex items-center gap-2 flex-wrap">
+  1368→  1368→                                  {record.data && (
+  1369→  1369→                                    <Badge variant="outline" className="text-xs h-5 font-mono">{record.data}</Badge>
+  1370→  1370→                                  )}
+  1371→  1371→                                  {record.campoB && (
+  1372→  1372→                                    <Badge className={`text-xs h-5 text-white ${cat.headerColor}`}>{record.campoB}</Badge>
+  1373→  1373→                                  )}
+  1374→  1374→                                  {record.numProcesso && (
+  1375→  1375→                                    <span className="text-xs text-gray-500">Proc: {record.numProcesso}</span>
+  1376→  1376→                                  )}
+  1377→  1377→                                </div>
+  1378→  1378→                                <div className="mt-1 text-sm font-medium text-gray-800 truncate">{record.nomeDoente || '—'}</div>
+  1379→  1379→                                <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
+  1380→  1380→                                  {record.numInscricao && <span>Insc: {record.numInscricao}</span>}
+  1381→  1381→                                  {record.codigoAto && <span>Cód: {record.codigoAto}</span>}
+  1382→  1382→                                </div>
+  1383→  1383→                                {record.comentarios && (
+  1384→  1384→                                  <div className="text-xs text-gray-400 mt-1 italic truncate">{record.comentarios}</div>
+  1385→  1385→                                )}
+  1386→  1386→                              </div>
+  1387→  1387→                              <div className="flex items-center gap-1 shrink-0">
+  1388→  1388→                                <Button
+  1389→  1389→                                  variant="ghost"
+  1390→  1390→                                  size="icon"
+  1391→  1391→                                  className="h-7 w-7 text-blue-500 hover:text-blue-700"
+  1392→  1392→                                  onClick={() => setEspEditingRecord(record)}
+  1393→  1393→                                >
+  1394→  1394→                                  <Edit className="h-3.5 w-3.5" />
+  1395→  1395→                                </Button>
+  1396→  1396→                                <AlertDialog>
+  1397→  1397→                                  <AlertDialogTrigger asChild>
+  1398→  1398→                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600">
+  1399→  1399→                                      <Trash2 className="h-3.5 w-3.5" />
+  1400→  1400→                                    </Button>
+  1401→  1401→                                  </AlertDialogTrigger>
+  1402→  1402→                                  <AlertDialogContent>
+  1403→  1403→                                    <AlertDialogHeader>
+  1404→  1404→                                      <AlertDialogTitle>Eliminar registo?</AlertDialogTitle>
+  1405→  1405→                                      <AlertDialogDescription>
+  1406→  1406→                                        Esta ação não pode ser revertida. O registo de {record.nomeDoente || 'este doente'} será eliminado permanentemente.
+  1407→  1407→                                      </AlertDialogDescription>
+  1408→  1408→                                    </AlertDialogHeader>
+  1409→  1409→                                    <AlertDialogFooter>
+  1410→  1410→                                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+  1411→  1411→                                      <AlertDialogAction onClick={() => handleDeleteEspRecord(record)} className="bg-red-600 hover:bg-red-700">
+  1412→  1412→                                        Eliminar
+  1413→  1413→                                      </AlertDialogAction>
+  1414→  1414→                                    </AlertDialogFooter>
+  1415→  1415→                                  </AlertDialogContent>
+  1416→  1416→                                </AlertDialog>
+  1417→  1417→                              </div>
+  1418→  1418→                            </div>
+  1419→  1419→                          ))}
+  1420→  1420→                        </div>
+  1421→  1421→                      )}
+  1422→  1422→                    </CardContent>
+  1423→  1423→                  </Card>
+  1424→  1424→                </TabsContent>
+  1425→  1425→              ))}
+  1426→  1426→            </Tabs>
+  1427→  1427→          </main>
+  1428→  1428→
+  1429→  1429→          {/* Botão flutuante Especialista (mobile) */}
+  1430→  1430→          <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t p-3 sm:hidden z-50">
+  1431→  1431→            <div className="flex gap-2">
+  1432→  1432→              <Button
+  1433→  1433→                onClick={() => setEspEditingRecord(createEmptyEspecialistaRecord(espInfo.id || 0, espActiveCategoria, currentCatRecords.length))}
+  1434→  1434→                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white gap-2 h-11"
+  1435→  1435→              >
+  1436→  1436→                <Plus className="h-5 w-5" />
+  1437→  1437→                Novo Registo
+  1438→  1438→              </Button>
+  1439→  1439→            </div>
+  1440→  1440→          </div>
+  1441→  1441→        </>
+  1442→  1442→      )}
+  1443→  1443→
+  1444→  1444→      {/* ============================================================ */}
+  1445→  1445→      {/* OBMC MODE */}
+  1446→  1446→      {/* ============================================================ */}
+  1447→  1447→      {appMode === 'obmc' && (
+  1448→  1448→      <>
+  1449→  1449→      {/* Navegação Mês/Ano */}
+  1450→  1450→      <div className="mx-auto max-w-4xl px-4 pt-4">
+  1451→  1451→        <Card className="border-emerald-200 bg-white/90 shadow-sm">
+  1452→  1452→          <CardContent className="py-3 px-4">
+  1453→  1453→            <div className="flex items-center justify-between">
+  1454→  1454→              <Button variant="ghost" size="icon" onClick={() => navegarMes(-1)} className="h-9 w-9">
+  1455→  1455→                <ChevronLeft className="h-5 w-5" />
+  1456→  1456→              </Button>
+  1457→  1457→              <div className="flex items-center gap-3">
+  1458→  1458→                <CalendarDays className="h-5 w-5 text-emerald-600" />
+  1459→  1459→                <div className="text-center">
+  1460→  1460→                  <span className="text-xl font-bold text-emerald-800">{MESES_PT[mes - 1]}</span>
+  1461→  1461→                  <span className="text-xl font-bold text-emerald-800 ml-2">{ano}</span>
+  1462→  1462→                </div>
+  1463→  1463→                {diasPreenchidos.size > 0 && (
+  1464→  1464→                  <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
+  1465→  1465→                    {diasPreenchidos.size}/{diasNoMes} dias
+  1466→  1466→                  </Badge>
+  1467→  1467→                )}
+  1468→  1468→              </div>
+  1469→  1469→              <Button variant="ghost" size="icon" onClick={() => navegarMes(1)} className="h-9 w-9">
+  1470→  1470→                <ChevronRight className="h-5 w-5" />
+  1471→  1471→              </Button>
+  1472→  1472→            </div>
+  1473→  1473→          </CardContent>
+  1474→  1474→        </Card>
+  1475→  1475→      </div>
+  1476→  1476→
+  1477→  1477→      {/* Calendário de dias (mini) */}
+  1478→  1478→      <div className="mx-auto max-w-4xl px-4 pt-2">
+  1479→  1479→        <div className="flex flex-wrap gap-1.5 justify-center">
+  1480→  1480→          {Array.from({ length: diasNoMes }, (_, i) => i + 1).map(d => {
+  1481→  1481→            const preenchido = diasPreenchidos.has(d);
+  1482→  1482→            const isToday = d === now.getDate() && mes === now.getMonth() + 1 && ano === now.getFullYear();
+  1483→  1483→            const isSelected = d === diaSelecionado;
+  1484→  1484→            return (
+  1485→  1485→              <button
+  1486→  1486→                key={d}
+  1487→  1487→                onClick={() => setDiaSelecionado(d)}
+  1488→  1488→                className={`
+  1489→  1489→                  h-8 w-8 rounded-full text-xs font-medium transition-all duration-200 flex items-center justify-center
+  1490→  1490→                  ${isSelected ? 'bg-emerald-600 text-white shadow-md scale-110' : ''}
+  1491→  1491→                  ${preenchido && !isSelected ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : ''}
+  1492→  1492→                  ${!preenchido && !isSelected ? 'bg-gray-100 text-gray-500 hover:bg-gray-200' : ''}
+  1493→  1493→                  ${isToday && !isSelected ? 'ring-2 ring-emerald-400 ring-offset-1' : ''}
+  1494→  1494→                `}
+  1495→  1495→              >
+  1496→  1496→                {preenchido ? <CheckCircle2 className="h-4 w-4" /> : d}
+  1497→  1497→              </button>
+  1498→  1498→            );
+  1499→  1499→          })}
+  1500→  1500→        </div>
+  1501→  1501→      </div>
+  1502→  1502→
+  1503→  1503→      {/* Conteúdo Principal */}
+  1504→  1504→      <main className="mx-auto max-w-4xl px-4 py-4 pb-24">
+  1505→  1505→        <Tabs defaultValue="diario" className="w-full">
+  1506→  1506→          <TabsList className="grid w-full grid-cols-4 bg-emerald-50">
+  1507→  1507→            <TabsTrigger value="diario" className="text-xs sm:text-sm gap-1">
+  1508→  1508→              <ClipboardList className="h-3.5 w-3.5 hidden sm:block" />
+  1509→  1509→              Diário
+  1510→  1510→            </TabsTrigger>
+  1511→  1511→            <TabsTrigger value="medico" className="text-xs sm:text-sm gap-1">
+  1512→  1512→              <User className="h-3.5 w-3.5 hidden sm:block" />
+  1513→  1513→              Médico
+  1514→  1514→            </TabsTrigger>
+  1515→  1515→            <TabsTrigger value="avaliacao" className="text-xs sm:text-sm gap-1">
+  1516→  1516→              <FileSpreadsheet className="h-3.5 w-3.5 hidden sm:block" />
+  1517→  1517→              Avaliação
+  1518→  1518→            </TabsTrigger>
+  1519→  1519→            <TabsTrigger value="resumo" className="text-xs sm:text-sm gap-1">
+  1520→  1520→              <CalendarDays className="h-3.5 w-3.5 hidden sm:block" />
+  1521→  1521→              Resumo
+  1522→  1522→            </TabsTrigger>
+  1523→  1523→          </TabsList>
+  1524→  1524→
+  1525→  1525→          {/* ============================================ */}
+  1526→  1526→          {/* TAB: Formulário Diário */}
+  1527→  1527→          {/* ============================================ */}
+  1528→  1528→          <TabsContent value="diario" className="mt-4">
+  1529→  1529→            <Card className="border-emerald-200 shadow-sm">
+  1530→  1530→              <CardHeader className="pb-3">
+  1531→  1531→                <div className="flex items-center justify-between">
+  1532→  1532→                  <div>
+  1533→  1533→                    <CardTitle className="text-emerald-800 flex items-center gap-2">
+  1534→  1534→                      Dia {diaSelecionado} de {MESES_PT[mes - 1]}
+  1535→  1535→                    </CardTitle>
+  1536→  1536→                    <CardDescription>Preencha os dados do dia {diaSelecionado}</CardDescription>
+  1537→  1537→                  </div>
+  1538→  1538→                  <Button
+  1539→  1539→                    onClick={handleSaveDia}
+  1540→  1540→                    disabled={saving}
+  1541→  1541→                    className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+  1542→  1542→                    size="sm"
+  1543→  1543→                  >
+  1544→  1544→                    <Save className="h-4 w-4" />
+  1545→  1545→                    {saving ? 'A guardar...' : 'Guardar'}
+  1546→  1546→                  </Button>
+  1547→  1547→                </div>
+  1548→  1548→              </CardHeader>
+  1549→  1549→              <CardContent>
+  1550→  1550→                <Accordion type="multiple" defaultValue={['consultas', 'observacao', 'trauma', 'enfermaria', 'turnos', 'triagem', 'outros']} className="w-full">
+  1551→  1551→                  {/* N.º De Casos Consultados */}
+  1552→  1552→                  <AccordionItem value="consultas">
+  1553→  1553→                    <AccordionTrigger className="text-sm font-semibold text-emerald-700 hover:no-underline">
+  1554→  1554→                      Casos Consultados
+  1555→  1555→                    </AccordionTrigger>
+  1556→  1556→                    <AccordionContent>
+  1557→  1557→                      <div className="grid grid-cols-3 gap-3">
+  1558→  1558→                        <div className="space-y-1.5">
+  1559→  1559→                          <Label className="text-xs text-gray-600">C. Alta</Label>
+  1560→  1560→                          <Input
+  1561→  1561→                            type="number"
+  1562→  1562→                            min={0}
+  1563→  1563→                            value={diaData.casosConsultados_CAlta || ''}
+  1564→  1564→                            onChange={e => updateDiaField('casosConsultados_CAlta', parseInt(e.target.value) || 0)}
+  1565→  1565→                            className="h-9 text-center"
+  1566→  1566→                            placeholder="0"
+  1567→  1567→                          />
+  1568→  1568→                        </div>
+  1569→  1569→                        <div className="space-y-1.5">
+  1570→  1570→                          <Label className="text-xs text-gray-600">Especialista</Label>
+  1571→  1571→                          <Input
+  1572→  1572→                            type="number"
+  1573→  1573→                            min={0}
+  1574→  1574→                            value={diaData.casosConsultados_Especialista || ''}
+  1575→  1575→                            onChange={e => updateDiaField('casosConsultados_Especialista', parseInt(e.target.value) || 0)}
+  1576→  1576→                            className="h-9 text-center"
+  1577→  1577→                            placeholder="0"
+  1578→  1578→                          />
+  1579→  1579→                        </div>
+  1580→  1580→                        <div className="space-y-1.5">
+  1581→  1581→                          <Label className="text-xs text-gray-600">Foi Internado</Label>
+  1582→  1582→                          <Input
+  1583→  1583→                            type="number"
+  1584→  1584→                            min={0}
+  1585→  1585→                            value={diaData.casosConsultados_FoiInternado || ''}
+  1586→  1586→                            onChange={e => updateDiaField('casosConsultados_FoiInternado', parseInt(e.target.value) || 0)}
+  1587→  1587→                            className="h-9 text-center"
+  1588→  1588→                            placeholder="0"
+  1589→  1589→                          />
+  1590→  1590→                        </div>
+  1591→  1591→                      </div>
+  1592→  1592→                    </AccordionContent>
+  1593→  1593→                  </AccordionItem>
+  1594→  1594→
+  1595→  1595→                  {/* Horas de Observação */}
+  1596→  1596→                  <AccordionItem value="observacao">
+  1597→  1597→                    <AccordionTrigger className="text-sm font-semibold text-emerald-700 hover:no-underline">
+  1598→  1598→                      Horas de Observação
+  1599→  1599→                    </AccordionTrigger>
+
+[showing lines 1150-1599 of 2002; use offset=1600 with limit to continue reading]
