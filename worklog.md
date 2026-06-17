@@ -278,3 +278,43 @@ Stage Summary:
 - SW bumped v3 → v4 para forçar browser a recarregar todos os assets
 - Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + 3 screenshots de validação
 - Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW actualizar e carregar o novo logo + novo nome; se tiver instalado o PWA, reinstalar para actualizar o ícone no ecrã principal
+
+---
+Task ID: logo-replace-v2
+Agent: main (post-context-continuation)
+Task: Substituir o logo "Z" anterior pelo novo logotipo médico (prancheta+ECG fundo teal) enviado pelo utilizador em upload/obmc-logo-alt.png, e remover todos os vestígios do "Z".
+
+Work Log:
+- VLM confirmou que o novo upload (obmc-logo-alt.png, 1024x1024 JPEG com ext .png) é uma prancheta médica branca com linha ECG vermelha sobre fundo teal (verde-azulado)
+- Gerados novos assets a partir de upload/obmc-logo-alt.png via scripts/prepare-logo.py (Pillow):
+  * public/logo.png (1024x1024 PNG real, 171833 bytes) - logo principal
+  * public/icon-192.png (192x192, 28197 bytes) - PWA icon
+  * public/icon-512.png (512x512, 75887 bytes) - PWA icon
+  * public/icon-maskable-512.png (512x512, 65083 bytes) - maskable com padding 80% sobre fundo branco
+  * public/apple-touch-icon.png (180x180, 25031 bytes) - Apple touch
+  * public/favicon-32.png (32x32, 1916 bytes) - favicon PNG
+- Removidos ficheiros antigos do "Z": public/logo.svg e public/logo-legado.png
+- Atualizadas 4 referências em src/app/page.tsx (de logo.svg / logo-legado.png → /logo.png):
+  * Splash screen (linha 522): h-24 w-24 rounded-2xl shadow-lg animate-pulse
+  * Login card top icon (linha 537-539): h-20 w-20 rounded-2xl ring-2 ring-emerald-200 overflow-hidden object-cover
+  * Menu card Mapa Interno (linha 743-745): h-24 w-24 rounded-2xl ring-2 ring-emerald-200 overflow-hidden object-cover
+  * Header app modo Interno (linha 1044): h-9 w-9 rounded-md shadow-sm
+  * Especialista header mantém-se com <Activity className="h-6 w-6 text-blue-600" />
+- layout.tsx metadata.icons atualizado: removido logo.svg, adicionado /logo.png (1024x1024), /favicon-32.png (32x32), /apple-touch-icon.png (180x180)
+- manifest.json icons atualizado: removido logo.svg maskable, adicionado icon-maskable-512.png (maskable) e /logo.png (any, 1024x1024)
+- sw.js bumped legado-v4 → legado-v5; STATIC_ASSETS agora inclui /logo.png, /icon-maskable-512.png, /apple-touch-icon.png, /favicon-32.png (removidas /logo.svg e /logo-legado.png)
+- npm run build: sucesso em ~6s; standalone inclui todos os assets novos (verificado: 171833 / 28197 / 75887 / 65083 / 25031 / 1916 bytes)
+- Repackage download/Legado-App.zip (25 MB) recriado
+- Servidor produção reiniciado via scripts/start-server.sh: PID 7488 na porta 3000
+- Smoke test HTTP: /logo.png=200 171833b, /icon-192.png=200 28197b, /icon-512.png=200 75887b, /manifest.json=200 849b, /sw.js=200 2082b
+- Smoke test HTML: page contém apenas src="/logo.png" (sem vestígios de logo.svg ou logo-legado.png); <title>Médico Interno - Resumo Mensal Médicos</title>
+- Validação visual via agent-browser + VLM: "No topo do card branco de login aparece um logo médico (prancheta com ECG), não uma letra Z."
+- Screenshot guardado em /home/z/my-project/download/screenshot-login-newlogo.png
+
+Stage Summary:
+- Identidade visual própria "Médico Interno" consolidada: logotipo médico (prancheta+ECG) em todos os 4 pontos da UI (splash, login, menu card, header Interno)
+- Todos os vestígios do "Z" foram removidos: public/logo.svg e public/logo-legado.png apagados; SW cache bumped v4→v5 para forçar reload completo
+- PWA icons (192/512) + maskable + apple-touch + favicon todos gerados a partir do novo logo
+- Header Especialista continua com <Activity> azul (mantido conforme confirmação anterior do utilizador)
+- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + screenshot-login-newlogo.png
+- Para o utilizador: hard-refresh (Ctrl+Shift+R) para o SW v5 assumir e carregar o novo logo; se PWA instalado, reinstalar para o ícone do ecrã principal actualizar

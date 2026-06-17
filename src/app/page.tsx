@@ -519,7 +519,7 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50">
         <div className="flex flex-col items-center gap-3">
-          <img src="/logo.svg" alt="Médico Interno" className="h-16 w-16 animate-pulse" />
+          <img src="/logo.png" alt="Médico Interno" className="h-24 w-24 rounded-2xl shadow-lg animate-pulse" />
           <p className="text-emerald-700 font-medium">A carregar...</p>
         </div>
       </div>
@@ -534,8 +534,8 @@ export default function Home() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-100 via-emerald-50 to-teal-100 p-4">
         <Card className="w-full max-w-md border-emerald-200 shadow-xl bg-white/95 backdrop-blur">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg overflow-hidden">
-              <img src="/logo-legado.png" alt="Médico Interno" className="h-12 w-12 object-contain" />
+            <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg overflow-hidden ring-2 ring-emerald-200">
+              <img src="/logo.png" alt="Médico Interno" className="h-full w-full object-cover" />
             </div>
             <CardTitle className="text-2xl font-bold text-emerald-800">Médico Interno</CardTitle>
             <CardDescription className="text-emerald-600">Resumo Mensal Médicos</CardDescription>
@@ -740,8 +740,8 @@ export default function Home() {
               onClick={() => setAppMode('obmc')}
               className="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-8 shadow-lg hover:shadow-xl hover:border-emerald-400 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
             >
-              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg group-hover:shadow-xl transition-shadow overflow-hidden">
-                <img src="/logo-legado.png" alt="Médico Interno" className="h-14 w-14 object-contain" />
+              <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl shadow-lg group-hover:shadow-xl transition-shadow overflow-hidden ring-2 ring-emerald-200">
+                <img src="/logo.png" alt="Médico Interno" className="h-full w-full object-cover" />
               </div>
               <h2 className="text-xl font-bold text-emerald-800 mb-2">Mapa Interno</h2>
               <p className="text-sm text-emerald-600 text-center leading-relaxed">
@@ -1041,7 +1041,7 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {appMode === 'obmc' ? (
-                <img src="/logo.svg" alt="Médico Interno" className="h-8 w-8" />
+                <img src="/logo.png" alt="Médico Interno" className="h-9 w-9 rounded-md shadow-sm" />
               ) : (
                 <Activity className="h-6 w-6 text-blue-600" />
               )}

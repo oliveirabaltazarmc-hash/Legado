@@ -1,12 +1,14 @@
-const CACHE_NAME = 'legado-v4';
+const CACHE_NAME = 'legado-v5';
 const STATIC_ASSETS = [
   '/',
   '/template.xlsx',
   '/manifest.json',
-  '/logo.svg',
-  '/logo-legado.png',
+  '/logo.png',
   '/icon-192.png',
   '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/favicon-32.png',
 ];
 
 // Install: cache static assets
