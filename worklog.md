@@ -194,3 +194,30 @@ Stage Summary:
 - Tudo verificado a funcionar no servidor produção (porta 3000)
 - Para o utilizador ver as alterações: deve fazer hard-refresh no browser (Ctrl+Shift+R ou Cmd+Shift+R) para o SW actualizar; alternativamente pode descarregar o novo Legado-App.zip
 - Entregável: /home/z/my-project/download/Legado-App.zip (23.9 MB) + preview URL com novo bundle
+
+---
+Task ID: 5
+Agent: main
+Task: Substituir o template do MAPA Internos pelo novo template melhor formatado (sem alterar UI/schema/export engine)
+
+Work Log:
+- Inspecionado comparativamente o template antigo (public/template.xlsx, 21860 bytes, 2 folhas) vs o novo (upload/MAPA tamplate.xlsx, 17853 bytes, 1 folha) via scripts/inspect-templates.js:
+  * Estrutura 100% compatível: Row 4 (B/H/O/R), Row 5 (B/F/P), Row 6 (F/S), Rows 7-9 (merged headers), Row 10+ (daily data), Col V (avaliação) — todas as posições de células idênticas
+  * Única folha vazia "Folha1" foi removida no novo
+  * Diferenças cosméticas: novo template tem placeholders em branco (linhas de sublinhado) em vez de texto pré-preenchido em F5/F6; melhor formatação geral
+- Passo 1: Backup — cp public/template.xlsx → public/template-v1-backup.xlsx (21860 bytes preservado)
+- Passo 2: Substituição — cp upload/MAPA tamplate.xlsx → public/template.xlsx (17853 bytes)
+- Passo 3: SW cache bump — legado-v2 → legado-v3 em public/sw.js (força browser a buscar novo template em vez de servir do cache)
+- Passo 4: Rebuild produção — npm run build completou em ~10s; standalone gerado com novo template (17853 bytes) e SW legado-v3
+- Passo 5: Repackage — download/Legado-App.zip (25 MB) atualizado; verificado que contém template.xlsx (17853 bytes) + sw.js (legado-v3)
+- Passo 6: Restart servidor produção via double-fork (scripts/start-server.sh); PID 4166 estável há >30s na porta 3000
+- Passo 7: Validação end-to-end:
+  * Browser test: registo → menu → MAPA Interno → 30 dias em círculos ✓ → Exportar (sem erros JS) ✓
+  * Cell-write test (scripts/test-new-template.js): escreveu B4/H4/O4/R4/B5/F5/P5/F6/S6 + B10/C10 + V11, releu todos — todos correctos. Sheets count = 1 (Folha1 removida)
+
+Stage Summary:
+- Template do MAPA Internos substituído com sucesso, sem alterar UI/schema/export engine
+- Backup preservado em public/template-v1-backup.xlsx (reversível se necessário)
+- SW bumped para legado-v3 (user precisa de hard-refresh para ver novo template no browser)
+- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB), /home/z/my-project/download/TESTE_NovoTemplate.xlsx (validação)
+- Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW actualizar e carregar o novo template.xlsx
