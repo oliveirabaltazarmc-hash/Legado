@@ -1,9 +1,12 @@
 // ============================================================
 // Motor de Exportação Excel - MAPA DE ATIVIDADES ESPECIALISTA
-// Método do Template: lê template .xlsm, preenche células, exporta
+// Template: 7 folhas + 1 oculta (Listas)
+//   1. Identificacao     — Preenchida com dados + logótipo
+//   2. Relatorio Mensal  — Atualiza sozinha via fórmulas
+//   3-7. Categorias      — Preenchidas com registos brutos
 // ============================================================
 
-import ExcelJS from 'exceljs';
+import * as ExcelJS from 'exceljs';
 import type { EspecialistaInfo, EspecialistaRecord, EspecialistaCategoria } from './schema';
 import { MESES_PT, ESPECIALISTA_CATEGORIAS } from './schema';
 
@@ -15,6 +18,12 @@ const CATEGORIA_SHEET_MAP: Record<EspecialistaCategoria, string> = {
   mcdts: 'MCDTs',
   procedimentos: 'Procedimentos e Atos',
 };
+
+/** Nomes dos meses em PT para o cabeçalho */
+function getMesAnoString(info: EspecialistaInfo): string {
+  const mesNome = MESES_PT[info.mes - 1] || '';
+  return `${mesNome} / ${info.ano}`;
+}
 
 /**
  * Exporta os dados Especialista para um ficheiro Excel baseado no template
@@ -34,15 +43,18 @@ export async function exportEspecialistaExcel(
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(arrayBuffer);
 
-  // 3. Preencher a folha Identificacao (com logotipo)
+  // 3. Preencher a folha Identificacao (com logótipo + dados do médico)
   await fillIdentificacao(workbook, info);
 
-  // 4. Preencher as 5 folhas de dados
+  // 4. Preencher as 5 folhas de dados (Folhas 3-7)
+  // A Folha 2 (Relatorio Mensal) atualiza sozinha via fórmulas
   for (const cat of ESPECIALISTA_CATEGORIAS) {
     const sheetName = CATEGORIA_SHEET_MAP[cat.key];
     const ws = workbook.getWorksheet(sheetName);
     if (ws) {
-      const catRecords = records.filter(r => r.categoria === cat.key);
+      const catRecords = records
+        .filter(r => r.categoria === cat.key)
+        .sort((a, b) => a.ordem - b.ordem);
       fillCategoryData(ws, catRecords);
     }
   }
@@ -55,114 +67,112 @@ export async function exportEspecialistaExcel(
 }
 
 /**
- * Preenche a folha Identificacao com os dados do médico e o logotipo
+ * Preenche a folha Identificacao com os dados do médico e o logótipo
+ * Estrutura:
+ *   A1:F3 = logótipo
+ *   A4    = título
+ *   A5-A9 = labels (Nome, Especialidade, Nº Ordem, Nº Mec, Mês/Ano)
+ *   B5-B9 = valores
+ *   A11:F11 = "PAINEL DE ESTATÍSTICAS"
+ *   Linhas 13-17 = categorias com COUNTA
+ *   Linha 18 = TOTAL GERAL
  */
 async function fillIdentificacao(workbook: ExcelJS.Workbook, info: EspecialistaInfo): Promise<void> {
   const ws = workbook.getWorksheet('Identificacao');
   if (!ws) return;
 
-  // Limpar o placeholder do logótipo na célula A1
-  const cellA1 = ws.getCell('A1');
-  if (cellA1.value && typeof cellA1.value === 'string' && cellA1.value.includes('LOGÓTIPO')) {
-    cellA1.value = '';
-  }
-  // Limpar também as células mescladas A2-A3 se existirem
+  // Limpar placeholder do logótipo
   for (let r = 1; r <= 3; r++) {
     for (let c = 1; c <= 6; c++) {
       const cell = ws.getCell(r, c);
-      if (cell.value && typeof cell.value === 'string' && cell.value.includes('LOGÓTIPO')) {
+      if (cell.value && typeof cell.value === 'string' && (cell.value.includes('LOGÓTIPO') || cell.value.includes('LOGOTIPO'))) {
         cell.value = '';
       }
     }
   }
 
-  // Adicionar logotipo ENDIAMA na área A1:F3
+  // Adicionar logótipo ENDIAMA na área A1:F3
   try {
     const logoResponse = await fetch('/logo-endiama.png');
     if (logoResponse.ok) {
       const logoBuffer = await logoResponse.arrayBuffer();
       const imageId = workbook.addImage({
-        buffer: Buffer.from(logoBuffer),
+        buffer: Buffer.from(logoBuffer) as any,
         extension: 'png',
       });
-      // Inserir imagem sobre a área A1:F3 — tl = top-left, br = bottom-right
       ws.addImage(imageId, {
-        tl: { col: 0, row: 0 },
-        br: { col: 6, row: 3 },
+        tl: { col: 0, row: 0 } as any,
+        br: { col: 6, row: 3 } as any,
         editAs: 'oneCell',
       });
     }
   } catch (err) {
-    console.warn('Não foi possível carregar o logotipo para o Excel:', err);
+    console.warn('Não foi possível carregar o logótipo para o Excel:', err);
   }
 
-  // A5: Nome do Médico: {valor}
-  const cellNome = ws.getCell('A5');
-  cellNome.value = 'Nome do Médico: ' + info.nomeMedico;
-
-  // A6: Especialidade: {valor}
-  const cellEsp = ws.getCell('A6');
-  cellEsp.value = 'Especialidade: ' + info.especialidade;
-
-  // A7: Nº da Ordem: {valor}
-  const cellOrdem = ws.getCell('A7');
-  cellOrdem.value = 'Nº da Ordem: ' + info.numOrdem;
-
-  // A8: Nº Mecanográfico: {valor}
-  const cellMec = ws.getCell('A8');
-  cellMec.value = 'Nº Mecanográfico: ' + info.numMecanografico;
+  // B5: Nome do Médico
+  ws.getCell('B5').value = info.nomeMedico || '';
+  // B6: Especialidade
+  ws.getCell('B6').value = info.especialidade || '';
+  // B7: Nº da Ordem
+  ws.getCell('B7').value = info.numOrdem || '';
+  // B8: Nº Mecanográfico
+  ws.getCell('B8').value = info.numMecanografico || '';
+  // B9: Mês/Ano
+  ws.getCell('B9').value = getMesAnoString(info);
 }
 
 /**
- * Preenche os registos numa folha de categoria
+ * Preenche os registos numa folha de categoria (Folhas 3-7)
  * Header está na Row 1, dados começam na Row 2
- * Col A=Data, B=CampoB, C=NºProcesso, D=NomeDoente, E=NºInscricao, F=CódigoAto, G=Comentários
+ * Col A=Data, B=Tipo, C=NºProcesso, D=NomeDoente, E=NºInscricao, F=CódigoAto, G=Observações
  */
 function fillCategoryData(ws: ExcelJS.Worksheet, records: EspecialistaRecord[]): void {
   for (let i = 0; i < records.length; i++) {
     const record = records[i];
-    const row = i + 2; // Dados começam na linha 2 (linha 1 é o header)
+    const row = i + 2; // Dados começam na linha 2
 
-    // Col A (1): Data
+    // Col A (1): Data — converter YYYY-MM-DD para objeto Date real
     if (record.data) {
       const cell = ws.getCell(row, 1);
-      cell.value = record.data;
+      // Tentar interpretar como data
+      const dateParts = record.data.split('-'); // YYYY-MM-DD
+      if (dateParts.length === 3) {
+        const dt = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
+        cell.value = dt;
+      } else {
+        cell.value = record.data;
+      }
     }
 
     // Col B (2): Campo B (dropdown)
     if (record.campoB) {
-      const cell = ws.getCell(row, 2);
-      cell.value = record.campoB;
+      ws.getCell(row, 2).value = record.campoB;
     }
 
     // Col C (3): Nº Processo
     if (record.numProcesso) {
-      const cell = ws.getCell(row, 3);
-      cell.value = record.numProcesso;
+      ws.getCell(row, 3).value = record.numProcesso;
     }
 
     // Col D (4): Nome do Doente
     if (record.nomeDoente) {
-      const cell = ws.getCell(row, 4);
-      cell.value = record.nomeDoente;
+      ws.getCell(row, 4).value = record.nomeDoente;
     }
 
     // Col E (5): Nº Inscrição
     if (record.numInscricao) {
-      const cell = ws.getCell(row, 5);
-      cell.value = record.numInscricao;
+      ws.getCell(row, 5).value = record.numInscricao;
     }
 
     // Col F (6): Código do Ato
     if (record.codigoAto) {
-      const cell = ws.getCell(row, 6);
-      cell.value = record.codigoAto;
+      ws.getCell(row, 6).value = record.codigoAto;
     }
 
-    // Col G (7): Comentários
+    // Col G (7): Observações
     if (record.comentarios) {
-      const cell = ws.getCell(row, 7);
-      cell.value = record.comentarios;
+      ws.getCell(row, 7).value = record.comentarios;
     }
   }
 }
