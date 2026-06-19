@@ -1,0 +1,120 @@
+{"mapa design da especialidade":[{
+  "A" : "MAPA DE ATIVIDADES — ESPECIALISTA",
+  "B" : null,
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Nome do Médico:",
+  "B" : "Dr. João Silva Teste",
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Especialidade:",
+  "B" : "Cardiologia",
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Nº da Ordem:",
+  "B" : "12345",
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Nº Mecanográfico:",
+  "B" : "MC-67890",
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Mês/Ano:",
+  "B" : "Junho / 2025",
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "PAINEL DE ESTATÍSTICAS",
+  "B" : null,
+  "C" : null,
+  "D" : null,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Área",
+  "B" : null,
+  "C" : null,
+  "D" : "Total",
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Enfermaria",
+  "B" : null,
+  "C" : null,
+  "D" : 3,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Urgência",
+  "B" : null,
+  "C" : null,
+  "D" : 2,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Interconsultas",
+  "B" : null,
+  "C" : null,
+  "D" : 1,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "MCDTs",
+  "B" : null,
+  "C" : null,
+  "D" : 0,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Procedimentos e Atos",
+  "B" : null,
+  "C" : null,
+  "D" : 2,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "Consulta Externa",
+  "B" : null,
+  "C" : null,
+  "D" : 3,
+  "E" : null,
+  "F" : null
+},
+{
+  "A" : "TOTAL GERAL",
+  "B" : null,
+  "C" : null,
+  "D" : 11,
+  "E" : null,
+  "F" : null
+}]}

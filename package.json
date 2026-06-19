@@ -6,6 +6,8 @@
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
+    "build:portable": "node scripts/generate-embedded-assets.js && BUILD_MODE=export next build --webpack && node scripts/build-portable.js",
+    "build:single-file": "node scripts/generate-embedded-assets.js && BUILD_MODE=export next build --webpack && node scripts/build-portable.js && node scripts/inline-single-file.js",
     "lint": "eslint .",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",

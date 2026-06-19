@@ -369,3 +369,54 @@ Stage Summary:
 - SW bumped v5 → v6 para forçar reload do bundle.
 - Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + 2 screenshots de validação.
 - Para o utilizador: hard-refresh (Ctrl+Shift+R) para o SW v6 assumir; começar a usar o botão "Configurar" no canto superior direito do Mapa Especialidade.
+
+---
+Task ID: 8
+Agent: Main Agent
+Task: Replicar fielmente o novo design do MAPA de Especialista no motor de exportação
+
+Work Log:
+- Inspecionado "Mapa especialista.xlsx" enviado pelo utilizador — 9 folhas:
+  * Identificacao (5 campos + painel estatísticas com COUNTA)
+  * Relatorio Mensal (logo, dados médico, Resumo Executivo, 6 blocos categoria, assinaturas)
+  * 6 folhas categoria (Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos, Consulta Externa) hidden
+  * Listas (hidden) com 6 colunas + defined names para dropdowns
+- Detectado: mudou de .xlsm para .xlsx; font mudou de Calibri para Arial 12pt no relatório;
+  adicionado Consulta Externa como 6ª categoria; adicionado Nº Mecanográfico; campoBLabel
+  renomeado em MCDTs ("Exame complementares") e Procedimentos ("Procedimento")
+- Actualizado src/lib/schema.ts: campoBLabel de MCDTs e Procedimentos actualizado
+- Reescrito completamente src/lib/excel-export-especialista.ts:
+  * Gera workbook .xlsx do zero (sem .xlsm, sem macros)
+  * 9 folhas com estrutura fiel ao ficheiro de referência
+  * Arial 12pt em todo o Relatório Mensal, Calibri 10pt nas outras
+  * Fórmulas COUNTA + SUM + referências Identificacao!B5 etc.
+  * fullCalcOnLoad: true para Excel recalcular ao abrir
+  * Valores redundantes em (cell as any).result para visualizadores sem recálculo
+  * defined names Lista_<catKey> para B2:B101 data validation dropdowns
+  * Logo via ws.addImage() (não image-in-cell)
+  * Bloco de assinaturas: "O Médico," + "(Assinatura)" + nome médico via fórmula
+- Criado script de teste scripts/test-new-especialista.js — gera ficheiro com dados fictícios
+- Verificado XML gerado: fullCalcOnLoad="1" presente, 6 definedNames correctos,
+  dataValidations com type="list" e formulae=["Lista_enfermaria"] etc.
+- Restaurados scripts e ficheiros perdidos num reset de ambiente:
+  * scripts/generate-embedded-assets.js (verifica assets em public/)
+  * scripts/build-portable.js (empacota out/ → Legado-Portable/ + zip)
+  * scripts/inline-single-file.js (gera Legado-Standalone.html com tudo inline)
+  * src/lib/embedded-assets.ts (placeholder para retrocompatibilidade)
+  * src/lib/asset-loader.ts (placeholder para retrocompatibilidade)
+  * public/Abrir-Legado.bat/.command/.sh (launchers)
+  * next.config.ts com suporte BUILD_MODE=export
+  * package.json com scripts build:portable e build:single-file
+  * src/app/api/route.ts com `export const dynamic = "force-static"` (necessário para export)
+- Rebuild: Legado-Portable.zip (2.0 MB) + Legado-Standalone.html (2.74 MB)
+- Ficheiro de teste: download/TESTE_Novo_Especialista.xlsx (1.6 MB) para comparação visual
+
+Stage Summary:
+- Motor de exportação do MAPA de Especialista completamente reescrito
+- Gera ficheiro .xlsx fiel ao design enviado pelo utilizador
+- 6 categorias (Enfermaria, Urgência, Interconsultas, MCDTs, Procedimentos e Atos, Consulta Externa)
+- Identificação com 5 campos + painel estatísticas com fórmulas COUNTA
+- Relatório Mensal com logo, dados do médico, Resumo Executivo, 6 blocos categoria, assinaturas
+- Categorias ocultas (hidden) com dropdowns via defined names
+- fullCalcOnLoad + valores redundantes para máxima compatibilidade
+- UI da app NÃO foi alterada (apenas o motor de exportação)

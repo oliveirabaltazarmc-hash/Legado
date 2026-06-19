@@ -1,0 +1,462 @@
+     1→   577→#### Row 15 (height=14.8)
+     2→   578→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+     3→   579→|------|------------------|------|-----------|-----------------------|
+     4→   580→| A15 | Interconsultas | s | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+     5→   581→| B15 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+     6→   582→| C15 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+     7→   583→| D15 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+     8→   584→| E15 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+     9→   585→| F15 | 1 =COUNTA(Interconsultas!A2:A101) | n | s=45 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    10→   586→| G15 |  | n | s=45 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    11→   587→
+    12→   588→#### Row 16 (height=14.8)
+    13→   589→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    14→   590→|------|------------------|------|-----------|-----------------------|
+    15→   591→| A16 | MCDTs | s | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    16→   592→| B16 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    17→   593→| C16 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    18→   594→| D16 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    19→   595→| E16 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    20→   596→| F16 | 0 =COUNTA(MCDTs!A2:A101) | n | s=45 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    21→   597→| G16 |  | n | s=45 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    22→   598→
+    23→   599→#### Row 17 (height=14.8)
+    24→   600→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    25→   601→|------|------------------|------|-----------|-----------------------|
+    26→   602→| A17 | Procedimentos e Atos | s | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    27→   603→| B17 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    28→   604→| C17 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    29→   605→| D17 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    30→   606→| E17 |  | n | s=44 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    31→   607→| F17 | 2 =COUNTA('Procedimentos e Atos'!A2:A101) | n | s=45 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    32→   608→| G17 |  | n | s=45 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    33→   609→
+    34→   610→#### Row 18 (height=14.8)
+    35→   611→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    36→   612→|------|------------------|------|-----------|-----------------------|
+    37→   613→| A18 | Consulta Externa | s | s=73 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    38→   614→| B18 |  | n | s=73 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    39→   615→| C18 |  | n | s=73 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    40→   616→| D18 |  | n | s=73 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    41→   617→| E18 |  | n | s=73 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+    42→   618→| F18 | 3 =COUNTA('Consulta Externa'!A2:A101) | n | s=74 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    43→   619→| G18 |  | n | s=74 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+    44→   620→
+    45→   621→#### Row 19 (height=14.8)
+    46→   622→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    47→   623→|------|------------------|------|-----------|-----------------------|
+    48→   624→| A19 | TOTAL GERAL | s | s=75 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    49→   625→| B19 |  | n | s=75 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    50→   626→| C19 |  | n | s=75 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    51→   627→| D19 |  | n | s=75 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    52→   628→| E19 |  | n | s=75 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    53→   629→| F19 | 11 =SUM(F13:F18) | n | s=76 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+    54→   630→| G19 |  | n | s=76 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+    55→   631→
+    56→   632→#### Row 20 (height=14.8)
+    57→   633→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    58→   634→|------|------------------|------|-----------|-----------------------|
+    59→   635→| A20 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    60→   636→| B20 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    61→   637→| C20 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    62→   638→| D20 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    63→   639→| E20 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    64→   640→| F20 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+    65→   641→| G20 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+    66→   642→
+    67→   643→#### Row 21 (height=14.8)
+    68→   644→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    69→   645→|------|------------------|------|-----------|-----------------------|
+    70→   646→| A21 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    71→   647→| B21 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    72→   648→| C21 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    73→   649→| D21 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    74→   650→| E21 |  | n | s=46 | font="Arial 12pt B #FFFFFF" align=left middle wrap |
+    75→   651→| F21 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+    76→   652→| G21 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+    77→   653→
+    78→   654→#### Row 22 (height=14.8)
+    79→   655→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    80→   656→|------|------------------|------|-----------|-----------------------|
+    81→   657→| A22 |   2. DETALHE POR CATEGORIA | s | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    82→   658→| B22 |  | n | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    83→   659→| C22 |  | n | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    84→   660→| D22 |  | n | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    85→   661→| E22 |  | n | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    86→   662→| F22 |  | n | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    87→   663→| G22 |  | n | s=41 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |
+    88→   664→
+    89→   665→#### Row 23 (height=14.8)
+    90→   666→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+    91→   667→|------|------------------|------|-----------|-----------------------|
+    92→   668→| A23 | ENFERMARIA | s | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    93→   669→| B23 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    94→   670→| C23 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    95→   671→| D23 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    96→   672→| E23 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    97→   673→| F23 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    98→   674→| G23 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+    99→   675→
+   100→   676→#### Row 24 (height=14.8)
+   101→   677→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   102→   678→|------|------------------|------|-----------|-----------------------|
+   103→   679→| A24 | Data | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   104→   680→| B24 | Categoria Principal | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   105→   681→| C24 | Nº Proc. | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   106→   682→| D24 | Nome do Doente | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   107→   683→| E24 | Nº Inscrição | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   108→   684→| F24 | Código do Ato | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   109→   685→| G24 | Observações | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   110→   686→
+   111→   687→#### Row 25 (height=14.8)
+   112→   688→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   113→   689→|------|------------------|------|-----------|-----------------------|
+   114→   690→| A25 | 45809 | n | s=49 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   115→   691→| B25 | Internamento | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   116→   692→| C25 | P001 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   117→   693→| D25 | Maria Santos | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   118→   694→| E25 | INS001 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   119→   695→| F25 | C1 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   120→   696→| G25 | Teste enfermaria 1 | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   121→   697→
+   122→   698→#### Row 26 (height=14.8)
+   123→   699→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   124→   700→|------|------------------|------|-----------|-----------------------|
+   125→   701→| A26 | 45813 | n | s=52 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   126→   702→| B26 | Visita de Rotina | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   127→   703→| C26 | P002 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   128→   704→| D26 | Pedro Alves | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   129→   705→| E26 | INS002 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   130→   706→| F26 | C2 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   131→   707→| G26 | Teste enfermaria 2 | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   132→   708→
+   133→   709→#### Row 27 (height=14.8)
+   134→   710→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   135→   711→|------|------------------|------|-----------|-----------------------|
+   136→   712→| A27 | 45818 | n | s=49 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   137→   713→| B27 | Alta Médica | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   138→   714→| C27 | P003 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   139→   715→| D27 | Ana Lopes | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   140→   716→| E27 | INS003 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   141→   717→| F27 | C3 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   142→   718→| G27 | Teste enfermaria 3 | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   143→   719→
+   144→   720→#### Row 28 (height=14.8)
+   145→   721→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   146→   722→|------|------------------|------|-----------|-----------------------|
+   147→   723→| A28 |  | n | s=55 | font="Arial 12pt #1F2937" align=center middle wrap numFmt="mm-dd-yy" |
+   148→   724→| B28 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   149→   725→| C28 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   150→   726→| D28 |  | n | s=57 | font="Arial 12pt #1F2937" align=left middle wrap |
+   151→   727→| E28 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   152→   728→| F28 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   153→   729→| G28 |  | n | s=57 | font="Arial 12pt #1F2937" align=left middle wrap |
+   154→   730→
+   155→   731→#### Row 29 (height=14.8)
+   156→   732→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   157→   733→|------|------------------|------|-----------|-----------------------|
+   158→   734→| A29 |   URGÊNCIA | s | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   159→   735→| B29 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   160→   736→| C29 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   161→   737→| D29 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   162→   738→| E29 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   163→   739→| F29 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   164→   740→| G29 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   165→   741→
+   166→   742→#### Row 30 (height=14.8)
+   167→   743→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   168→   744→|------|------------------|------|-----------|-----------------------|
+   169→   745→| A30 | Data | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   170→   746→| B30 | Tipo de Admissão | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   171→   747→| C30 | Nº Proc. | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   172→   748→| D30 | Nome do Doente | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   173→   749→| E30 | Nº Inscrição | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   174→   750→| F30 | Código do Ato | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   175→   751→| G30 | Observações | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   176→   752→
+   177→   753→#### Row 31 (height=14.8)
+   178→   754→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   179→   755→|------|------------------|------|-----------|-----------------------|
+   180→   756→| A31 | 45810 | n | s=77 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   181→   757→| B31 | Triagem Laranja | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   182→   758→| C31 | P101 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   183→   759→| D31 | Carlos Mendes | s | s=79 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   184→   760→| E31 | INS101 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   185→   761→| F31 | U1 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   186→   762→| G31 | Urgência 1 | s | s=79 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   187→   763→
+   188→   764→#### Row 32 (height=14.8)
+   189→   765→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   190→   766→|------|------------------|------|-----------|-----------------------|
+   191→   767→| A32 | 45816 | n | s=52 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   192→   768→| B32 | Consulta de Urgência | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   193→   769→| C32 | P102 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   194→   770→| D32 | Rita Costa | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   195→   771→| E32 | INS102 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   196→   772→| F32 | U2 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   197→   773→| G32 | Urgência 2 | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   198→   774→
+   199→   775→#### Row 33 (height=14.8)
+   200→   776→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   201→   777→|------|------------------|------|-----------|-----------------------|
+   202→   778→| A33 |  | n | s=58 | font="Arial 12pt #1F2937" align=center middle wrap numFmt="mm-dd-yy" |
+   203→   779→| B33 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   204→   780→| C33 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   205→   781→| D33 |  | n | s=60 | font="Arial 12pt #1F2937" align=left middle wrap |
+   206→   782→| E33 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   207→   783→| F33 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   208→   784→| G33 |  | n | s=60 | font="Arial 12pt #1F2937" align=left middle wrap |
+   209→   785→
+   210→   786→#### Row 34 (height=14.8)
+   211→   787→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   212→   788→|------|------------------|------|-----------|-----------------------|
+   213→   789→| A34 | INTERCONSULTAS | s | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   214→   790→| B34 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   215→   791→| C34 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   216→   792→| D34 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   217→   793→| E34 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   218→   794→| F34 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   219→   795→| G34 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   220→   796→
+   221→   797→#### Row 35 (height=14.8)
+   222→   798→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   223→   799→|------|------------------|------|-----------|-----------------------|
+   224→   800→| A35 | Data | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   225→   801→| B35 | Serviço Solicitante | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   226→   802→| C35 | Nº Proc. | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   227→   803→| D35 | Nome do Doente | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   228→   804→| E35 | Nº Inscrição | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   229→   805→| F35 | Código do Ato | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   230→   806→| G35 | Observações | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   231→   807→
+   232→   808→#### Row 36 (height=14.8)
+   233→   809→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   234→   810→|------|------------------|------|-----------|-----------------------|
+   235→   811→| A36 | 45811 | n | s=49 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   236→   812→| B36 | Ginecologia | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   237→   813→| C36 | P201 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   238→   814→| D36 | Sofia Rocha | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   239→   815→| E36 | INS201 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   240→   816→| F36 | I1 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   241→   817→| G36 | Interconsulta 1 | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   242→   818→
+   243→   819→#### Row 37 (height=14.8)
+   244→   820→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   245→   821→|------|------------------|------|-----------|-----------------------|
+   246→   822→| A37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   247→   823→| B37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   248→   824→| C37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   249→   825→| D37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   250→   826→| E37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   251→   827→| F37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   252→   828→| G37 |  | n | s=35 | font="Arial 12pt B #FFFFFF" align=center middle wrap |
+   253→   829→
+   254→   830→#### Row 38 (height=14.8)
+   255→   831→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   256→   832→|------|------------------|------|-----------|-----------------------|
+   257→   833→| A38 | MCDTS (Meios complementares de diagnóstico) | s | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   258→   834→| B38 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   259→   835→| C38 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   260→   836→| D38 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   261→   837→| E38 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   262→   838→| F38 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   263→   839→| G38 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   264→   840→
+   265→   841→#### Row 39 (height=14.8)
+   266→   842→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   267→   843→|------|------------------|------|-----------|-----------------------|
+   268→   844→| A39 | Data | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   269→   845→| B39 | Exame complementares | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   270→   846→| C39 | Nº Proc. | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   271→   847→| D39 | Nome do Doente | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   272→   848→| E39 | Nº Inscrição | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   273→   849→| F39 | Código do Ato | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   274→   850→| G39 | Observações | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   275→   851→
+   276→   852→#### Row 40 (height=14.8)
+   277→   853→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   278→   854→|------|------------------|------|-----------|-----------------------|
+   279→   855→| A40 | 45812 | n | s=77 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   280→   856→| B40 | Ecocardiograma | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   281→   857→| C40 | P501 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   282→   858→| D40 | Joana Pinto | s | s=79 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   283→   859→| E40 | INS501 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   284→   860→| F40 | CE1 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   285→   861→| G40 | Transtoracico | s | s=79 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   286→   862→
+   287→   863→#### Row 41 (height=14.8)
+   288→   864→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   289→   865→|------|------------------|------|-----------|-----------------------|
+   290→   866→| A41 |  | n | s=55 | font="Arial 12pt #1F2937" align=center middle wrap numFmt="mm-dd-yy" |
+   291→   867→| B41 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   292→   868→| C41 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   293→   869→| D41 |  | n | s=57 | font="Arial 12pt #1F2937" align=left middle wrap |
+   294→   870→| E41 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   295→   871→| F41 |  | n | s=56 | font="Arial 12pt #1F2937" align=center middle wrap |
+   296→   872→| G41 |  | n | s=57 | font="Arial 12pt #1F2937" align=left middle wrap |
+   297→   873→
+   298→   874→#### Row 42 (height=14.8)
+   299→   875→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   300→   876→|------|------------------|------|-----------|-----------------------|
+   301→   877→| A42 |   PROCEDIMENTOS E ATOS | s | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   302→   878→| B42 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   303→   879→| C42 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   304→   880→| D42 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   305→   881→| E42 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   306→   882→| F42 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   307→   883→| G42 |  | n | s=48 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |
+   308→   884→
+   309→   885→#### Row 43 (height=14.8)
+   310→   886→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   311→   887→|------|------------------|------|-----------|-----------------------|
+   312→   888→| A43 | Data | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   313→   889→| B43 | Procedimento | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   314→   890→| C43 | Nº Proc. | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   315→   891→| D43 | Nome do Doente | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   316→   892→| E43 | Nº Inscrição | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   317→   893→| F43 | Código do Ato | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   318→   894→| G43 | Observações | s | s=34 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   319→   895→
+   320→   896→#### Row 44 (height=14.8)
+   321→   897→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   322→   898→|------|------------------|------|-----------|-----------------------|
+   323→   899→| A44 | 45820 | n | s=49 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   324→   900→| B44 | Pacemaker transvenoso | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   325→   901→| C44 | P401 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   326→   902→| D44 | Manuel Dias | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   327→   903→| E44 | INS401 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   328→   904→| F44 | PR1 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   329→   905→| G44 | Procedimento 1 | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   330→   906→
+   331→   907→#### Row 45 (height=14.8)
+   332→   908→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   333→   909→|------|------------------|------|-----------|-----------------------|
+   334→   910→| A45 | 45823 | n | s=52 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   335→   911→| B45 | CVC | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   336→   912→| C45 | P402 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   337→   913→| D45 | Helena Marques | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   338→   914→| E45 | INS402 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   339→   915→| F45 | PR2 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   340→   916→| G45 | Procedimento 2 | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   341→   917→
+   342→   918→#### Row 46 (height=14.8)
+   343→   919→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   344→   920→|------|------------------|------|-----------|-----------------------|
+   345→   921→| A46 |  | n | s=58 | font="Arial 12pt #1F2937" align=center middle wrap numFmt="mm-dd-yy" |
+   346→   922→| B46 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   347→   923→| C46 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   348→   924→| D46 |  | n | s=60 | font="Arial 12pt #1F2937" align=left middle wrap |
+   349→   925→| E46 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   350→   926→| F46 |  | n | s=59 | font="Arial 12pt #1F2937" align=center middle wrap |
+   351→   927→| G46 |  | n | s=60 | font="Arial 12pt #1F2937" align=left middle wrap |
+   352→   928→
+   353→   929→#### Row 47 (height=14.8)
+   354→   930→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   355→   931→|------|------------------|------|-----------|-----------------------|
+   356→   932→| A47 | CONSULTA EXTERNA | s | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   357→   933→| B47 |  | n | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   358→   934→| C47 |  | n | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   359→   935→| D47 |  | n | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   360→   936→| E47 |  | n | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   361→   937→| F47 |  | n | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   362→   938→| G47 |  | n | s=61 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |
+   363→   939→
+   364→   940→#### Row 48 (height=14.8)
+   365→   941→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   366→   942→|------|------------------|------|-----------|-----------------------|
+   367→   943→| A48 | Data | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   368→   944→| B48 | Tipo de Consulta | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   369→   945→| C48 | Nº Proc. | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   370→   946→| D48 | Nome do Doente | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   371→   947→| E48 | Nº Inscrição | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   372→   948→| F48 | Código do Ato | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   373→   949→| G48 | Observações | s | s=80 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |
+   374→   950→
+   375→   951→#### Row 49 (height=14.8)
+   376→   952→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   377→   953→|------|------------------|------|-----------|-----------------------|
+   378→   954→| A49 | 45812 | n | s=77 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   379→   955→| B49 | Primeira consulta | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   380→   956→| C49 | P501 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   381→   957→| D49 | Joana Pinto | s | s=79 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   382→   958→| E49 | INS501 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   383→   959→| F49 | CE1 | s | s=78 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   384→   960→| G49 | Consulta externa 1 | s | s=79 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   385→   961→
+   386→   962→#### Row 50 (height=14.8)
+   387→   963→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   388→   964→|------|------------------|------|-----------|-----------------------|
+   389→   965→| A50 | 45817 | n | s=52 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   390→   966→| B50 | Consulta de seguimento | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   391→   967→| C50 | P502 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   392→   968→| D50 | Bruno Carvalho | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   393→   969→| E50 | INS502 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   394→   970→| F50 | CE2 | s | s=53 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   395→   971→| G50 | Consulta externa 2 | s | s=54 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   396→   972→
+   397→   973→#### Row 51 (height=14.8)
+   398→   974→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   399→   975→|------|------------------|------|-----------|-----------------------|
+   400→   976→| A51 | 45819 | n | s=49 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |
+   401→   977→| B51 | Primeira consulta | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   402→   978→| C51 | P503 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   403→   979→| D51 | Teresa Gomes | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   404→   980→| E51 | INS503 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   405→   981→| F51 | CE3 | s | s=50 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |
+   406→   982→| G51 | Consulta externa 3 | s | s=51 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |
+   407→   983→
+   408→   984→#### Row 53 (height=14.8)
+   409→   985→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   410→   986→|------|------------------|------|-----------|-----------------------|
+   411→   987→| A53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   412→   988→| B53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   413→   989→| C53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   414→   990→| D53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   415→   991→| E53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   416→   992→| F53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   417→   993→| G53 |  | n | s=69 | font="Arial 12pt" align=wrap |
+   418→   994→
+   419→   995→#### Row 54 (height=14.8)
+   420→   996→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   421→   997→|------|------------------|------|-----------|-----------------------|
+   422→   998→| A54 | O Médico, | s | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   423→   999→| B54 |  | n | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   424→  1000→| C54 |  | n | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   425→  1001→| D54 |  | n | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   426→  1002→| E54 |  | n | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   427→  1003→| F54 |  | n | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   428→  1004→| G54 |  | n | s=68 | font="Arial 12pt I #6B7280" align=left middle wrap |
+   429→  1005→
+   430→  1006→#### Row 55 (height=14.8)
+   431→  1007→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   432→  1008→|------|------------------|------|-----------|-----------------------|
+   433→  1009→| A55 |  | s | s=62 | font="Arial 12pt" align=wrap |
+   434→  1010→| B55 |  | n | s=62 | font="Arial 12pt" align=wrap |
+   435→  1011→| C55 |  | n | s=62 | font="Arial 12pt" align=wrap |
+   436→  1012→| D55 |  | n | s=62 | font="Arial 12pt" align=wrap |
+   437→  1013→| E55 | Data: __ / __ / ______ | s | s=63 | font="Arial 12pt #6B7280" align=right middle wrap |
+   438→  1014→| F55 |  | n | s=63 | font="Arial 12pt #6B7280" align=right middle wrap |
+   439→  1015→| G55 |  | n | s=63 | font="Arial 12pt #6B7280" align=right middle wrap |
+   440→  1016→
+   441→  1017→#### Row 57 (height=14.8)
+   442→  1018→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   443→  1019→|------|------------------|------|-----------|-----------------------|
+   444→  1020→| A57 | Dr. João Silva Teste =Identificacao!B5 | str | s=64 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |
+   445→  1021→| B57 |  | n | s=64 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |
+   446→  1022→| C57 |  | n | s=64 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |
+   447→  1023→| D57 |  | n | s=64 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |
+   448→  1024→
+   449→  1025→#### Row 58 (height=14.8)
+   450→  1026→| Cell | Value (trunc 60) | Type | XML-style | Exceljs style summary |
+   451→  1027→|------|------------------|------|-----------|-----------------------|
+   452→  1028→| A58 | (Assinatura) | s | s=36 | font="Arial 12pt I #6B7280" align=center middle wrap |
+   453→  1029→| B58 |  | n | s=36 | font="Arial 12pt I #6B7280" align=center middle wrap |
+   454→  1030→| C58 |  | n | s=36 | font="Arial 12pt I #6B7280" align=center middle wrap |
+   455→  1031→| D58 |  | n | s=36 | font="Arial 12pt I #6B7280" align=center middle wrap |
+   456→  1032→
+   457→  1033→### 10. Data validations
+   458→  1034→_(none)_
+   459→  1035→
+   460→  1036→### 11. Conditional formatting
+   461→
+   462→[showing lines 577-1036 of 8862; use offset=1037 with limit to continue reading]
