@@ -1,0 +1,655 @@
+     1→// ============================================================
+     2→// Gerador do Template MAPA DE ATIVIDADES ESPECIALISTA.xlsm
+     3→// Estrutura: 8 folhas + 1 oculta (Listas)
+     4→//   1. Identificacao      — Cabeçalho + Painel Estatístico
+     5→//   2. Relatorio Mensal   — Relatório A4 imprimível (dados escritos dinamicamente)
+     6→//   3-8. Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos, Consulta Externa
+     7→//   (oculta) Listas       — Listas para validação de dropdowns
+     8→//
+     9→// IMPORTANTE: A Folha 2 (Relatorio Mensal) NÃO tem linhas pré-alocadas
+    10→// com fórmulas. Apenas contém a estrutura (cabeçalhos, sub-cabeçalhos).
+    11→// O motor de exportação (excel-export-especialista.ts) escreve os dados
+    12→// diretamente na Folha 2, uma linha por registo, sem linhas vazias.
+    13→// ============================================================
+    14→
+    15→const ExcelJS = require('exceljs');
+    16→const path = require('path');
+    17→const fs = require('fs');
+    18→
+    19→const OUTPUT_PATH = path.join(__dirname, '..', 'public', 'MAPA DE ATIVIDADES ESPECIALISTA.xlsm');
+    20→
+    21→// Definições de cores por categoria (hex sem #)
+    22→const CATEGORIAS = [
+    23→  { key: 'enfermaria',       label: 'Enfermaria',           sheet: 'Enfermaria',              color: '047857', colorLight: 'D1FAE5', campoBLabel: 'Categoria Principal' },
+    24→  { key: 'urgencia',         label: 'Urgência',             sheet: 'Urgencia',                color: 'EA580C', colorLight: 'FFEDD5', campoBLabel: 'Tipo de Admissão' },
+    25→  { key: 'interconsultas',   label: 'Interconsultas',       sheet: 'Interconsultas',          color: '1D4ED8', colorLight: 'DBEAFE', campoBLabel: 'Serviço Solicitante' },
+    26→  { key: 'mcdts',            label: 'MCDTs',                sheet: 'MCDTs',                   color: '6D28D9', colorLight: 'EDE9FE', campoBLabel: 'Atividade Médica / Exame' },
+    27→  { key: 'procedimentos',    label: 'Procedimentos e Atos', sheet: 'Procedimentos e Atos',    color: 'B91C1C', colorLight: 'FEE2E2', campoBLabel: 'Atividade Médica / Procedimento' },
+    28→  { key: 'consulta_externa', label: 'Consulta Externa',     sheet: 'Consulta Externa',        color: '0F766E', colorLight: 'CCFBF1', campoBLabel: 'Tipo de Consulta' },
+    29→];
+    30→
+    31→const DROPDOWN_OPTIONS = {
+    32→  enfermaria:       ['Internamento', 'Visita de Rotina', 'Alta Médica', 'Reavaliação'],
+    33→  urgencia:         ['Triagem Vermelha', 'Triagem Laranja', 'Consulta de Urgência', 'Observação em Sala'],
+    34→  interconsultas:   ['Ginecologia', 'Cirurgia Geral', 'Pediatria', 'Medicina Interna', 'Ortopedia', 'Pneumologia', 'Outro'],
+    35→  mcdts:            ['MAPA', 'Holter', 'ECG', 'Ecocardiograma', 'Prova de Esforço'],
+    36→  procedimentos:    ['Pericardiocentese', 'Pacemaker transvenoso', 'CVC', 'Linha arterial', 'Cateterismo cardíaco', 'Implante de dispositivo', 'Substituição de dispositivo'],
+    37→  consulta_externa: ['Primeira consulta', 'Consulta de seguimento'],
+    38→};
+    39→
+    40→// Número máximo de linhas pré-formatadas nas folhas 3-8 (dados brutos).
+    41→// A Folha 2 (Relatorio Mensal) NÃO tem linhas pré-alocadas.
+    42→const MAX_ROWS = 100;
+    43→
+    44→// ============================================================
+    45→// Paleta de cores (sem preto puro — poupança de tinta + P&B friendly)
+    46→// ============================================================
+    47→const COLOR = {
+    48→  VERDE_ESCURO:  'FF047857',   // cabeçalhos de secção + TOTAL + headers tabelas
+    49→  VERDE_CLARO:   'FFD1FAE5',   // sub-cabeçalhos das categorias
+    50→  CINZA_ESCURO:  'FF1F2937',   // texto principal (corpo das tabelas, títulos)
+    51→  CINZA_MEDIO:   'FF6B7280',   // labels (MÉDICO:, Nº ORDEM:, etc)
+    52→  CINZA_CLARO:   'FFE5E7EB',   // cabeçalho cinza da tabela resumo
+    53→  CINZA_BORDA:   'FF9CA3AF',   // bordas internas (finas)
+    54→  CINZA_BORDA_EXT: 'FF4B5563', // bordas externas (médias)
+    55→  ZEBRA:         'FFFAFAFA',   // linhas alternadas (cinza muito claro)
+    56→  BRANCO:        'FFFFFFFF',
+    57→};
+    58→
+    59→// ============================================================
+    60→// Helpers de estilo
+    61→// ============================================================
+    62→const THIN_BORDER = {
+    63→  top:    { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+    64→  left:   { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+    65→  bottom: { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+    66→  right:  { style: 'thin', color: { argb: COLOR.CINZA_BORDA } },
+    67→};
+    68→
+    69→const MEDIUM_BORDER = {
+    70→  top:    { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+    71→  left:   { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+    72→  bottom: { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+    73→  right:  { style: 'medium', color: { argb: COLOR.CINZA_BORDA_EXT } },
+    74→};
+    75→
+    76→const FONT_TITLE   = { name: 'Calibri', size: 14, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+    77→const FONT_SECTION = { name: 'Calibri', size: 12, bold: true, color: { argb: COLOR.BRANCO } };
+    78→const FONT_HEADER  = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.BRANCO } };
+    79→const FONT_BODY    = { name: 'Calibri', size: 10, color: { argb: COLOR.CINZA_ESCURO } };
+    80→const FONT_LABEL   = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_MEDIO } };
+    81→const FONT_VALUE   = { name: 'Calibri', size: 10, color: { argb: COLOR.CINZA_ESCURO } };
+    82→const FONT_TOTAL   = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.VERDE_ESCURO } };
+    83→
+    84→// ============================================================
+    85→// Folha: Listas (oculta) — Fontes para dropdowns
+    86→// ============================================================
+    87→function buildListasSheet(wb) {
+    88→  const ws = wb.addWorksheet('Listas', { state: 'hidden' });
+    89→
+    90→  // Cabeçalho na linha 1
+    91→  CATEGORIAS.forEach((cat, idx) => {
+    92→    const col = idx + 1;
+    93→    const cell = ws.getCell(1, col);
+    94→    cell.value = cat.key;
+    95→    cell.font = { bold: true };
+    96→  });
+    97→
+    98→  // Valores a partir da linha 2
+    99→  CATEGORIAS.forEach((cat, idx) => {
+   100→    const col = idx + 1;
+   101→    const opts = DROPDOWN_OPTIONS[cat.key];
+   102→    opts.forEach((opt, i) => {
+   103→      ws.getCell(i + 2, col).value = opt;
+   104→    });
+   105→    // Named range para validação
+   106→    const lastRow = opts.length + 1;
+   107→    const colLetterProper = String.fromCharCode(64 + col);
+   108→    wb.definedNames.add(`Listas!$${colLetterProper}$2:$${colLetterProper}$${lastRow}`, `Lista_${cat.key}`);
+   109→  });
+   110→
+   111→  // Larguras
+   112→  ws.columns.forEach((col, i) => { col.width = 25; });
+   113→}
+   114→
+   115→// ============================================================
+   116→// Folha 1: Identificacao
+   117→// ============================================================
+   118→function buildIdentificacaoSheet(wb) {
+   119→  const ws = wb.addWorksheet('Identificacao');
+   120→
+   121→  // Larguras de coluna
+   122→  const widths = [22, 18, 18, 18, 18, 18];
+   123→  widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+   124→
+   125→  // Área do logótipo A1:F3 — placeholder (a app vai inserir imagem)
+   126→  ws.mergeCells('A1:F3');
+   127→  const logoCell = ws.getCell('A1');
+   128→  logoCell.value = '[LOGÓTIPO]';
+   129→  logoCell.alignment = { vertical: 'middle', horizontal: 'center' };
+   130→  logoCell.font = { name: 'Calibri', size: 9, italic: true, color: { argb: 'FF9CA3AF' } };
+   131→  logoCell.border = THIN_BORDER;
+   132→
+   133→  // Título
+   134→  ws.mergeCells('A4:F4');
+   135→  const titleCell = ws.getCell('A4');
+   136→  titleCell.value = 'MAPA DE ATIVIDADES — ESPECIALISTA';
+   137→  titleCell.font = FONT_TITLE;
+   138→  titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+   139→  titleCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF3F4F6' } };
+   140→  ws.getRow(4).height = 28;
+   141→
+   142→  // Identificação do médico (linhas 5-9)
+   143→  const infoRows = [
+   144→    ['Nome do Médico:',   'A5', 'B5:F5', ''],
+   145→    ['Especialidade:',    'A6', 'B6:F6', ''],
+   146→    ['Nº da Ordem:',      'A7', 'B7:F7', ''],
+   147→    ['Nº Mecanográfico:', 'A8', 'B8:F8', ''],
+   148→    ['Mês/Ano:',          'A9', 'B9:F9', ''],
+   149→  ];
+   150→  infoRows.forEach(([label, labelCell, valueRange]) => {
+   151→    const lc = ws.getCell(labelCell);
+   152→    lc.value = label;
+   153→    lc.font = FONT_LABEL;
+   154→    lc.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   155→    lc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF9FAFB' } };
+   156→    lc.border = THIN_BORDER;
+   157→
+   158→    ws.mergeCells(valueRange);
+   159→    const vc = ws.getCell(valueRange.split(':')[0]);
+   160→    vc.value = '';
+   161→    vc.font = FONT_VALUE;
+   162→    vc.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   163→    vc.border = THIN_BORDER;
+   164→    ws.getRow(parseInt(labelCell.slice(1))).height = 22;
+   165→  });
+   166→
+   167→  // Painel de Estatísticas (linhas 11+)
+   168→  ws.mergeCells('A11:F11');
+   169→  const statTitle = ws.getCell('A11');
+   170→  statTitle.value = 'PAINEL DE ESTATÍSTICAS';
+   171→  statTitle.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+   172→  statTitle.alignment = { vertical: 'middle', horizontal: 'center' };
+   173→  statTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F2937' } };
+   174→  ws.getRow(11).height = 24;
+   175→
+   176→  // Cabeçalho da tabela de estatísticas
+   177→  ws.mergeCells('A12:C12');
+   178→  ws.mergeCells('D12:F12');
+   179→  const h1 = ws.getCell('A12');
+   180→  h1.value = 'Área';
+   181→  h1.font = FONT_HEADER;
+   182→  h1.alignment = { vertical: 'middle', horizontal: 'center' };
+   183→  h1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF374151' } };
+   184→  h1.border = THIN_BORDER;
+   185→
+   186→  const h2 = ws.getCell('D12');
+   187→  h2.value = 'Total';
+   188→  h2.font = FONT_HEADER;
+   189→  h2.alignment = { vertical: 'middle', horizontal: 'center' };
+   190→  h2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF374151' } };
+   191→  h2.border = THIN_BORDER;
+   192→  ws.getRow(12).height = 22;
+   193→
+   194→  // Linhas de cada categoria (13+) com fórmulas COUNTA
+   195→  CATEGORIAS.forEach((cat, idx) => {
+   196→    const row = 13 + idx;
+   197→    ws.mergeCells(`A${row}:C${row}`);
+   198→    ws.mergeCells(`D${row}:F${row}`);
+   199→
+   200→    const labelCell = ws.getCell(`A${row}`);
+   201→    labelCell.value = cat.label;
+   202→    labelCell.font = FONT_BODY;
+   203→    labelCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   204→    labelCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: cat.colorLight } };
+   205→    labelCell.border = THIN_BORDER;
+   206→
+   207→    const countCell = ws.getCell(`D${row}`);
+   208→    countCell.value = { formula: `COUNTA('${cat.sheet}'!A2:A${MAX_ROWS + 1})` };
+   209→    countCell.font = FONT_VALUE;
+   210→    countCell.alignment = { vertical: 'middle', horizontal: 'center' };
+   211→    countCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: cat.colorLight } };
+   212→    countCell.border = THIN_BORDER;
+   213→    ws.getRow(row).height = 20;
+   214→  });
+   215→
+   216→  // Linha TOTAL GERAL
+   217→  const totalRow = 13 + CATEGORIAS.length;
+   218→  ws.mergeCells(`A${totalRow}:C${totalRow}`);
+   219→  ws.mergeCells(`D${totalRow}:F${totalRow}`);
+   220→
+   221→  const tl = ws.getCell(`A${totalRow}`);
+   222→  tl.value = 'TOTAL GERAL';
+   223→  tl.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+   224→  tl.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   225→  tl.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF047857' } };
+   226→  tl.border = MEDIUM_BORDER;
+   227→
+   228→  const tv = ws.getCell(`D${totalRow}`);
+   229→  // Soma das células acima (D13 até linha anterior à total)
+   230→  tv.value = { formula: `SUM(D13:D${totalRow - 1})` };
+   231→  tv.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+   232→  tv.alignment = { vertical: 'middle', horizontal: 'center' };
+   233→  tv.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF047857' } };
+   234→  tv.border = MEDIUM_BORDER;
+   235→  ws.getRow(totalRow).height = 26;
+   236→
+   237→  // Propriedades de impressão A4
+   238→  ws.pageSetup.paperSize = 9; // A4
+   239→  ws.pageSetup.orientation = 'portrait';
+   240→  ws.pageSetup.fitToPage = true;
+   241→  ws.pageSetup.fitToWidth = 1;
+   242→  ws.pageSetup.fitToHeight = 1;
+   243→  ws.pageMargins = { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5, header: 0.3, footer: 0.3 };
+   244→
+   245→  return ws;
+   246→}
+   247→
+   248→// ============================================================
+   249→// Folha 2: Relatorio Mensal (A4 LANDSCAPE imprimível, P&B friendly, sem preto)
+   250→//
+   251→// ESTRUTURA DINÂMICA: Apenas cabeçalhos/sub-cabeçalhos são escritos aqui.
+   252→// O motor de exportação (excel-export-especialista.ts) insere os dados
+   253→// diretamente após cada header de tabela — uma linha por registo, sem
+   254→// linhas vazias. Isto elimina o problema de espaçamento entre secções.
+   255→//
+   256→// Para o motor saber ONDE escrever, marcamos as posições via um
+   257→// "mapa" serializado numa célula escondida (A1000) no formato:
+   258→//   catKey:headerRow;catKey:headerRow;...
+   259→// O motor lê este mapa e insere dados a partir de headerRow+1.
+   260→// ============================================================
+   261→function buildRelatorioMensalSheet(wb) {
+   262→  const ws = wb.addWorksheet('Relatorio Mensal');
+   263→
+   264→  // Larguras de coluna — 7 colunas A-G
+   265→  const widths = [12, 22, 14, 28, 14, 14, 30];
+   266→  widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+   267→
+   268→  let currentRow = 1;
+   269→  const headerMap = []; // {catKey, headerRow} — para o motor saber onde inserir dados
+   270→
+   271→  // --- Cabeçalho: Logótipo (A1:B2) + Título (C1:G2) ---
+   272→  ws.mergeCells('A1:B2');
+   273→  const logoCell = ws.getCell('A1');
+   274→  logoCell.value = '[LOGÓTIPO]';
+   275→  logoCell.font = { name: 'Calibri', size: 8, italic: true, color: { argb: COLOR.CINZA_MEDIO } };
+   276→  logoCell.alignment = { vertical: 'middle', horizontal: 'center' };
+   277→
+   278→  ws.mergeCells('C1:G1');
+   279→  ws.mergeCells('C2:G2');
+   280→  const t1 = ws.getCell('C1');
+   281→  t1.value = 'MAPA DE ATIVIDADES';
+   282→  t1.font = { name: 'Calibri', size: 16, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+   283→  t1.alignment = { vertical: 'middle', horizontal: 'center' };
+   284→
+   285→  const t2 = ws.getCell('C2');
+   286→  t2.value = 'ESPECIALISTA';
+   287→  t2.font = { name: 'Calibri', size: 13, bold: true, color: { argb: COLOR.VERDE_ESCURO } };
+   288→  t2.alignment = { vertical: 'middle', horizontal: 'center' };
+   289→
+   290→  ws.getRow(1).height = 22;
+   291→  ws.getRow(2).height = 20;
+   292→  currentRow = 3;
+   293→
+   294→  // --- Linha do período (A3:G3) — com borda inferior verde ---
+   295→  ws.mergeCells(`A${currentRow}:G${currentRow}`);
+   296→  const periodCell = ws.getCell(`A${currentRow}`);
+   297→  periodCell.value = { formula: '"Período: " & Identificacao!B9' };
+   298→  periodCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+   299→  periodCell.alignment = { vertical: 'middle', horizontal: 'center' };
+   300→  periodCell.border = { bottom: { style: 'medium', color: { argb: COLOR.VERDE_ESCURO } } };
+   301→  ws.getRow(currentRow).height = 22;
+   302→  currentRow++;
+   303→
+   304→  // --- Bloco: Dados do Médico ---
+   305→  ws.mergeCells(`A${currentRow}:G${currentRow}`);
+   306→  const medLabel = ws.getCell(`A${currentRow}`);
+   307→  medLabel.value = 'DADOS DO MÉDICO';
+   308→  medLabel.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_MEDIO } };
+   309→  medLabel.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   310→  ws.getRow(currentRow).height = 18;
+   311→  currentRow++;
+   312→
+   313→  // Linha: MÉDICO + ESPECIALIDADE (fórmulas) — mesclas B:D e E:G
+   314→  ws.getCell(`A${currentRow}`).value = 'MÉDICO:';
+   315→  ws.getCell(`A${currentRow}`).font = FONT_LABEL;
+   316→  ws.mergeCells(`B${currentRow}:D${currentRow}`);
+   317→  ws.getCell(`B${currentRow}`).value = { formula: 'Identificacao!B5' };
+   318→  ws.getCell(`B${currentRow}`).font = FONT_VALUE;
+   319→  ws.getCell(`B${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   320→  ws.getCell(`E${currentRow}`).value = 'ESPECIALIDADE:';
+   321→  ws.getCell(`E${currentRow}`).font = FONT_LABEL;
+   322→  ws.mergeCells(`F${currentRow}:G${currentRow}`);
+   323→  ws.getCell(`F${currentRow}`).value = { formula: 'Identificacao!B6' };
+   324→  ws.getCell(`F${currentRow}`).font = FONT_VALUE;
+   325→  ws.getCell(`F${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   326→  ws.getRow(currentRow).height = 20;
+   327→  currentRow++;
+   328→
+   329→  // Linha: Nº ORDEM + Nº MECANOGRÁFICO
+   330→  ws.getCell(`A${currentRow}`).value = 'Nº ORDEM:';
+   331→  ws.getCell(`A${currentRow}`).font = FONT_LABEL;
+   332→  ws.mergeCells(`B${currentRow}:D${currentRow}`);
+   333→  ws.getCell(`B${currentRow}`).value = { formula: 'Identificacao!B7' };
+   334→  ws.getCell(`B${currentRow}`).font = FONT_VALUE;
+   335→  ws.getCell(`B${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   336→  ws.getCell(`E${currentRow}`).value = 'Nº MECANOGRÁFICO:';
+   337→  ws.getCell(`E${currentRow}`).font = FONT_LABEL;
+   338→  ws.mergeCells(`F${currentRow}:G${currentRow}`);
+   339→  ws.getCell(`F${currentRow}`).value = { formula: 'Identificacao!B8' };
+   340→  ws.getCell(`F${currentRow}`).font = FONT_VALUE;
+   341→  ws.getCell(`F${currentRow}`).alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   342→  ws.getRow(currentRow).height = 20;
+   343→  currentRow++;
+   344→
+   345→  // --- Secção 1: RESUMO EXECUTIVO ---
+   346→  ws.mergeCells(`A${currentRow}:G${currentRow}`);
+   347→  const sec1 = ws.getCell(`A${currentRow}`);
+   348→  sec1.value = '  1. RESUMO EXECUTIVO';
+   349→  sec1.font = FONT_SECTION;
+   350→  sec1.alignment = { vertical: 'middle', horizontal: 'left' };
+   351→  sec1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
+   352→  ws.getRow(currentRow).height = 22;
+   353→  currentRow++;
+   354→
+   355→  // Cabeçalho da tabela do resumo — A:E + F:G (simétrico)
+   356→  ws.mergeCells(`A${currentRow}:E${currentRow}`);
+   357→  ws.mergeCells(`F${currentRow}:G${currentRow}`);
+   358→  const rh1 = ws.getCell(`A${currentRow}`);
+   359→  rh1.value = 'Área';
+   360→  rh1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+   361→  rh1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   362→  rh1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.CINZA_CLARO } };
+   363→  rh1.border = THIN_BORDER;
+   364→  const rh2 = ws.getCell(`F${currentRow}`);
+   365→  rh2.value = 'Total';
+   366→  rh2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+   367→  rh2.alignment = { vertical: 'middle', horizontal: 'center' };
+   368→  rh2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.CINZA_CLARO } };
+   369→  rh2.border = THIN_BORDER;
+   370→  ws.getRow(currentRow).height = 20;
+   371→  currentRow++;
+   372→
+   373→  // Linhas das categorias — fundo branco + zebra cinza claro
+   374→  // IMPORTANTE: fórmulas COUNTA diretas (não dependem de pré-alocação)
+   375→  const summaryStart = currentRow;
+   376→  CATEGORIAS.forEach((cat, idx) => {
+   377→    ws.mergeCells(`A${currentRow}:E${currentRow}`);
+   378→    ws.mergeCells(`F${currentRow}:G${currentRow}`);
+   379→    const lc = ws.getCell(`A${currentRow}`);
+   380→    lc.value = cat.label;
+   381→    lc.font = FONT_BODY;
+   382→    lc.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   383→    lc.border = THIN_BORDER;
+   384→    const vc = ws.getCell(`F${currentRow}`);
+   385→    vc.value = { formula: `COUNTA('${cat.sheet}'!A2:A${MAX_ROWS + 1})` };
+   386→    vc.font = FONT_VALUE;
+   387→    vc.alignment = { vertical: 'middle', horizontal: 'center' };
+   388→    vc.border = THIN_BORDER;
+   389→    // Zebra — linhas pares com fundo cinza muito claro
+   390→    if (idx % 2 === 1) {
+   391→      lc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLOR.ZEBRA } };
+   392→      vc.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLOR.ZEBRA } };
+   393→    }
+   394→    ws.getRow(currentRow).height = 18;
+   395→    currentRow++;
+   396→  });
+   397→
+   398→  // Linha TOTAL GERAL — verde escuro / branco
+   399→  ws.mergeCells(`A${currentRow}:E${currentRow}`);
+   400→  ws.mergeCells(`F${currentRow}:G${currentRow}`);
+   401→  const tlc = ws.getCell(`A${currentRow}`);
+   402→  tlc.value = 'TOTAL GERAL';
+   403→  tlc.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.BRANCO } };
+   404→  tlc.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   405→  tlc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
+   406→  tlc.border = MEDIUM_BORDER;
+   407→  const tvc = ws.getCell(`F${currentRow}`);
+   408→  tvc.value = { formula: `SUM(F${summaryStart}:F${currentRow - 1})` };
+   409→  tvc.font = { name: 'Calibri', size: 12, bold: true, color: { argb: COLOR.BRANCO } };
+   410→  tvc.alignment = { vertical: 'middle', horizontal: 'center' };
+   411→  tvc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
+   412→  tvc.border = MEDIUM_BORDER;
+   413→  ws.getRow(currentRow).height = 24;
+   414→  currentRow++;
+   415→
+   416→  // --- Secção 2: DETALHE POR CATEGORIA ---
+   417→  ws.mergeCells(`A${currentRow}:G${currentRow}`);
+   418→  const sec2 = ws.getCell(`A${currentRow}`);
+   419→  sec2.value = '  2. DETALHE POR CATEGORIA';
+   420→  sec2.font = FONT_SECTION;
+   421→  sec2.alignment = { vertical: 'middle', horizontal: 'left' };
+   422→  sec2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
+   423→  ws.getRow(currentRow).height = 22;
+   424→  currentRow++;
+   425→
+   426→  // --- 2.1 a 2.6: Sub-cabeçalho + Header de tabela por categoria ---
+   427→  // NÃO há linhas de dados pré-alocadas — o motor de exportação insere-as dinamicamente.
+   428→  // Marcamos a posição do header de cada categoria no headerMap para o motor saber onde
+   429→  // começar a escrever dados.
+   430→  CATEGORIAS.forEach((cat, idx) => {
+   431→    // Sub-cabeçalho da categoria — verde claro / cinza escuro
+   432→    ws.mergeCells(`A${currentRow}:G${currentRow}`);
+   433→    const subHeader = ws.getCell(`A${currentRow}`);
+   434→    subHeader.value = `  2.${idx + 1}  LISTA DETALHADA — ${cat.label.toUpperCase()}`;
+   435→    subHeader.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+   436→    subHeader.alignment = { vertical: 'middle', horizontal: 'left' };
+   437→    subHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_CLARO } };
+   438→    ws.getRow(currentRow).height = 22;
+   439→    currentRow++;
+   440→
+   441→    // Cabeçalho da tabela — verde escuro / branco (7 colunas A-G)
+   442→    const headers = ['Data', cat.campoBLabel, 'Nº Proc.', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Observações'];
+   443→    // REGISTAR a posição do header para o motor de exportação
+   444→    headerMap.push({ catKey: cat.key, headerRow: currentRow });
+   445→    for (let i = 0; i < 7; i++) {
+   446→      const cell = ws.getCell(currentRow, i + 1);
+   447→      cell.value = headers[i];
+   448→      cell.font = FONT_HEADER;
+   449→      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+   450→      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.VERDE_ESCURO } };
+   451→      cell.border = THIN_BORDER;
+   452→    }
+   453→    ws.getRow(currentRow).height = 28;
+   454→    currentRow++;
+   455→    // NOTA: Não há linhas de dados aqui — o motor de exportação insere-as.
+   456→    // Deixamos uma linha placeholder (que será preenchida ou removida pelo motor).
+   457→    // O motor de exportação, ao inserir N registos, vai empurrar o conteúdo seguinte
+   458→    // se usar spliceRows (ou simplesmente escrever nas células após o header).
+   459→  });
+   460→
+   461→  // --- Bloco de Assinatura (uma linha de respiro) ---
+   462→  // Marcamos também o início do bloco de assinatura para o motor saber onde parar.
+   463→  const signatureStartRow = currentRow;
+   464→  ws.getRow(currentRow).height = 8;
+   465→  currentRow++;
+   466→
+   467→  // Borda superior do bloco de assinatura
+   468→  ws.mergeCells(`A${currentRow}:G${currentRow}`);
+   469→  const signIntro = ws.getCell(`A${currentRow}`);
+   470→  signIntro.value = 'O Médico,';
+   471→  signIntro.font = { name: 'Calibri', size: 11, italic: true, color: { argb: COLOR.CINZA_MEDIO } };
+   472→  signIntro.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+   473→  signIntro.border = { top: { style: 'thin', color: { argb: COLOR.CINZA_BORDA } } };
+   474→  ws.getRow(currentRow).height = 22;
+   475→  currentRow++;
+   476→
+   477→  // Linha para data (à direita)
+   478→  ws.mergeCells(`A${currentRow}:D${currentRow}`);
+   479→  ws.mergeCells(`E${currentRow}:G${currentRow}`);
+   480→  ws.getCell(`A${currentRow}`).value = '';
+   481→  const dataCell = ws.getCell(`E${currentRow}`);
+   482→  dataCell.value = 'Data: __ / __ / ______';
+   483→  dataCell.font = { name: 'Calibri', size: 10, color: { argb: COLOR.CINZA_MEDIO } };
+   484→  dataCell.alignment = { vertical: 'middle', horizontal: 'right', indent: 1 };
+   485→  ws.getRow(currentRow).height = 22;
+   486→  currentRow++;
+   487→
+   488→  // Linha em branco para a assinatura
+   489→  ws.getRow(currentRow).height = 30;
+   490→  currentRow++;
+   491→
+   492→  // Linha de assinatura (sublinhado)
+   493→  ws.mergeCells(`A${currentRow}:D${currentRow}`);
+   494→  const signLine = ws.getCell(`A${currentRow}`);
+   495→  signLine.value = { formula: 'Identificacao!B5' };
+   496→  signLine.font = { name: 'Calibri', size: 11, bold: true, color: { argb: COLOR.CINZA_ESCURO } };
+   497→  signLine.alignment = { vertical: 'bottom', horizontal: 'center' };
+   498→  signLine.border = { top: { style: 'thin', color: { argb: COLOR.CINZA_MEDIO } } };
+   499→  ws.getRow(currentRow).height = 24;
+   500→  currentRow++;
+   501→
+   502→  // Linha "(Assinatura)"
+   503→  ws.mergeCells(`A${currentRow}:D${currentRow}`);
+   504→  const signLabel = ws.getCell(`A${currentRow}`);
+   505→  signLabel.value = '(Assinatura)';
+   506→  signLabel.font = { name: 'Calibri', size: 9, italic: true, color: { argb: COLOR.CINZA_MEDIO } };
+   507→  signLabel.alignment = { vertical: 'middle', horizontal: 'center' };
+   508→  ws.getRow(currentRow).height = 16;
+   509→  currentRow++;
+   510→
+   511→  // --- Serializar o mapa de headers numa célula escondida (linha 9999) ---
+   512→  // Formato: catKey1:headerRow1|catKey2:headerRow2|...|signatureStart:N
+   513→  const mapStr = headerMap.map(h => `${h.catKey}:${h.headerRow}`).join('|') + `|signatureStart:${signatureStartRow}`;
+   514→  const mapCell = ws.getCell('Z9999');
+   515→  mapCell.value = mapStr;
+   516→  // Esconder a coluna Z para não aparecer na impressão
+   517→  ws.getColumn(26).hidden = true;
+   518→
+   519→  // --- Configuração de impressão A4 LANDSCAPE ---
+   520→  const lastRow = currentRow - 1;
+   521→  ws.pageSetup.paperSize = 9; // A4
+   522→  ws.pageSetup.orientation = 'landscape';
+   523→  ws.pageSetup.fitToPage = true;
+   524→  ws.pageSetup.fitToWidth = 1;
+   525→  ws.pageSetup.fitToHeight = 0;
+   526→  ws.pageMargins = { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5, header: 0.3, footer: 0.3 };
+   527→  ws.printArea = `A1:G${lastRow}`;
+   528→  ws.headerFooter.oddFooter = '&CMAPA DE ATIVIDADES — ESPECIALISTA&P de &N';
+   529→
+   530→  return ws;
+   531→}
+   532→
+   533→// ============================================================
+   534→// Folhas 3-8: Dados brutos por categoria
+   535→// ============================================================
+   536→function buildCategorySheet(wb, cat) {
+   537→  const ws = wb.addWorksheet(cat.sheet);
+   538→
+   539→  // Larguras de coluna
+   540→  const widths = [14, 24, 14, 28, 14, 14, 40]; // A-G
+   541→  widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+   542→
+   543→  // Cabeçalho (linha 1)
+   544→  const headers = ['Data', cat.campoBLabel, 'Nº Processo', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Observações'];
+   545→  headers.forEach((h, i) => {
+   546→    const cell = ws.getCell(1, i + 1);
+   547→    cell.value = h;
+   548→    cell.font = FONT_HEADER;
+   549→    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+   550→    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + cat.color } };
+   551→    cell.border = THIN_BORDER;
+   552→  });
+   553→  ws.getRow(1).height = 28;
+   554→
+   555→  // Validação de dropdown na coluna B (linhas 2 a MAX_ROWS+1)
+   556→  for (let row = 2; row <= MAX_ROWS + 1; row++) {
+   557→    const cell = ws.getCell(row, 2);
+   558→    cell.dataValidation = {
+   559→      type: 'list',
+   560→      allowBlank: true,
+   561→      formulae: [`=Lista_${cat.key}`],
+   562→    };
+   563→  }
+   564→
+   565→  // Pré-formatar células vazias (linhas zebradas + bordas)
+   566→  for (let row = 2; row <= MAX_ROWS + 1; row++) {
+   567→    for (let col = 1; col <= 7; col++) {
+   568→      const cell = ws.getCell(row, col);
+   569→      cell.border = THIN_BORDER;
+   570→      cell.font = FONT_BODY;
+   571→      if (col === 1) {
+   572→        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+   573→        cell.numFmt = 'dd/mm/yyyy';
+   574→      } else if (col === 4 || col === 7) {
+   575→        cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+   576→      } else {
+   577→        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+   578→      }
+   579→      // Zebra
+   580→      if (row % 2 === 0) {
+   581→        cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF9FAFB' } };
+   582→      }
+   583→    }
+   584→    ws.getRow(row).height = 18;
+   585→  }
+   586→
+   587→  // Cabeçalho fixo
+   588→  ws.views = [{ state: 'frozen', ySplit: 1 }];
+   589→
+   590→  // Auto-filtro
+   591→  ws.autoFilter = `A1:G${MAX_ROWS + 1}`;
+   592→
+   593→  // Impressão A4
+   594→  ws.pageSetup.paperSize = 9;
+   595→  ws.pageSetup.orientation = 'landscape';
+   596→  ws.pageSetup.fitToPage = true;
+   597→  ws.pageSetup.fitToWidth = 1;
+   598→  ws.pageSetup.fitToHeight = 0;
+   599→  ws.pageMargins = { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5, header: 0.3, footer: 0.3 };
+   600→  ws.headerFooter.oddFooter = `&C${cat.label}&P de &N`;
+   601→
+   602→  return ws;
+   603→}
+   604→
+   605→// ============================================================
+   606→// MAIN
+   607→// ============================================================
+   608→async function main() {
+   609→  console.log('🔧 Gerando novo template MAPA DE ATIVIDADES ESPECIALISTA.xlsm...');
+   610→
+   611→  const wb = new ExcelJS.Workbook();
+   612→  wb.creator = 'Legado';
+   613→  wb.created = new Date();
+   614→  wb.modified = new Date();
+   615→
+   616→  // Ordem de criação = ordem das folhas
+   617→  buildIdentificacaoSheet(wb);
+   618→  buildRelatorioMensalSheet(wb);
+   619→  CATEGORIAS.forEach(cat => buildCategorySheet(wb, cat));
+   620→  buildListasSheet(wb);
+   621→
+   622→  // Folha ativa = Identificacao
+   623→  wb.views = [{ activeTab: 0 }];
+   624→
+   625→  // Backup do template antigo
+   626→  if (fs.existsSync(OUTPUT_PATH)) {
+   627→    const backupPath = OUTPUT_PATH.replace('.xlsm', '.backup.xlsm');
+   628→    fs.copyFileSync(OUTPUT_PATH, backupPath);
+   629→    console.log(`📦 Backup criado: ${backupPath}`);
+   630→  }
+   631→
+   632→  // Garantir que a pasta public existe
+   633→  const publicDir = path.dirname(OUTPUT_PATH);
+   634→  if (!fs.existsSync(publicDir)) {
+   635→    fs.mkdirSync(publicDir, { recursive: true });
+   636→  }
+   637→
+   638→  // Escrever como .xlsx (ExcelJS não suporta macros, mas a extensão .xlsm é mantida por compatibilidade)
+   639→  await wb.xlsx.writeFile(OUTPUT_PATH);
+   640→
+   641→  const stats = fs.statSync(OUTPUT_PATH);
+   642→  console.log(`✅ Template gerado com sucesso!`);
+   643→  console.log(`   📄 Caminho: ${OUTPUT_PATH}`);
+   644→  console.log(`   📦 Tamanho: ${(stats.size / 1024).toFixed(1)} KB`);
+   645→  console.log(`   📑 Folhas: ${wb.worksheets.length}`);
+   646→  wb.worksheets.forEach((ws, i) => {
+   647→    console.log(`      ${i + 1}. ${ws.name} ${ws.state === 'hidden' ? '(oculta)' : ''}`);
+   648→  });
+   649→}
+   650→
+   651→main().catch(err => {
+   652→  console.error('❌ Erro ao gerar template:', err);
+   653→  process.exit(1);
+   654→});
+   655→

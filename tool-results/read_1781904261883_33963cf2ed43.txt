@@ -1,0 +1,2002 @@
+     1→# Structural Analysis: `Mapa especialista.xlsx`
+     2→
+     3→Generated: 2026-06-19T21:24:08.526Z
+     4→
+     5→Source file: `/home/z/my-project/upload/Mapa especialista.xlsx`
+     6→
+     7→## Workbook-level metadata
+     8→- creator: 
+     9→- created: Wed Jun 17 2026 00:57:18 GMT+0000 (Coordinated Universal Time)
+    10→- modified: Fri Jun 19 2026 21:14:51 GMT+0000 (Coordinated Universal Time)
+    11→- workbook-level media count: 1
+    12→- defined names: (none)
+    13→- workbook views: [{"x":-110,"y":-110,"width":22780,"height":14540,"visibility":"visible","activeTab":1}]
+    14→
+    15→## Sheets (9)
+    16→1. `Identificacao`  — 19r × 6c, 24 merges
+    17→2. `Relatorio Mensal`  — 58r × 7c, 39 merges
+    18→3. `Enfermaria` _(hidden)_ — 101r × 7c, 0 merges
+    19→4. `Urgencia` _(hidden)_ — 101r × 7c, 0 merges
+    20→5. `Interconsultas` _(hidden)_ — 101r × 7c, 0 merges
+    21→6. `MCDTs` _(hidden)_ — 101r × 7c, 0 merges
+    22→7. `Procedimentos e Atos` _(hidden)_ — 101r × 7c, 0 merges
+    23→8. `Consulta Externa` _(hidden)_ — 101r × 7c, 0 merges
+    24→9. `Listas` _(hidden)_ — 8r × 6c, 0 merges
+    25→
+    26→---
+    27→
+    28→## Worksheet: `Identificacao`  
+    29→
+    30→### 1. Dimensions & view
+    31→- rowCount: **19**, columnCount: **6**
+    32→- actualRowCount: 18, actualColumnCount: 6
+    33→- view[0]: state=normal, zoom=100, wbView=0
+    34→
+    35→### 2. Merged cells
+    36→```
+    37→A1
+    38→A11
+    39→A12
+    40→A13
+    41→A14
+    42→A15
+    43→A16
+    44→A17
+    45→A18
+    46→A19
+    47→A4
+    48→B5
+    49→B6
+    50→B7
+    51→B8
+    52→B9
+    53→D12
+    54→D13
+    55→D14
+    56→D15
+    57→D16
+    58→D17
+    59→D18
+    60→D19
+    61→```
+    62→Total: 24 merge ranges
+    63→
+    64→### 3. Column widths
+    65→| Col | Width | Hidden |
+    66→|-----|-------|--------|
+    67→| A | 22.00 |  |
+    68→| B | 18.00 |  |
+    69→| C | 18.00 |  |
+    70→| D | 18.00 |  |
+    71→| E | 18.00 |  |
+    72→| F | 18.00 |  |
+    73→
+    74→### 4. Row heights
+    75→| Row | Height | Hidden |
+    76→|-----|--------|--------|
+    77→| 4 | 18.65 |  |
+    78→| 5 | 14.65 |  |
+    79→| 6 | 14.65 |  |
+    80→| 7 | 14.65 |  |
+    81→| 8 | 14.65 |  |
+    82→| 9 | 14.65 |  |
+    83→| 11 | 16.00 |  |
+    84→| 12 | 14.65 |  |
+    85→| 13 | 13.40 |  |
+    86→| 14 | 13.40 |  |
+    87→| 15 | 13.40 |  |
+    88→| 16 | 13.40 |  |
+    89→| 17 | 13.40 |  |
+    90→| 18 | 13.40 |  |
+    91→| 19 | 17.40 |  |
+    92→
+    93→### 5. Cells (every non-empty cell with style)
+    94→#### Row 1 (height=default)
+    95→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+    96→|------|------------------|------|-------|---------|--------|
+    97→| A1 |  | 3 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+    98→| B1 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+    99→| C1 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   100→| D1 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   101→| E1 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   102→| F1 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   103→
+   104→#### Row 2 (height=default)
+   105→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   106→|------|------------------|------|-------|---------|--------|
+   107→| A2 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   108→| B2 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   109→| C2 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   110→| D2 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   111→| E2 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   112→| F2 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   113→
+   114→#### Row 3 (height=default)
+   115→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   116→|------|------------------|------|-------|---------|--------|
+   117→| A3 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   118→| B3 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   119→| C3 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   120→| D3 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   121→| E3 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   122→| F3 |  | 1 | font="Calibri 9pt I #9CA3AF" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   123→
+   124→#### Row 4 (height=18.6)
+   125→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   126→|------|------------------|------|-------|---------|--------|
+   127→| A4 | MAPA DE ATIVIDADES — ESPECIALISTA | 3 | font="Calibri 14pt B #1F2937" fill=FFF3F4F6 (solid) align=center middle |  |  |
+   128→| B4 | MAPA DE ATIVIDADES — ESPECIALISTA | 1 | font="Calibri 14pt B #1F2937" fill=FFF3F4F6 (solid) align=center middle |  |  |
+   129→| C4 | MAPA DE ATIVIDADES — ESPECIALISTA | 1 | font="Calibri 14pt B #1F2937" fill=FFF3F4F6 (solid) align=center middle |  |  |
+   130→| D4 | MAPA DE ATIVIDADES — ESPECIALISTA | 1 | font="Calibri 14pt B #1F2937" fill=FFF3F4F6 (solid) align=center middle |  |  |
+   131→| E4 | MAPA DE ATIVIDADES — ESPECIALISTA | 1 | font="Calibri 14pt B #1F2937" fill=FFF3F4F6 (solid) align=center middle |  |  |
+   132→| F4 | MAPA DE ATIVIDADES — ESPECIALISTA | 1 | font="Calibri 14pt B #1F2937" fill=FFF3F4F6 (solid) align=center middle |  |  |
+   133→
+   134→#### Row 5 (height=14.7)
+   135→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   136→|------|------------------|------|-------|---------|--------|
+   137→| A5 | Nome do Médico: | 3 | font="Calibri 10pt B #6B7280" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   138→| B5 | Dr. João Silva Teste | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   139→| C5 | Dr. João Silva Teste | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   140→| D5 | Dr. João Silva Teste | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   141→| E5 | Dr. João Silva Teste | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   142→| F5 | Dr. João Silva Teste | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   143→
+   144→#### Row 6 (height=14.7)
+   145→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   146→|------|------------------|------|-------|---------|--------|
+   147→| A6 | Especialidade: | 3 | font="Calibri 10pt B #6B7280" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   148→| B6 | Cardiologia | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   149→| C6 | Cardiologia | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   150→| D6 | Cardiologia | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   151→| E6 | Cardiologia | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   152→| F6 | Cardiologia | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   153→
+   154→#### Row 7 (height=14.7)
+   155→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   156→|------|------------------|------|-------|---------|--------|
+   157→| A7 | Nº da Ordem: | 3 | font="Calibri 10pt B #6B7280" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   158→| B7 | 12345 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   159→| C7 | 12345 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   160→| D7 | 12345 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   161→| E7 | 12345 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   162→| F7 | 12345 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   163→
+   164→#### Row 8 (height=14.7)
+   165→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   166→|------|------------------|------|-------|---------|--------|
+   167→| A8 | Nº Mecanográfico: | 3 | font="Calibri 10pt B #6B7280" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   168→| B8 | MC-67890 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   169→| C8 | MC-67890 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   170→| D8 | MC-67890 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   171→| E8 | MC-67890 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   172→| F8 | MC-67890 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   173→
+   174→#### Row 9 (height=14.7)
+   175→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   176→|------|------------------|------|-------|---------|--------|
+   177→| A9 | Mês/Ano: | 3 | font="Calibri 10pt B #6B7280" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   178→| B9 | Junho / 2025 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   179→| C9 | Junho / 2025 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   180→| D9 | Junho / 2025 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   181→| E9 | Junho / 2025 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   182→| F9 | Junho / 2025 | 1 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   183→
+   184→#### Row 11 (height=16.0)
+   185→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   186→|------|------------------|------|-------|---------|--------|
+   187→| A11 | PAINEL DE ESTATÍSTICAS | 3 | font="Calibri 12pt B #FFFFFF" fill=FF1F2937 (solid) align=center middle |  |  |
+   188→| B11 | PAINEL DE ESTATÍSTICAS | 1 | font="Calibri 12pt B #FFFFFF" fill=FF1F2937 (solid) align=center middle |  |  |
+   189→| C11 | PAINEL DE ESTATÍSTICAS | 1 | font="Calibri 12pt B #FFFFFF" fill=FF1F2937 (solid) align=center middle |  |  |
+   190→| D11 | PAINEL DE ESTATÍSTICAS | 1 | font="Calibri 12pt B #FFFFFF" fill=FF1F2937 (solid) align=center middle |  |  |
+   191→| E11 | PAINEL DE ESTATÍSTICAS | 1 | font="Calibri 12pt B #FFFFFF" fill=FF1F2937 (solid) align=center middle |  |  |
+   192→| F11 | PAINEL DE ESTATÍSTICAS | 1 | font="Calibri 12pt B #FFFFFF" fill=FF1F2937 (solid) align=center middle |  |  |
+   193→
+   194→#### Row 12 (height=14.7)
+   195→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   196→|------|------------------|------|-------|---------|--------|
+   197→| A12 | Área | 3 | font="Calibri 10pt B #FFFFFF" fill=FF374151 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   198→| B12 | Área | 1 | font="Calibri 10pt B #FFFFFF" fill=FF374151 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   199→| C12 | Área | 1 | font="Calibri 10pt B #FFFFFF" fill=FF374151 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   200→| D12 | Total | 3 | font="Calibri 10pt B #FFFFFF" fill=FF374151 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   201→| E12 | Total | 1 | font="Calibri 10pt B #FFFFFF" fill=FF374151 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   202→| F12 | Total | 1 | font="Calibri 10pt B #FFFFFF" fill=FF374151 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   203→
+   204→#### Row 13 (height=13.4)
+   205→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   206→|------|------------------|------|-------|---------|--------|
+   207→| A13 | Enfermaria | 3 | font="Calibri 10pt #1F2937" fill=FFD1FAE5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   208→| B13 | Enfermaria | 1 | font="Calibri 10pt #1F2937" fill=FFD1FAE5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   209→| C13 | Enfermaria | 1 | font="Calibri 10pt #1F2937" fill=FFD1FAE5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   210→| D13 | =COUNTA(Enfermaria!A2:A101) | 6 | font="Calibri 10pt #1F2937" fill=FFD1FAE5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   211→| E13 | =COUNTA(Enfermaria!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFD1FAE5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   212→| F13 | =COUNTA(Enfermaria!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFD1FAE5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   213→
+   214→#### Row 14 (height=13.4)
+   215→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   216→|------|------------------|------|-------|---------|--------|
+   217→| A14 | Urgência | 3 | font="Calibri 10pt #1F2937" fill=FFFFEDD5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   218→| B14 | Urgência | 1 | font="Calibri 10pt #1F2937" fill=FFFFEDD5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   219→| C14 | Urgência | 1 | font="Calibri 10pt #1F2937" fill=FFFFEDD5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   220→| D14 | =COUNTA(Urgencia!A2:A101) | 6 | font="Calibri 10pt #1F2937" fill=FFFFEDD5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   221→| E14 | =COUNTA(Urgencia!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFFFEDD5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   222→| F14 | =COUNTA(Urgencia!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFFFEDD5 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   223→
+   224→#### Row 15 (height=13.4)
+   225→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   226→|------|------------------|------|-------|---------|--------|
+   227→| A15 | Interconsultas | 3 | font="Calibri 10pt #1F2937" fill=FFDBEAFE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   228→| B15 | Interconsultas | 1 | font="Calibri 10pt #1F2937" fill=FFDBEAFE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   229→| C15 | Interconsultas | 1 | font="Calibri 10pt #1F2937" fill=FFDBEAFE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   230→| D15 | =COUNTA(Interconsultas!A2:A101) | 6 | font="Calibri 10pt #1F2937" fill=FFDBEAFE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   231→| E15 | =COUNTA(Interconsultas!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFDBEAFE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   232→| F15 | =COUNTA(Interconsultas!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFDBEAFE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   233→
+   234→#### Row 16 (height=13.4)
+   235→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   236→|------|------------------|------|-------|---------|--------|
+   237→| A16 | MCDTs | 3 | font="Calibri 10pt #1F2937" fill=FFEDE9FE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   238→| B16 | MCDTs | 1 | font="Calibri 10pt #1F2937" fill=FFEDE9FE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   239→| C16 | MCDTs | 1 | font="Calibri 10pt #1F2937" fill=FFEDE9FE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   240→| D16 | =COUNTA(MCDTs!A2:A101) | 6 | font="Calibri 10pt #1F2937" fill=FFEDE9FE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   241→| E16 | =COUNTA(MCDTs!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFEDE9FE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   242→| F16 | =COUNTA(MCDTs!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFEDE9FE (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   243→
+   244→#### Row 17 (height=13.4)
+   245→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   246→|------|------------------|------|-------|---------|--------|
+   247→| A17 | Procedimentos e Atos | 3 | font="Calibri 10pt #1F2937" fill=FFFEE2E2 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   248→| B17 | Procedimentos e Atos | 1 | font="Calibri 10pt #1F2937" fill=FFFEE2E2 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   249→| C17 | Procedimentos e Atos | 1 | font="Calibri 10pt #1F2937" fill=FFFEE2E2 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   250→| D17 | =COUNTA('Procedimentos e Atos'!A2:A101) | 6 | font="Calibri 10pt #1F2937" fill=FFFEE2E2 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   251→| E17 | =COUNTA('Procedimentos e Atos'!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFFEE2E2 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   252→| F17 | =COUNTA('Procedimentos e Atos'!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFFEE2E2 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   253→
+   254→#### Row 18 (height=13.4)
+   255→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   256→|------|------------------|------|-------|---------|--------|
+   257→| A18 | Consulta Externa | 3 | font="Calibri 10pt #1F2937" fill=FFCCFBF1 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   258→| B18 | Consulta Externa | 1 | font="Calibri 10pt #1F2937" fill=FFCCFBF1 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   259→| C18 | Consulta Externa | 1 | font="Calibri 10pt #1F2937" fill=FFCCFBF1 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle ind1 |  |  |
+   260→| D18 | =COUNTA('Consulta Externa'!A2:A101) | 6 | font="Calibri 10pt #1F2937" fill=FFCCFBF1 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   261→| E18 | =COUNTA('Consulta Externa'!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFCCFBF1 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   262→| F18 | =COUNTA('Consulta Externa'!A2:A101) | 1 | font="Calibri 10pt #1F2937" fill=FFCCFBF1 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+   263→
+   264→#### Row 19 (height=17.4)
+   265→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   266→|------|------------------|------|-------|---------|--------|
+   267→| A19 | TOTAL GERAL | 3 | font="Calibri 11pt B #FFFFFF" fill=FF047857 (solid) border[t:medium/#4B5563 l:medium/#4B5563 b:medium/#4B5563 r:medium/#4B5563] align=left middle ind1 |  |  |
+   268→| B19 | TOTAL GERAL | 1 | font="Calibri 11pt B #FFFFFF" fill=FF047857 (solid) border[t:medium/#4B5563 l:medium/#4B5563 b:medium/#4B5563 r:medium/#4B5563] align=left middle ind1 |  |  |
+   269→| C19 | TOTAL GERAL | 1 | font="Calibri 11pt B #FFFFFF" fill=FF047857 (solid) border[t:medium/#4B5563 l:medium/#4B5563 b:medium/#4B5563 r:medium/#4B5563] align=left middle ind1 |  |  |
+   270→| D19 | =SUM(D13:D18) | 6 | font="Calibri 12pt B #FFFFFF" fill=FF047857 (solid) border[t:medium/#4B5563 l:medium/#4B5563 b:medium/#4B5563 r:medium/#4B5563] align=center middle |  |  |
+   271→| E19 | =SUM(D13:D18) | 1 | font="Calibri 12pt B #FFFFFF" fill=FF047857 (solid) border[t:medium/#4B5563 l:medium/#4B5563 b:medium/#4B5563 r:medium/#4B5563] align=center middle |  |  |
+   272→| F19 | =SUM(D13:D18) | 1 | font="Calibri 12pt B #FFFFFF" fill=FF047857 (solid) border[t:medium/#4B5563 l:medium/#4B5563 b:medium/#4B5563 r:medium/#4B5563] align=center middle |  |  |
+   273→
+   274→### 10. Data validations
+   275→_(none)_
+   276→
+   277→### 11. Conditional formatting
+   278→_(none)_
+   279→
+   280→### 8. Page setup
+   281→- paperSize: 9 (9=A4)
+   282→- orientation: portrait
+   283→- fitToPage: true, fitToWidth: 1, fitToHeight: 1
+   284→- scale: 100
+   285→- margins: undefined
+   286→- printArea: (none)
+   287→
+   288→### 12. Images / media
+   289→_(none on this sheet — see workbook.media count)_
+   290→
+   291→---
+   292→
+   293→## Worksheet: `Relatorio Mensal`  
+   294→
+   295→### 1. Dimensions & view
+   296→- rowCount: **58**, columnCount: **7**
+   297→- actualRowCount: 45, actualColumnCount: 7
+   298→- view[0]: state=normal, active=A54, zoom=100, wbView=0
+   299→
+   300→### 2. Merged cells
+   301→```
+   302→A1
+   303→A11
+   304→A12
+   305→A13
+   306→A14
+   307→A15
+   308→A16
+   309→A17
+   310→A18
+   311→A19
+   312→A22
+   313→A23
+   314→A29
+   315→A34
+   316→A38
+   317→A42
+   318→A47
+   319→A5
+   320→A54
+   321→A55
+   322→A57
+   323→A58
+   324→A8
+   325→B6
+   326→B7
+   327→C1
+   328→C2
+   329→C3
+   330→E55
+   331→F12
+   332→F13
+   333→F14
+   334→F15
+   335→F16
+   336→F17
+   337→F18
+   338→F19
+   339→F6
+   340→F7
+   341→```
+   342→Total: 39 merge ranges
+   343→
+   344→### 3. Column widths
+   345→| Col | Width | Hidden |
+   346→|-----|-------|--------|
+   347→| A | 12.00 |  |
+   348→| B | 22.00 |  |
+   349→| C | 14.00 |  |
+   350→| D | 28.00 |  |
+   351→| E | 14.00 |  |
+   352→| F | 14.00 |  |
+   353→| G | 30.00 |  |
+   354→
+   355→### 4. Row heights
+   356→| Row | Height | Hidden |
+   357→|-----|--------|--------|
+   358→| 1 | 14.75 |  |
+   359→| 2 | 14.75 |  |
+   360→| 3 | 14.75 |  |
+   361→| 4 | 14.75 |  |
+   362→| 5 | 14.75 |  |
+   363→| 6 | 14.75 |  |
+   364→| 7 | 14.75 |  |
+   365→| 8 | 14.75 |  |
+   366→| 9 | 14.75 |  |
+   367→| 10 | 14.75 |  |
+   368→| 11 | 14.75 |  |
+   369→| 12 | 14.75 |  |
+   370→| 13 | 14.75 |  |
+   371→| 14 | 14.75 |  |
+   372→| 15 | 14.75 |  |
+   373→| 16 | 14.75 |  |
+   374→| 17 | 14.75 |  |
+   375→| 18 | 14.75 |  |
+   376→| 19 | 14.75 |  |
+   377→| 20 | 14.75 |  |
+   378→| 21 | 14.75 |  |
+   379→| 22 | 14.75 |  |
+   380→| 23 | 14.75 |  |
+   381→| 24 | 14.75 |  |
+   382→| 25 | 14.75 |  |
+   383→| 26 | 14.75 |  |
+   384→| 27 | 14.75 |  |
+   385→| 28 | 14.75 |  |
+   386→| 29 | 14.75 |  |
+   387→| 30 | 14.75 |  |
+   388→| 31 | 14.75 |  |
+   389→| 32 | 14.75 |  |
+   390→| 33 | 14.75 |  |
+   391→| 34 | 14.75 |  |
+   392→| 35 | 14.75 |  |
+   393→| 36 | 14.75 |  |
+   394→| 37 | 14.75 |  |
+   395→| 38 | 14.75 |  |
+   396→| 39 | 14.75 |  |
+   397→| 40 | 14.75 |  |
+   398→| 41 | 14.75 |  |
+   399→| 42 | 14.75 |  |
+   400→| 43 | 14.75 |  |
+   401→| 44 | 14.75 |  |
+   402→| 45 | 14.75 |  |
+   403→| 46 | 14.75 |  |
+   404→| 47 | 14.75 |  |
+   405→| 48 | 14.75 |  |
+   406→| 49 | 14.75 |  |
+   407→| 50 | 14.75 |  |
+   408→| 51 | 14.75 |  |
+   409→| 53 | 14.75 |  |
+   410→| 54 | 14.75 |  |
+   411→| 55 | 14.75 |  |
+   412→| 57 | 14.75 |  |
+   413→| 58 | 14.75 |  |
+   414→
+   415→### 5. Cells (every non-empty cell with style)
+   416→#### Row 1 (height=14.8)
+   417→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   418→|------|------------------|------|-------|---------|--------|
+   419→| A1 | {"error":"#VALUE!"} | 10 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   420→| B1 | {"error":"#VALUE!"} | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   421→| C1 | MAPA DE ATIVIDADES | 3 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   422→| D1 | MAPA DE ATIVIDADES | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   423→| E1 | MAPA DE ATIVIDADES | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   424→| F1 | MAPA DE ATIVIDADES | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   425→| G1 | MAPA DE ATIVIDADES | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   426→
+   427→#### Row 2 (height=14.8)
+   428→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   429→|------|------------------|------|-------|---------|--------|
+   430→| A2 | {"error":"#VALUE!"} | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   431→| B2 | {"error":"#VALUE!"} | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   432→| C2 | ESPECIALISTA | 3 | font="Arial 12pt B #047857" align=center middle wrap |  |  |
+   433→| D2 | ESPECIALISTA | 1 | font="Arial 12pt B #047857" align=center middle wrap |  |  |
+   434→| E2 | ESPECIALISTA | 1 | font="Arial 12pt B #047857" align=center middle wrap |  |  |
+   435→| F2 | ESPECIALISTA | 1 | font="Arial 12pt B #047857" align=center middle wrap |  |  |
+   436→| G2 | ESPECIALISTA | 1 | font="Arial 12pt B #047857" align=center middle wrap |  |  |
+   437→
+   438→#### Row 3 (height=14.8)
+   439→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   440→|------|------------------|------|-------|---------|--------|
+   441→| A3 | {"error":"#VALUE!"} | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   442→| B3 | {"error":"#VALUE!"} | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   443→| C3 | ="Período: " & Identificacao!B9 | 6 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   444→| D3 | ="Período: " & Identificacao!B9 | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   445→| E3 | ="Período: " & Identificacao!B9 | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   446→| F3 | ="Período: " & Identificacao!B9 | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   447→| G3 | ="Período: " & Identificacao!B9 | 1 | font="Arial 12pt B #1F2937" align=center middle wrap |  |  |
+   448→
+   449→#### Row 5 (height=14.8)
+   450→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   451→|------|------------------|------|-------|---------|--------|
+   452→| A5 | DADOS DO MÉDICO | 3 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   453→| B5 | DADOS DO MÉDICO | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   454→| C5 | DADOS DO MÉDICO | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   455→| D5 | DADOS DO MÉDICO | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   456→| E5 | DADOS DO MÉDICO | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   457→| F5 | DADOS DO MÉDICO | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   458→| G5 | DADOS DO MÉDICO | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   459→
+   460→#### Row 6 (height=14.8)
+   461→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   462→|------|------------------|------|-------|---------|--------|
+   463→| A6 | MÉDICO: | 3 | font="Arial 12pt B #6B7280" align=wrap |  |  |
+   464→| B6 | =Identificacao!B5 | 6 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   465→| C6 | =Identificacao!B5 | 1 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   466→| D6 | =Identificacao!B5 | 1 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   467→| E6 | ESPECIALIDADE: | 3 | font="Arial 12pt B #6B7280" align=wrap |  |  |
+   468→| F6 | =Identificacao!B6 | 6 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   469→| G6 | =Identificacao!B6 | 1 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   470→
+   471→#### Row 7 (height=14.8)
+   472→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   473→|------|------------------|------|-------|---------|--------|
+   474→| A7 | Nº ORDEM: | 3 | font="Arial 12pt B #6B7280" align=wrap |  |  |
+   475→| B7 | =Identificacao!B7 | 6 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   476→| C7 | =Identificacao!B7 | 1 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   477→| D7 | =Identificacao!B7 | 1 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   478→| E7 | Nº MECANOGRÁFICO: | 3 | font="Arial 12pt B #6B7280" align=wrap |  |  |
+   479→| F7 | =Identificacao!B8 | 6 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   480→| G7 | =Identificacao!B8 | 1 | font="Arial 12pt #1F2937" align=left middle wrap |  |  |
+   481→
+   482→#### Row 8 (height=14.8)
+   483→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   484→|------|------------------|------|-------|---------|--------|
+   485→| B8 |  | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   486→| C8 |  | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   487→| D8 |  | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   488→| E8 |  | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   489→| F8 |  | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   490→| G8 |  | 1 | font="Arial 12pt B #6B7280" border[t:medium/#228E37] align=left middle wrap |  |  |
+   491→
+   492→#### Row 11 (height=14.8)
+   493→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   494→|------|------------------|------|-------|---------|--------|
+   495→| A11 |   1. RESUMO EXECUTIVO | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   496→| B11 |   1. RESUMO EXECUTIVO | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   497→| C11 |   1. RESUMO EXECUTIVO | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   498→| D11 |   1. RESUMO EXECUTIVO | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   499→| E11 |   1. RESUMO EXECUTIVO | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   500→| F11 |   1. RESUMO EXECUTIVO | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   501→| G11 |   1. RESUMO EXECUTIVO | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   502→
+   503→#### Row 12 (height=14.8)
+   504→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   505→|------|------------------|------|-------|---------|--------|
+   506→| A12 | Área | 3 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   507→| B12 | Área | 1 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   508→| C12 | Área | 1 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   509→| D12 | Área | 1 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   510→| E12 | Área | 1 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   511→| F12 | Total | 3 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   512→| G12 | Total | 1 | font="Arial 12pt B #1F2937" fill=FFE5E7EB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   513→
+   514→#### Row 13 (height=14.8)
+   515→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   516→|------|------------------|------|-------|---------|--------|
+   517→| A13 | Enfermaria | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   518→| B13 | Enfermaria | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   519→| C13 | Enfermaria | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   520→| D13 | Enfermaria | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   521→| E13 | Enfermaria | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   522→| F13 | =COUNTA(Enfermaria!A2:A101) | 6 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   523→| G13 | =COUNTA(Enfermaria!A2:A101) | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   524→
+   525→#### Row 14 (height=14.8)
+   526→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   527→|------|------------------|------|-------|---------|--------|
+   528→| A14 | Urgência | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   529→| B14 | Urgência | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   530→| C14 | Urgência | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   531→| D14 | Urgência | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   532→| E14 | Urgência | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   533→| F14 | =COUNTA(Urgencia!A2:A101) | 6 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   534→| G14 | =COUNTA(Urgencia!A2:A101) | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   535→
+   536→#### Row 15 (height=14.8)
+   537→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   538→|------|------------------|------|-------|---------|--------|
+   539→| A15 | Interconsultas | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   540→| B15 | Interconsultas | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   541→| C15 | Interconsultas | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   542→| D15 | Interconsultas | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   543→| E15 | Interconsultas | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   544→| F15 | =COUNTA(Interconsultas!A2:A101) | 6 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   545→| G15 | =COUNTA(Interconsultas!A2:A101) | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   546→
+   547→#### Row 16 (height=14.8)
+   548→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   549→|------|------------------|------|-------|---------|--------|
+   550→| A16 | MCDTs | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   551→| B16 | MCDTs | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   552→| C16 | MCDTs | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   553→| D16 | MCDTs | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   554→| E16 | MCDTs | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   555→| F16 | =COUNTA(MCDTs!A2:A101) | 6 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   556→| G16 | =COUNTA(MCDTs!A2:A101) | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   557→
+   558→#### Row 17 (height=14.8)
+   559→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   560→|------|------------------|------|-------|---------|--------|
+   561→| A17 | Procedimentos e Atos | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   562→| B17 | Procedimentos e Atos | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   563→| C17 | Procedimentos e Atos | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   564→| D17 | Procedimentos e Atos | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   565→| E17 | Procedimentos e Atos | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   566→| F17 | =COUNTA('Procedimentos e Atos'!A2:A101) | 6 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   567→| G17 | =COUNTA('Procedimentos e Atos'!A2:A101) | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   568→
+   569→#### Row 18 (height=14.8)
+   570→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   571→|------|------------------|------|-------|---------|--------|
+   572→| A18 | Consulta Externa | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   573→| B18 | Consulta Externa | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   574→| C18 | Consulta Externa | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   575→| D18 | Consulta Externa | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   576→| E18 | Consulta Externa | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   577→| F18 | =COUNTA('Consulta Externa'!A2:A101) | 6 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   578→| G18 | =COUNTA('Consulta Externa'!A2:A101) | 1 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   579→
+   580→#### Row 19 (height=14.8)
+   581→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   582→|------|------------------|------|-------|---------|--------|
+   583→| A19 | TOTAL GERAL | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   584→| B19 | TOTAL GERAL | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   585→| C19 | TOTAL GERAL | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   586→| D19 | TOTAL GERAL | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   587→| E19 | TOTAL GERAL | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   588→| F19 | =SUM(F13:F18) | 6 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   589→| G19 | =SUM(F13:F18) | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   590→
+   591→#### Row 22 (height=14.8)
+   592→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   593→|------|------------------|------|-------|---------|--------|
+   594→| A22 |   2. DETALHE POR CATEGORIA | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   595→| B22 |   2. DETALHE POR CATEGORIA | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   596→| C22 |   2. DETALHE POR CATEGORIA | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   597→| D22 |   2. DETALHE POR CATEGORIA | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   598→| E22 |   2. DETALHE POR CATEGORIA | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   599→| F22 |   2. DETALHE POR CATEGORIA | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   600→| G22 |   2. DETALHE POR CATEGORIA | 1 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=left middle wrap |  |  |
+   601→
+   602→#### Row 23 (height=14.8)
+   603→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   604→|------|------------------|------|-------|---------|--------|
+   605→| A23 | ENFERMARIA | 3 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   606→| B23 | ENFERMARIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   607→| C23 | ENFERMARIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   608→| D23 | ENFERMARIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   609→| E23 | ENFERMARIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   610→| F23 | ENFERMARIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   611→| G23 | ENFERMARIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   612→
+   613→#### Row 24 (height=14.8)
+   614→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   615→|------|------------------|------|-------|---------|--------|
+   616→| A24 | Data | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   617→| B24 | Categoria Principal | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   618→| C24 | Nº Proc. | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   619→| D24 | Nome do Doente | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   620→| E24 | Nº Inscrição | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   621→| F24 | Código do Ato | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   622→| G24 | Observações | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   623→
+   624→#### Row 25 (height=14.8)
+   625→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   626→|------|------------------|------|-------|---------|--------|
+   627→| A25 | 2025-06-01T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   628→| B25 | Internamento | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   629→| C25 | P001 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   630→| D25 | Maria Santos | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   631→| E25 | INS001 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   632→| F25 | C1 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   633→| G25 | Teste enfermaria 1 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   634→
+   635→#### Row 26 (height=14.8)
+   636→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   637→|------|------------------|------|-------|---------|--------|
+   638→| A26 | 2025-06-05T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   639→| B26 | Visita de Rotina | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   640→| C26 | P002 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   641→| D26 | Pedro Alves | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   642→| E26 | INS002 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   643→| F26 | C2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   644→| G26 | Teste enfermaria 2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   645→
+   646→#### Row 27 (height=14.8)
+   647→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   648→|------|------------------|------|-------|---------|--------|
+   649→| A27 | 2025-06-10T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   650→| B27 | Alta Médica | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   651→| C27 | P003 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   652→| D27 | Ana Lopes | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   653→| E27 | INS003 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   654→| F27 | C3 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   655→| G27 | Teste enfermaria 3 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   656→
+   657→#### Row 29 (height=14.8)
+   658→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   659→|------|------------------|------|-------|---------|--------|
+   660→| A29 |   URGÊNCIA | 3 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   661→| B29 |   URGÊNCIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   662→| C29 |   URGÊNCIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   663→| D29 |   URGÊNCIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   664→| E29 |   URGÊNCIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   665→| F29 |   URGÊNCIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   666→| G29 |   URGÊNCIA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   667→
+   668→#### Row 30 (height=14.8)
+   669→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   670→|------|------------------|------|-------|---------|--------|
+   671→| A30 | Data | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   672→| B30 | Tipo de Admissão | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   673→| C30 | Nº Proc. | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   674→| D30 | Nome do Doente | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   675→| E30 | Nº Inscrição | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   676→| F30 | Código do Ato | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   677→| G30 | Observações | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   678→
+   679→#### Row 31 (height=14.8)
+   680→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   681→|------|------------------|------|-------|---------|--------|
+   682→| A31 | 2025-06-02T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   683→| B31 | Triagem Laranja | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   684→| C31 | P101 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   685→| D31 | Carlos Mendes | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   686→| E31 | INS101 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   687→| F31 | U1 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   688→| G31 | Urgência 1 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   689→
+   690→#### Row 32 (height=14.8)
+   691→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   692→|------|------------------|------|-------|---------|--------|
+   693→| A32 | 2025-06-08T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   694→| B32 | Consulta de Urgência | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   695→| C32 | P102 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   696→| D32 | Rita Costa | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   697→| E32 | INS102 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   698→| F32 | U2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   699→| G32 | Urgência 2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   700→
+   701→#### Row 34 (height=14.8)
+   702→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   703→|------|------------------|------|-------|---------|--------|
+   704→| A34 | INTERCONSULTAS | 3 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   705→| B34 | INTERCONSULTAS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   706→| C34 | INTERCONSULTAS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   707→| D34 | INTERCONSULTAS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   708→| E34 | INTERCONSULTAS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   709→| F34 | INTERCONSULTAS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   710→| G34 | INTERCONSULTAS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   711→
+   712→#### Row 35 (height=14.8)
+   713→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   714→|------|------------------|------|-------|---------|--------|
+   715→| A35 | Data | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   716→| B35 | Serviço Solicitante | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   717→| C35 | Nº Proc. | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   718→| D35 | Nome do Doente | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   719→| E35 | Nº Inscrição | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   720→| F35 | Código do Ato | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   721→| G35 | Observações | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   722→
+   723→#### Row 36 (height=14.8)
+   724→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   725→|------|------------------|------|-------|---------|--------|
+   726→| A36 | 2025-06-03T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   727→| B36 | Ginecologia | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   728→| C36 | P201 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   729→| D36 | Sofia Rocha | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   730→| E36 | INS201 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   731→| F36 | I1 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   732→| G36 | Interconsulta 1 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   733→
+   734→#### Row 38 (height=14.8)
+   735→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   736→|------|------------------|------|-------|---------|--------|
+   737→| A38 | MCDTS (Meios complementares de diagnóstico) | 3 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   738→| B38 | MCDTS (Meios complementares de diagnóstico) | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   739→| C38 | MCDTS (Meios complementares de diagnóstico) | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   740→| D38 | MCDTS (Meios complementares de diagnóstico) | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   741→| E38 | MCDTS (Meios complementares de diagnóstico) | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   742→| F38 | MCDTS (Meios complementares de diagnóstico) | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   743→| G38 | MCDTS (Meios complementares de diagnóstico) | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   744→
+   745→#### Row 39 (height=14.8)
+   746→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   747→|------|------------------|------|-------|---------|--------|
+   748→| A39 | Data | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   749→| B39 | Exame complementares | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   750→| C39 | Nº Proc. | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   751→| D39 | Nome do Doente | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   752→| E39 | Nº Inscrição | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   753→| F39 | Código do Ato | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   754→| G39 | Observações | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   755→
+   756→#### Row 40 (height=14.8)
+   757→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   758→|------|------------------|------|-------|---------|--------|
+   759→| A40 | 2025-06-04T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   760→| B40 | Ecocardiograma | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   761→| C40 | P501 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   762→| D40 | Joana Pinto | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   763→| E40 | INS501 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   764→| F40 | CE1 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   765→| G40 | Transtoracico | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   766→
+   767→#### Row 42 (height=14.8)
+   768→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   769→|------|------------------|------|-------|---------|--------|
+   770→| A42 |   PROCEDIMENTOS E ATOS | 3 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   771→| B42 |   PROCEDIMENTOS E ATOS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   772→| C42 |   PROCEDIMENTOS E ATOS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   773→| D42 |   PROCEDIMENTOS E ATOS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   774→| E42 |   PROCEDIMENTOS E ATOS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   775→| F42 |   PROCEDIMENTOS E ATOS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   776→| G42 |   PROCEDIMENTOS E ATOS | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=center middle wrap |  |  |
+   777→
+   778→#### Row 43 (height=14.8)
+   779→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   780→|------|------------------|------|-------|---------|--------|
+   781→| A43 | Data | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   782→| B43 | Procedimento | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   783→| C43 | Nº Proc. | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   784→| D43 | Nome do Doente | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   785→| E43 | Nº Inscrição | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   786→| F43 | Código do Ato | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   787→| G43 | Observações | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   788→
+   789→#### Row 44 (height=14.8)
+   790→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   791→|------|------------------|------|-------|---------|--------|
+   792→| A44 | 2025-06-12T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   793→| B44 | Pacemaker transvenoso | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   794→| C44 | P401 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   795→| D44 | Manuel Dias | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   796→| E44 | INS401 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   797→| F44 | PR1 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   798→| G44 | Procedimento 1 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   799→
+   800→#### Row 45 (height=14.8)
+   801→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   802→|------|------------------|------|-------|---------|--------|
+   803→| A45 | 2025-06-15T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   804→| B45 | CVC | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   805→| C45 | P402 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   806→| D45 | Helena Marques | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   807→| E45 | INS402 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   808→| F45 | PR2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   809→| G45 | Procedimento 2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   810→
+   811→#### Row 47 (height=14.8)
+   812→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   813→|------|------------------|------|-------|---------|--------|
+   814→| A47 | CONSULTA EXTERNA | 3 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   815→| B47 | CONSULTA EXTERNA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   816→| C47 | CONSULTA EXTERNA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   817→| D47 | CONSULTA EXTERNA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   818→| E47 | CONSULTA EXTERNA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   819→| F47 | CONSULTA EXTERNA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   820→| G47 | CONSULTA EXTERNA | 1 | font="Arial 12pt B #1F2937" fill=FFD1FAE5 (solid) align=left middle wrap |  |  |
+   821→
+   822→#### Row 48 (height=14.8)
+   823→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   824→|------|------------------|------|-------|---------|--------|
+   825→| A48 | Data | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   826→| B48 | Tipo de Consulta | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   827→| C48 | Nº Proc. | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   828→| D48 | Nome do Doente | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   829→| E48 | Nº Inscrição | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   830→| F48 | Código do Ato | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   831→| G48 | Observações | 3 | font="Arial 12pt B #FFFFFF" fill=FF047857 (solid) align=center middle wrap |  |  |
+   832→
+   833→#### Row 49 (height=14.8)
+   834→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   835→|------|------------------|------|-------|---------|--------|
+   836→| A49 | 2025-06-04T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   837→| B49 | Primeira consulta | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   838→| C49 | P501 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   839→| D49 | Joana Pinto | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   840→| E49 | INS501 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   841→| F49 | CE1 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   842→| G49 | Consulta externa 1 | 3 | font="Arial 12pt #1F2937" border[l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   843→
+   844→#### Row 50 (height=14.8)
+   845→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   846→|------|------------------|------|-------|---------|--------|
+   847→| A50 | 2025-06-09T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   848→| B50 | Consulta de seguimento | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   849→| C50 | P502 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   850→| D50 | Bruno Carvalho | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   851→| E50 | INS502 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   852→| F50 | CE2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   853→| G50 | Consulta externa 2 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   854→
+   855→#### Row 51 (height=14.8)
+   856→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   857→|------|------------------|------|-------|---------|--------|
+   858→| A51 | 2025-06-11T00:00:00.000Z | 4 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap numFmt="mm-dd-yy" |  | mm-dd-yy |
+   859→| B51 | Primeira consulta | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   860→| C51 | P503 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   861→| D51 | Teresa Gomes | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   862→| E51 | INS503 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   863→| F51 | CE3 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+   864→| G51 | Consulta externa 3 | 3 | font="Arial 12pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+   865→
+   866→#### Row 54 (height=14.8)
+   867→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   868→|------|------------------|------|-------|---------|--------|
+   869→| A54 | O Médico, | 3 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   870→| B54 | O Médico, | 1 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   871→| C54 | O Médico, | 1 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   872→| D54 | O Médico, | 1 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   873→| E54 | O Médico, | 1 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   874→| F54 | O Médico, | 1 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   875→| G54 | O Médico, | 1 | font="Arial 12pt I #6B7280" align=left middle wrap |  |  |
+   876→
+   877→#### Row 55 (height=14.8)
+   878→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   879→|------|------------------|------|-------|---------|--------|
+   880→| A55 |  | 3 | font="Arial 12pt" align=wrap |  |  |
+   881→| B55 |  | 1 | font="Arial 12pt" align=wrap |  |  |
+   882→| C55 |  | 1 | font="Arial 12pt" align=wrap |  |  |
+   883→| D55 |  | 1 | font="Arial 12pt" align=wrap |  |  |
+   884→| E55 | Data: __ / __ / ______ | 3 | font="Arial 12pt #6B7280" align=right middle wrap |  |  |
+   885→| F55 | Data: __ / __ / ______ | 1 | font="Arial 12pt #6B7280" align=right middle wrap |  |  |
+   886→| G55 | Data: __ / __ / ______ | 1 | font="Arial 12pt #6B7280" align=right middle wrap |  |  |
+   887→
+   888→#### Row 57 (height=14.8)
+   889→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   890→|------|------------------|------|-------|---------|--------|
+   891→| A57 | =Identificacao!B5 | 6 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |  |  |
+   892→| B57 | =Identificacao!B5 | 1 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |  |  |
+   893→| C57 | =Identificacao!B5 | 1 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |  |  |
+   894→| D57 | =Identificacao!B5 | 1 | font="Arial 12pt B #1F2937" border[t:thin/#6B7280] align=center wrap |  |  |
+   895→
+   896→#### Row 58 (height=14.8)
+   897→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+   898→|------|------------------|------|-------|---------|--------|
+   899→| A58 | (Assinatura) | 3 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   900→| B58 | (Assinatura) | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   901→| C58 | (Assinatura) | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   902→| D58 | (Assinatura) | 1 | font="Arial 12pt I #6B7280" align=center middle wrap |  |  |
+   903→
+   904→### 10. Data validations
+   905→_(none)_
+   906→
+   907→### 11. Conditional formatting
+   908→_(none)_
+   909→
+   910→### 8. Page setup
+   911→- paperSize: 9 (9=A4)
+   912→- orientation: landscape
+   913→- fitToPage: true, fitToWidth: 1, fitToHeight: 0
+   914→- scale: 97
+   915→- margins: undefined
+   916→- printArea: (none)
+   917→- headerFooter.oddHeader: (none)
+   918→- headerFooter.oddFooter: &CMAPA DE ATIVIDADES — ESPECIALISTA&P de &N
+   919→
+   920→### 12. Images / media
+   921→_(none on this sheet — see workbook.media count)_
+   922→
+   923→---
+   924→
+   925→## Worksheet: `Enfermaria`  _(hidden)_
+   926→
+   927→### 1. Dimensions & view
+   928→- rowCount: **101**, columnCount: **7**
+   929→- actualRowCount: 4, actualColumnCount: 7
+   930→- view[0]: state=frozen, ySplit=1, topLeft=A2, zoom=100, wbView=0
+   931→
+   932→### 2. Merged cells
+   933→_(none)_
+   934→
+   935→### 3. Column widths
+   936→| Col | Width | Hidden |
+   937→|-----|-------|--------|
+   938→| A | 14.00 |  |
+   939→| B | 24.00 |  |
+   940→| C | 14.00 |  |
+   941→| D | 28.00 |  |
+   942→| E | 14.00 |  |
+   943→| F | 14.00 |  |
+   944→| G | 40.00 |  |
+   945→
+   946→### 4. Row heights
+   947→| Row | Height | Hidden |
+   948→|-----|--------|--------|
+   949→| 1 | 28.00 |  |
+   950→| 2 | 18.00 |  |
+   951→| 3 | 18.00 |  |
+   952→| 4 | 18.00 |  |
+   953→| 5 | 18.00 |  |
+   954→| 6 | 18.00 |  |
+   955→| 7 | 18.00 |  |
+   956→| 8 | 18.00 |  |
+   957→| 9 | 18.00 |  |
+   958→| 10 | 18.00 |  |
+   959→| 11 | 18.00 |  |
+   960→| 12 | 18.00 |  |
+   961→| 13 | 18.00 |  |
+   962→| 14 | 18.00 |  |
+   963→| 15 | 18.00 |  |
+   964→| 16 | 18.00 |  |
+   965→| 17 | 18.00 |  |
+   966→| 18 | 18.00 |  |
+   967→| 19 | 18.00 |  |
+   968→| 20 | 18.00 |  |
+   969→| 21 | 18.00 |  |
+   970→| 22 | 18.00 |  |
+   971→| 23 | 18.00 |  |
+   972→| 24 | 18.00 |  |
+   973→| 25 | 18.00 |  |
+   974→| 26 | 18.00 |  |
+   975→| 27 | 18.00 |  |
+   976→| 28 | 18.00 |  |
+   977→| 29 | 18.00 |  |
+   978→| 30 | 18.00 |  |
+   979→| 31 | 18.00 |  |
+   980→| 32 | 18.00 |  |
+   981→| 33 | 18.00 |  |
+   982→| 34 | 18.00 |  |
+   983→| 35 | 18.00 |  |
+   984→| 36 | 18.00 |  |
+   985→| 37 | 18.00 |  |
+   986→| 38 | 18.00 |  |
+   987→| 39 | 18.00 |  |
+   988→| 40 | 18.00 |  |
+   989→| 41 | 18.00 |  |
+   990→| 42 | 18.00 |  |
+   991→| 43 | 18.00 |  |
+   992→| 44 | 18.00 |  |
+   993→| 45 | 18.00 |  |
+   994→| 46 | 18.00 |  |
+   995→| 47 | 18.00 |  |
+   996→| 48 | 18.00 |  |
+   997→| 49 | 18.00 |  |
+   998→| 50 | 18.00 |  |
+   999→| 51 | 18.00 |  |
+  1000→| 52 | 18.00 |  |
+  1001→| 53 | 18.00 |  |
+  1002→| 54 | 18.00 |  |
+  1003→| 55 | 18.00 |  |
+  1004→| 56 | 18.00 |  |
+  1005→| 57 | 18.00 |  |
+  1006→| 58 | 18.00 |  |
+  1007→| 59 | 18.00 |  |
+  1008→| 60 | 18.00 |  |
+  1009→| 61 | 18.00 |  |
+  1010→| 62 | 18.00 |  |
+  1011→| 63 | 18.00 |  |
+  1012→| 64 | 18.00 |  |
+  1013→| 65 | 18.00 |  |
+  1014→| 66 | 18.00 |  |
+  1015→| 67 | 18.00 |  |
+  1016→| 68 | 18.00 |  |
+  1017→| 69 | 18.00 |  |
+  1018→| 70 | 18.00 |  |
+  1019→| 71 | 18.00 |  |
+  1020→| 72 | 18.00 |  |
+  1021→| 73 | 18.00 |  |
+  1022→| 74 | 18.00 |  |
+  1023→| 75 | 18.00 |  |
+  1024→| 76 | 18.00 |  |
+  1025→| 77 | 18.00 |  |
+  1026→| 78 | 18.00 |  |
+  1027→| 79 | 18.00 |  |
+  1028→| 80 | 18.00 |  |
+  1029→| 81 | 18.00 |  |
+  1030→| 82 | 18.00 |  |
+  1031→| 83 | 18.00 |  |
+  1032→| 84 | 18.00 |  |
+  1033→| 85 | 18.00 |  |
+  1034→| 86 | 18.00 |  |
+  1035→| 87 | 18.00 |  |
+  1036→| 88 | 18.00 |  |
+  1037→| 89 | 18.00 |  |
+  1038→| 90 | 18.00 |  |
+  1039→| 91 | 18.00 |  |
+  1040→| 92 | 18.00 |  |
+  1041→| 93 | 18.00 |  |
+  1042→| 94 | 18.00 |  |
+  1043→| 95 | 18.00 |  |
+  1044→| 96 | 18.00 |  |
+  1045→| 97 | 18.00 |  |
+  1046→| 98 | 18.00 |  |
+  1047→| 99 | 18.00 |  |
+  1048→| 100 | 18.00 |  |
+  1049→| 101 | 18.00 |  |
+  1050→
+  1051→### 5. Cells (every non-empty cell with style)
+  1052→#### Row 1 (height=28.0)
+  1053→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1054→|------|------------------|------|-------|---------|--------|
+  1055→| A1 | Data | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1056→| B1 | Categoria Principal | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1057→| C1 | Nº Processo | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1058→| D1 | Nome do Doente | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1059→| E1 | Nº Inscrição | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1060→| F1 | Código do Ato | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1061→| G1 | Observações | 3 | font="Calibri 10pt B #FFFFFF" fill=FF047857 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1062→
+  1063→#### Row 2 (height=18.0)
+  1064→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1065→|------|------------------|------|-------|---------|--------|
+  1066→| A2 | 2025-06-01T00:00:00.000Z | 4 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle numFmt="mm-dd-yy" |  | mm-dd-yy |
+  1067→| B2 | Internamento | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1068→| C2 | P001 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1069→| D2 | Maria Santos | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1070→| E2 | INS001 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1071→| F2 | C1 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1072→| G2 | Teste enfermaria 1 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1073→
+  1074→#### Row 3 (height=18.0)
+  1075→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1076→|------|------------------|------|-------|---------|--------|
+  1077→| A3 | 2025-06-05T00:00:00.000Z | 4 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle numFmt="mm-dd-yy" |  | mm-dd-yy |
+  1078→| B3 | Visita de Rotina | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1079→| C3 | P002 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1080→| D3 | Pedro Alves | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1081→| E3 | INS002 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1082→| F3 | C2 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1083→| G3 | Teste enfermaria 2 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1084→
+  1085→#### Row 4 (height=18.0)
+  1086→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1087→|------|------------------|------|-------|---------|--------|
+  1088→| A4 | 2025-06-10T00:00:00.000Z | 4 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle numFmt="mm-dd-yy" |  | mm-dd-yy |
+  1089→| B4 | Alta Médica | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1090→| C4 | P003 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1091→| D4 | Ana Lopes | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1092→| E4 | INS003 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1093→| F4 | C3 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1094→| G4 | Teste enfermaria 3 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1095→
+  1096→### 10. Data validations
+  1097→- **B2** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1098→- **B3** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1099→- **B4** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1100→- **B5** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1101→- **B6** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1102→- **B7** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1103→- **B8** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1104→- **B9** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1105→- **B10** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1106→- **B11** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1107→- **B12** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1108→- **B13** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1109→- **B14** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1110→- **B15** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1111→- **B16** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1112→- **B17** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1113→- **B18** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1114→- **B19** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1115→- **B20** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1116→- **B21** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1117→- **B22** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1118→- **B23** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1119→- **B24** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1120→- **B25** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1121→- **B26** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1122→- **B27** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1123→- **B28** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1124→- **B29** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1125→- **B30** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1126→- **B31** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1127→- **B32** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1128→- **B33** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1129→- **B34** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1130→- **B35** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1131→- **B36** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1132→- **B37** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1133→- **B38** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1134→- **B39** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1135→- **B40** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1136→- **B41** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1137→- **B42** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1138→- **B43** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1139→- **B44** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1140→- **B45** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1141→- **B46** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1142→- **B47** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1143→- **B48** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1144→- **B49** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1145→- **B50** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1146→- **B51** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1147→- **B52** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1148→- **B53** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1149→- **B54** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1150→- **B55** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1151→- **B56** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1152→- **B57** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1153→- **B58** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1154→- **B59** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1155→- **B60** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1156→- **B61** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1157→- **B62** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1158→- **B63** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1159→- **B64** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1160→- **B65** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1161→- **B66** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1162→- **B67** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1163→- **B68** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1164→- **B69** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1165→- **B70** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1166→- **B71** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1167→- **B72** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1168→- **B73** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1169→- **B74** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1170→- **B75** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1171→- **B76** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1172→- **B77** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1173→- **B78** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1174→- **B79** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1175→- **B80** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1176→- **B81** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1177→- **B82** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1178→- **B83** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1179→- **B84** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1180→- **B85** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1181→- **B86** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1182→- **B87** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1183→- **B88** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1184→- **B89** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1185→- **B90** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1186→- **B91** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1187→- **B92** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1188→- **B93** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1189→- **B94** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1190→- **B95** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1191→- **B96** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1192→- **B97** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1193→- **B98** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1194→- **B99** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1195→- **B100** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1196→- **B101** — type=list allowBlank=true formulae=["Lista_enfermaria"] op= 
+  1197→
+  1198→### 11. Conditional formatting
+  1199→_(none)_
+  1200→
+  1201→### 8. Page setup
+  1202→- paperSize: 9 (9=A4)
+  1203→- orientation: landscape
+  1204→- fitToPage: true, fitToWidth: 1, fitToHeight: 0
+  1205→- scale: 100
+  1206→- margins: undefined
+  1207→- printArea: (none)
+  1208→- headerFooter.oddHeader: (none)
+  1209→- headerFooter.oddFooter: &CEnfermaria&P de &N
+  1210→
+  1211→### 12. Images / media
+  1212→_(none on this sheet — see workbook.media count)_
+  1213→
+  1214→---
+  1215→
+  1216→## Worksheet: `Urgencia`  _(hidden)_
+  1217→
+  1218→### 1. Dimensions & view
+  1219→- rowCount: **101**, columnCount: **7**
+  1220→- actualRowCount: 3, actualColumnCount: 7
+  1221→- view[0]: state=frozen, ySplit=1, topLeft=A2, zoom=100, wbView=0
+  1222→
+  1223→### 2. Merged cells
+  1224→_(none)_
+  1225→
+  1226→### 3. Column widths
+  1227→| Col | Width | Hidden |
+  1228→|-----|-------|--------|
+  1229→| A | 14.00 |  |
+  1230→| B | 24.00 |  |
+  1231→| C | 14.00 |  |
+  1232→| D | 28.00 |  |
+  1233→| E | 14.00 |  |
+  1234→| F | 14.00 |  |
+  1235→| G | 40.00 |  |
+  1236→
+  1237→### 4. Row heights
+  1238→| Row | Height | Hidden |
+  1239→|-----|--------|--------|
+  1240→| 1 | 28.00 |  |
+  1241→| 2 | 18.00 |  |
+  1242→| 3 | 18.00 |  |
+  1243→| 4 | 18.00 |  |
+  1244→| 5 | 18.00 |  |
+  1245→| 6 | 18.00 |  |
+  1246→| 7 | 18.00 |  |
+  1247→| 8 | 18.00 |  |
+  1248→| 9 | 18.00 |  |
+  1249→| 10 | 18.00 |  |
+  1250→| 11 | 18.00 |  |
+  1251→| 12 | 18.00 |  |
+  1252→| 13 | 18.00 |  |
+  1253→| 14 | 18.00 |  |
+  1254→| 15 | 18.00 |  |
+  1255→| 16 | 18.00 |  |
+  1256→| 17 | 18.00 |  |
+  1257→| 18 | 18.00 |  |
+  1258→| 19 | 18.00 |  |
+  1259→| 20 | 18.00 |  |
+  1260→| 21 | 18.00 |  |
+  1261→| 22 | 18.00 |  |
+  1262→| 23 | 18.00 |  |
+  1263→| 24 | 18.00 |  |
+  1264→| 25 | 18.00 |  |
+  1265→| 26 | 18.00 |  |
+  1266→| 27 | 18.00 |  |
+  1267→| 28 | 18.00 |  |
+  1268→| 29 | 18.00 |  |
+  1269→| 30 | 18.00 |  |
+  1270→| 31 | 18.00 |  |
+  1271→| 32 | 18.00 |  |
+  1272→| 33 | 18.00 |  |
+  1273→| 34 | 18.00 |  |
+  1274→| 35 | 18.00 |  |
+  1275→| 36 | 18.00 |  |
+  1276→| 37 | 18.00 |  |
+  1277→| 38 | 18.00 |  |
+  1278→| 39 | 18.00 |  |
+  1279→| 40 | 18.00 |  |
+  1280→| 41 | 18.00 |  |
+  1281→| 42 | 18.00 |  |
+  1282→| 43 | 18.00 |  |
+  1283→| 44 | 18.00 |  |
+  1284→| 45 | 18.00 |  |
+  1285→| 46 | 18.00 |  |
+  1286→| 47 | 18.00 |  |
+  1287→| 48 | 18.00 |  |
+  1288→| 49 | 18.00 |  |
+  1289→| 50 | 18.00 |  |
+  1290→| 51 | 18.00 |  |
+  1291→| 52 | 18.00 |  |
+  1292→| 53 | 18.00 |  |
+  1293→| 54 | 18.00 |  |
+  1294→| 55 | 18.00 |  |
+  1295→| 56 | 18.00 |  |
+  1296→| 57 | 18.00 |  |
+  1297→| 58 | 18.00 |  |
+  1298→| 59 | 18.00 |  |
+  1299→| 60 | 18.00 |  |
+  1300→| 61 | 18.00 |  |
+  1301→| 62 | 18.00 |  |
+  1302→| 63 | 18.00 |  |
+  1303→| 64 | 18.00 |  |
+  1304→| 65 | 18.00 |  |
+  1305→| 66 | 18.00 |  |
+  1306→| 67 | 18.00 |  |
+  1307→| 68 | 18.00 |  |
+  1308→| 69 | 18.00 |  |
+  1309→| 70 | 18.00 |  |
+  1310→| 71 | 18.00 |  |
+  1311→| 72 | 18.00 |  |
+  1312→| 73 | 18.00 |  |
+  1313→| 74 | 18.00 |  |
+  1314→| 75 | 18.00 |  |
+  1315→| 76 | 18.00 |  |
+  1316→| 77 | 18.00 |  |
+  1317→| 78 | 18.00 |  |
+  1318→| 79 | 18.00 |  |
+  1319→| 80 | 18.00 |  |
+  1320→| 81 | 18.00 |  |
+  1321→| 82 | 18.00 |  |
+  1322→| 83 | 18.00 |  |
+  1323→| 84 | 18.00 |  |
+  1324→| 85 | 18.00 |  |
+  1325→| 86 | 18.00 |  |
+  1326→| 87 | 18.00 |  |
+  1327→| 88 | 18.00 |  |
+  1328→| 89 | 18.00 |  |
+  1329→| 90 | 18.00 |  |
+  1330→| 91 | 18.00 |  |
+  1331→| 92 | 18.00 |  |
+  1332→| 93 | 18.00 |  |
+  1333→| 94 | 18.00 |  |
+  1334→| 95 | 18.00 |  |
+  1335→| 96 | 18.00 |  |
+  1336→| 97 | 18.00 |  |
+  1337→| 98 | 18.00 |  |
+  1338→| 99 | 18.00 |  |
+  1339→| 100 | 18.00 |  |
+  1340→| 101 | 18.00 |  |
+  1341→
+  1342→### 5. Cells (every non-empty cell with style)
+  1343→#### Row 1 (height=28.0)
+  1344→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1345→|------|------------------|------|-------|---------|--------|
+  1346→| A1 | Data | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1347→| B1 | Tipo de Admissão | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1348→| C1 | Nº Processo | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1349→| D1 | Nome do Doente | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1350→| E1 | Nº Inscrição | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1351→| F1 | Código do Ato | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1352→| G1 | Observações | 3 | font="Calibri 10pt B #FFFFFF" fill=FFEA580C (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1353→
+  1354→#### Row 2 (height=18.0)
+  1355→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1356→|------|------------------|------|-------|---------|--------|
+  1357→| A2 | 2025-06-02T00:00:00.000Z | 4 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle numFmt="mm-dd-yy" |  | mm-dd-yy |
+  1358→| B2 | Triagem Laranja | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1359→| C2 | P101 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1360→| D2 | Carlos Mendes | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1361→| E2 | INS101 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1362→| F2 | U1 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1363→| G2 | Urgência 1 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1364→
+  1365→#### Row 3 (height=18.0)
+  1366→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1367→|------|------------------|------|-------|---------|--------|
+  1368→| A3 | 2025-06-08T00:00:00.000Z | 4 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle numFmt="mm-dd-yy" |  | mm-dd-yy |
+  1369→| B3 | Consulta de Urgência | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1370→| C3 | P102 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1371→| D3 | Rita Costa | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1372→| E3 | INS102 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1373→| F3 | U2 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1374→| G3 | Urgência 2 | 3 | font="Calibri 10pt #1F2937" border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1375→
+  1376→### 10. Data validations
+  1377→- **B2** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1378→- **B3** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1379→- **B4** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1380→- **B5** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1381→- **B6** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1382→- **B7** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1383→- **B8** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1384→- **B9** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1385→- **B10** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1386→- **B11** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1387→- **B12** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1388→- **B13** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1389→- **B14** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1390→- **B15** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1391→- **B16** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1392→- **B17** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1393→- **B18** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1394→- **B19** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1395→- **B20** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1396→- **B21** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1397→- **B22** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1398→- **B23** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1399→- **B24** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1400→- **B25** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1401→- **B26** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1402→- **B27** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1403→- **B28** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1404→- **B29** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1405→- **B30** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1406→- **B31** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1407→- **B32** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1408→- **B33** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1409→- **B34** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1410→- **B35** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1411→- **B36** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1412→- **B37** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1413→- **B38** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1414→- **B39** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1415→- **B40** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1416→- **B41** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1417→- **B42** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1418→- **B43** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1419→- **B44** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1420→- **B45** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1421→- **B46** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1422→- **B47** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1423→- **B48** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1424→- **B49** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1425→- **B50** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1426→- **B51** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1427→- **B52** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1428→- **B53** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1429→- **B54** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1430→- **B55** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1431→- **B56** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1432→- **B57** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1433→- **B58** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1434→- **B59** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1435→- **B60** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1436→- **B61** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1437→- **B62** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1438→- **B63** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1439→- **B64** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1440→- **B65** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1441→- **B66** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1442→- **B67** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1443→- **B68** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1444→- **B69** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1445→- **B70** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1446→- **B71** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1447→- **B72** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1448→- **B73** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1449→- **B74** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1450→- **B75** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1451→- **B76** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1452→- **B77** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1453→- **B78** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1454→- **B79** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1455→- **B80** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1456→- **B81** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1457→- **B82** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1458→- **B83** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1459→- **B84** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1460→- **B85** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1461→- **B86** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1462→- **B87** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1463→- **B88** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1464→- **B89** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1465→- **B90** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1466→- **B91** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1467→- **B92** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1468→- **B93** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1469→- **B94** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1470→- **B95** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1471→- **B96** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1472→- **B97** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1473→- **B98** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1474→- **B99** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1475→- **B100** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1476→- **B101** — type=list allowBlank=true formulae=["Lista_urgencia"] op= 
+  1477→
+  1478→### 11. Conditional formatting
+  1479→_(none)_
+  1480→
+  1481→### 8. Page setup
+  1482→- paperSize: 9 (9=A4)
+  1483→- orientation: landscape
+  1484→- fitToPage: true, fitToWidth: 1, fitToHeight: 0
+  1485→- scale: 100
+  1486→- margins: undefined
+  1487→- printArea: (none)
+  1488→- headerFooter.oddHeader: (none)
+  1489→- headerFooter.oddFooter: &CUrgência&P de &N
+  1490→
+  1491→### 12. Images / media
+  1492→_(none on this sheet — see workbook.media count)_
+  1493→
+  1494→---
+  1495→
+  1496→## Worksheet: `Interconsultas`  _(hidden)_
+  1497→
+  1498→### 1. Dimensions & view
+  1499→- rowCount: **101**, columnCount: **7**
+  1500→- actualRowCount: 2, actualColumnCount: 7
+  1501→- view[0]: state=frozen, ySplit=1, topLeft=A2, zoom=100, wbView=0
+  1502→
+  1503→### 2. Merged cells
+  1504→_(none)_
+  1505→
+  1506→### 3. Column widths
+  1507→| Col | Width | Hidden |
+  1508→|-----|-------|--------|
+  1509→| A | 14.00 |  |
+  1510→| B | 24.00 |  |
+  1511→| C | 14.00 |  |
+  1512→| D | 28.00 |  |
+  1513→| E | 14.00 |  |
+  1514→| F | 14.00 |  |
+  1515→| G | 40.00 |  |
+  1516→
+  1517→### 4. Row heights
+  1518→| Row | Height | Hidden |
+  1519→|-----|--------|--------|
+  1520→| 1 | 28.00 |  |
+  1521→| 2 | 18.00 |  |
+  1522→| 3 | 18.00 |  |
+  1523→| 4 | 18.00 |  |
+  1524→| 5 | 18.00 |  |
+  1525→| 6 | 18.00 |  |
+  1526→| 7 | 18.00 |  |
+  1527→| 8 | 18.00 |  |
+  1528→| 9 | 18.00 |  |
+  1529→| 10 | 18.00 |  |
+  1530→| 11 | 18.00 |  |
+  1531→| 12 | 18.00 |  |
+  1532→| 13 | 18.00 |  |
+  1533→| 14 | 18.00 |  |
+  1534→| 15 | 18.00 |  |
+  1535→| 16 | 18.00 |  |
+  1536→| 17 | 18.00 |  |
+  1537→| 18 | 18.00 |  |
+  1538→| 19 | 18.00 |  |
+  1539→| 20 | 18.00 |  |
+  1540→| 21 | 18.00 |  |
+  1541→| 22 | 18.00 |  |
+  1542→| 23 | 18.00 |  |
+  1543→| 24 | 18.00 |  |
+  1544→| 25 | 18.00 |  |
+  1545→| 26 | 18.00 |  |
+  1546→| 27 | 18.00 |  |
+  1547→| 28 | 18.00 |  |
+  1548→| 29 | 18.00 |  |
+  1549→| 30 | 18.00 |  |
+  1550→| 31 | 18.00 |  |
+  1551→| 32 | 18.00 |  |
+  1552→| 33 | 18.00 |  |
+  1553→| 34 | 18.00 |  |
+  1554→| 35 | 18.00 |  |
+  1555→| 36 | 18.00 |  |
+  1556→| 37 | 18.00 |  |
+  1557→| 38 | 18.00 |  |
+  1558→| 39 | 18.00 |  |
+  1559→| 40 | 18.00 |  |
+  1560→| 41 | 18.00 |  |
+  1561→| 42 | 18.00 |  |
+  1562→| 43 | 18.00 |  |
+  1563→| 44 | 18.00 |  |
+  1564→| 45 | 18.00 |  |
+  1565→| 46 | 18.00 |  |
+  1566→| 47 | 18.00 |  |
+  1567→| 48 | 18.00 |  |
+  1568→| 49 | 18.00 |  |
+  1569→| 50 | 18.00 |  |
+  1570→| 51 | 18.00 |  |
+  1571→| 52 | 18.00 |  |
+  1572→| 53 | 18.00 |  |
+  1573→| 54 | 18.00 |  |
+  1574→| 55 | 18.00 |  |
+  1575→| 56 | 18.00 |  |
+  1576→| 57 | 18.00 |  |
+  1577→| 58 | 18.00 |  |
+  1578→| 59 | 18.00 |  |
+  1579→| 60 | 18.00 |  |
+  1580→| 61 | 18.00 |  |
+  1581→| 62 | 18.00 |  |
+  1582→| 63 | 18.00 |  |
+  1583→| 64 | 18.00 |  |
+  1584→| 65 | 18.00 |  |
+  1585→| 66 | 18.00 |  |
+  1586→| 67 | 18.00 |  |
+  1587→| 68 | 18.00 |  |
+  1588→| 69 | 18.00 |  |
+  1589→| 70 | 18.00 |  |
+  1590→| 71 | 18.00 |  |
+  1591→| 72 | 18.00 |  |
+  1592→| 73 | 18.00 |  |
+  1593→| 74 | 18.00 |  |
+  1594→| 75 | 18.00 |  |
+  1595→| 76 | 18.00 |  |
+  1596→| 77 | 18.00 |  |
+  1597→| 78 | 18.00 |  |
+  1598→| 79 | 18.00 |  |
+  1599→| 80 | 18.00 |  |
+  1600→| 81 | 18.00 |  |
+  1601→| 82 | 18.00 |  |
+  1602→| 83 | 18.00 |  |
+  1603→| 84 | 18.00 |  |
+  1604→| 85 | 18.00 |  |
+  1605→| 86 | 18.00 |  |
+  1606→| 87 | 18.00 |  |
+  1607→| 88 | 18.00 |  |
+  1608→| 89 | 18.00 |  |
+  1609→| 90 | 18.00 |  |
+  1610→| 91 | 18.00 |  |
+  1611→| 92 | 18.00 |  |
+  1612→| 93 | 18.00 |  |
+  1613→| 94 | 18.00 |  |
+  1614→| 95 | 18.00 |  |
+  1615→| 96 | 18.00 |  |
+  1616→| 97 | 18.00 |  |
+  1617→| 98 | 18.00 |  |
+  1618→| 99 | 18.00 |  |
+  1619→| 100 | 18.00 |  |
+  1620→| 101 | 18.00 |  |
+  1621→
+  1622→### 5. Cells (every non-empty cell with style)
+  1623→#### Row 1 (height=28.0)
+  1624→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1625→|------|------------------|------|-------|---------|--------|
+  1626→| A1 | Data | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1627→| B1 | Serviço Solicitante | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1628→| C1 | Nº Processo | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1629→| D1 | Nome do Doente | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1630→| E1 | Nº Inscrição | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1631→| F1 | Código do Ato | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1632→| G1 | Observações | 3 | font="Calibri 10pt B #FFFFFF" fill=FF1D4ED8 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1633→
+  1634→#### Row 2 (height=18.0)
+  1635→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1636→|------|------------------|------|-------|---------|--------|
+  1637→| A2 | 2025-06-03T00:00:00.000Z | 4 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle numFmt="mm-dd-yy" |  | mm-dd-yy |
+  1638→| B2 | Ginecologia | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1639→| C2 | P201 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1640→| D2 | Sofia Rocha | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1641→| E2 | INS201 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1642→| F2 | I1 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle |  |  |
+  1643→| G2 | Interconsulta 1 | 3 | font="Calibri 10pt #1F2937" fill=FFF9FAFB (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=left middle wrap |  |  |
+  1644→
+  1645→### 10. Data validations
+  1646→- **B2** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1647→- **B3** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1648→- **B4** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1649→- **B5** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1650→- **B6** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1651→- **B7** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1652→- **B8** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1653→- **B9** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1654→- **B10** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1655→- **B11** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1656→- **B12** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1657→- **B13** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1658→- **B14** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1659→- **B15** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1660→- **B16** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1661→- **B17** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1662→- **B18** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1663→- **B19** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1664→- **B20** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1665→- **B21** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1666→- **B22** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1667→- **B23** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1668→- **B24** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1669→- **B25** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1670→- **B26** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1671→- **B27** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1672→- **B28** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1673→- **B29** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1674→- **B30** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1675→- **B31** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1676→- **B32** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1677→- **B33** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1678→- **B34** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1679→- **B35** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1680→- **B36** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1681→- **B37** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1682→- **B38** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1683→- **B39** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1684→- **B40** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1685→- **B41** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1686→- **B42** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1687→- **B43** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1688→- **B44** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1689→- **B45** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1690→- **B46** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1691→- **B47** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1692→- **B48** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1693→- **B49** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1694→- **B50** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1695→- **B51** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1696→- **B52** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1697→- **B53** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1698→- **B54** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1699→- **B55** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1700→- **B56** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1701→- **B57** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1702→- **B58** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1703→- **B59** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1704→- **B60** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1705→- **B61** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1706→- **B62** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1707→- **B63** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1708→- **B64** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1709→- **B65** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1710→- **B66** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1711→- **B67** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1712→- **B68** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1713→- **B69** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1714→- **B70** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1715→- **B71** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1716→- **B72** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1717→- **B73** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1718→- **B74** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1719→- **B75** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1720→- **B76** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1721→- **B77** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1722→- **B78** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1723→- **B79** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1724→- **B80** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1725→- **B81** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1726→- **B82** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1727→- **B83** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1728→- **B84** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1729→- **B85** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1730→- **B86** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1731→- **B87** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1732→- **B88** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1733→- **B89** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1734→- **B90** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1735→- **B91** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1736→- **B92** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1737→- **B93** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1738→- **B94** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1739→- **B95** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1740→- **B96** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1741→- **B97** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1742→- **B98** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1743→- **B99** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1744→- **B100** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1745→- **B101** — type=list allowBlank=true formulae=["Lista_interconsultas"] op= 
+  1746→
+  1747→### 11. Conditional formatting
+  1748→_(none)_
+  1749→
+  1750→### 8. Page setup
+  1751→- paperSize: 9 (9=A4)
+  1752→- orientation: landscape
+  1753→- fitToPage: true, fitToWidth: 1, fitToHeight: 0
+  1754→- scale: 100
+  1755→- margins: undefined
+  1756→- printArea: (none)
+  1757→- headerFooter.oddHeader: (none)
+  1758→- headerFooter.oddFooter: &CInterconsultas&P de &N
+  1759→
+  1760→### 12. Images / media
+  1761→_(none on this sheet — see workbook.media count)_
+  1762→
+  1763→---
+  1764→
+  1765→## Worksheet: `MCDTs`  _(hidden)_
+  1766→
+  1767→### 1. Dimensions & view
+  1768→- rowCount: **101**, columnCount: **7**
+  1769→- actualRowCount: 1, actualColumnCount: 7
+  1770→- view[0]: state=frozen, ySplit=1, topLeft=A2, zoom=100, wbView=0
+  1771→
+  1772→### 2. Merged cells
+  1773→_(none)_
+  1774→
+  1775→### 3. Column widths
+  1776→| Col | Width | Hidden |
+  1777→|-----|-------|--------|
+  1778→| A | 14.00 |  |
+  1779→| B | 24.00 |  |
+  1780→| C | 14.00 |  |
+  1781→| D | 28.00 |  |
+  1782→| E | 14.00 |  |
+  1783→| F | 14.00 |  |
+  1784→| G | 40.00 |  |
+  1785→
+  1786→### 4. Row heights
+  1787→| Row | Height | Hidden |
+  1788→|-----|--------|--------|
+  1789→| 1 | 28.00 |  |
+  1790→| 2 | 18.00 |  |
+  1791→| 3 | 18.00 |  |
+  1792→| 4 | 18.00 |  |
+  1793→| 5 | 18.00 |  |
+  1794→| 6 | 18.00 |  |
+  1795→| 7 | 18.00 |  |
+  1796→| 8 | 18.00 |  |
+  1797→| 9 | 18.00 |  |
+  1798→| 10 | 18.00 |  |
+  1799→| 11 | 18.00 |  |
+  1800→| 12 | 18.00 |  |
+  1801→| 13 | 18.00 |  |
+  1802→| 14 | 18.00 |  |
+  1803→| 15 | 18.00 |  |
+  1804→| 16 | 18.00 |  |
+  1805→| 17 | 18.00 |  |
+  1806→| 18 | 18.00 |  |
+  1807→| 19 | 18.00 |  |
+  1808→| 20 | 18.00 |  |
+  1809→| 21 | 18.00 |  |
+  1810→| 22 | 18.00 |  |
+  1811→| 23 | 18.00 |  |
+  1812→| 24 | 18.00 |  |
+  1813→| 25 | 18.00 |  |
+  1814→| 26 | 18.00 |  |
+  1815→| 27 | 18.00 |  |
+  1816→| 28 | 18.00 |  |
+  1817→| 29 | 18.00 |  |
+  1818→| 30 | 18.00 |  |
+  1819→| 31 | 18.00 |  |
+  1820→| 32 | 18.00 |  |
+  1821→| 33 | 18.00 |  |
+  1822→| 34 | 18.00 |  |
+  1823→| 35 | 18.00 |  |
+  1824→| 36 | 18.00 |  |
+  1825→| 37 | 18.00 |  |
+  1826→| 38 | 18.00 |  |
+  1827→| 39 | 18.00 |  |
+  1828→| 40 | 18.00 |  |
+  1829→| 41 | 18.00 |  |
+  1830→| 42 | 18.00 |  |
+  1831→| 43 | 18.00 |  |
+  1832→| 44 | 18.00 |  |
+  1833→| 45 | 18.00 |  |
+  1834→| 46 | 18.00 |  |
+  1835→| 47 | 18.00 |  |
+  1836→| 48 | 18.00 |  |
+  1837→| 49 | 18.00 |  |
+  1838→| 50 | 18.00 |  |
+  1839→| 51 | 18.00 |  |
+  1840→| 52 | 18.00 |  |
+  1841→| 53 | 18.00 |  |
+  1842→| 54 | 18.00 |  |
+  1843→| 55 | 18.00 |  |
+  1844→| 56 | 18.00 |  |
+  1845→| 57 | 18.00 |  |
+  1846→| 58 | 18.00 |  |
+  1847→| 59 | 18.00 |  |
+  1848→| 60 | 18.00 |  |
+  1849→| 61 | 18.00 |  |
+  1850→| 62 | 18.00 |  |
+  1851→| 63 | 18.00 |  |
+  1852→| 64 | 18.00 |  |
+  1853→| 65 | 18.00 |  |
+  1854→| 66 | 18.00 |  |
+  1855→| 67 | 18.00 |  |
+  1856→| 68 | 18.00 |  |
+  1857→| 69 | 18.00 |  |
+  1858→| 70 | 18.00 |  |
+  1859→| 71 | 18.00 |  |
+  1860→| 72 | 18.00 |  |
+  1861→| 73 | 18.00 |  |
+  1862→| 74 | 18.00 |  |
+  1863→| 75 | 18.00 |  |
+  1864→| 76 | 18.00 |  |
+  1865→| 77 | 18.00 |  |
+  1866→| 78 | 18.00 |  |
+  1867→| 79 | 18.00 |  |
+  1868→| 80 | 18.00 |  |
+  1869→| 81 | 18.00 |  |
+  1870→| 82 | 18.00 |  |
+  1871→| 83 | 18.00 |  |
+  1872→| 84 | 18.00 |  |
+  1873→| 85 | 18.00 |  |
+  1874→| 86 | 18.00 |  |
+  1875→| 87 | 18.00 |  |
+  1876→| 88 | 18.00 |  |
+  1877→| 89 | 18.00 |  |
+  1878→| 90 | 18.00 |  |
+  1879→| 91 | 18.00 |  |
+  1880→| 92 | 18.00 |  |
+  1881→| 93 | 18.00 |  |
+  1882→| 94 | 18.00 |  |
+  1883→| 95 | 18.00 |  |
+  1884→| 96 | 18.00 |  |
+  1885→| 97 | 18.00 |  |
+  1886→| 98 | 18.00 |  |
+  1887→| 99 | 18.00 |  |
+  1888→| 100 | 18.00 |  |
+  1889→| 101 | 18.00 |  |
+  1890→
+  1891→### 5. Cells (every non-empty cell with style)
+  1892→#### Row 1 (height=28.0)
+  1893→| Cell | Value (trunc 60) | Type | Style | Merged? | numFmt |
+  1894→|------|------------------|------|-------|---------|--------|
+  1895→| A1 | Data | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1896→| B1 | Atividade Médica / Exame | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1897→| C1 | Nº Processo | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1898→| D1 | Nome do Doente | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1899→| E1 | Nº Inscrição | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1900→| F1 | Código do Ato | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1901→| G1 | Observações | 3 | font="Calibri 10pt B #FFFFFF" fill=FF6D28D9 (solid) border[t:thin/#9CA3AF l:thin/#9CA3AF b:thin/#9CA3AF r:thin/#9CA3AF] align=center middle wrap |  |  |
+  1902→
+  1903→### 10. Data validations
+  1904→- **B2** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1905→- **B3** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1906→- **B4** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1907→- **B5** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1908→- **B6** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1909→- **B7** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1910→- **B8** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1911→- **B9** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1912→- **B10** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1913→- **B11** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1914→- **B12** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1915→- **B13** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1916→- **B14** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1917→- **B15** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1918→- **B16** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1919→- **B17** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1920→- **B18** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1921→- **B19** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1922→- **B20** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1923→- **B21** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1924→- **B22** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1925→- **B23** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1926→- **B24** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1927→- **B25** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1928→- **B26** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1929→- **B27** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1930→- **B28** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1931→- **B29** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1932→- **B30** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1933→- **B31** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1934→- **B32** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1935→- **B33** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1936→- **B34** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1937→- **B35** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1938→- **B36** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1939→- **B37** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1940→- **B38** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1941→- **B39** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1942→- **B40** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1943→- **B41** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1944→- **B42** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1945→- **B43** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1946→- **B44** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1947→- **B45** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1948→- **B46** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1949→- **B47** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1950→- **B48** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1951→- **B49** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1952→- **B50** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1953→- **B51** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1954→- **B52** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1955→- **B53** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1956→- **B54** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1957→- **B55** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1958→- **B56** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1959→- **B57** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1960→- **B58** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1961→- **B59** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1962→- **B60** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1963→- **B61** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1964→- **B62** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1965→- **B63** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1966→- **B64** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1967→- **B65** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1968→- **B66** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1969→- **B67** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1970→- **B68** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1971→- **B69** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1972→- **B70** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1973→- **B71** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1974→- **B72** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1975→- **B73** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1976→- **B74** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1977→- **B75** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1978→- **B76** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1979→- **B77** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1980→- **B78** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1981→- **B79** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1982→- **B80** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1983→- **B81** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1984→- **B82** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1985→- **B83** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1986→- **B84** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1987→- **B85** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1988→- **B86** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1989→- **B87** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1990→- **B88** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1991→- **B89** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1992→- **B90** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1993→- **B91** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1994→- **B92** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1995→- **B93** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1996→- **B94** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1997→- **B95** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1998→- **B96** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  1999→- **B97** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+  2000→- **B98** — type=list allowBlank=true formulae=["Lista_mcdts"] op= 
+
+[showing lines 1-2000 of 3277; use offset=2001 with limit to continue reading]
