@@ -420,3 +420,31 @@ Stage Summary:
 - Categorias ocultas (hidden) com dropdowns via defined names
 - fullCalcOnLoad + valores redundantes para máxima compatibilidade
 - UI da app NÃO foi alterada (apenas o motor de exportação)
+
+---
+Task ID: 9
+Agent: Main Agent
+Task: Criar ficheiro de regras REGRAS.md e aplicar regras de identidade do projeto
+
+Work Log:
+- Lida especificação do utilizador: Regra 0 (ler REGRAS.md antes de tudo) + 8 regras adicionais
+- Ajuste do utilizador: CardTitle do card do menu (Mapa Interno) mantém "Mapa Interno" (não "Legado")
+- Criado /home/z/my-project/REGRAS.md com:
+  * Regra 0: leitura obrigatória antes de qualquer tarefa
+  * Regra 1: identidade da app (Legado + © 2026 3 Kambas — Criado e Desenvolvido por Oliveira Baltazar, MD)
+  * Regra 2: UI proibida sem pedido explícito
+  * Regra 3: commit obrigatório após cada alteração + atualizar worklog
+  * Regra 4: templates em upload/ são fonte de verdade (MAPA tamplate.xlsx + Relatório mensal do mapa especialidade.xlsx)
+  * Regra 5: Relatório Mensal Especialidade - linhas 14.7 / Arial 12pt / proibido fundo preto
+  * Regra 6: OBMC - sem duplicar mês/ano/Chefe do Serviço
+  * Regra 7: fluxo obrigatório de 9 passos antes de cada tarefa
+  * Regra 8: sanções por violação (reverter + pedir desculpa)
+  * Regra 9: histórico de alterações ao ficheiro
+- Commit isolado: 9e3a881 "docs(regras): criar ficheiro REGRAS.md com Regra 0 + 8 regras do projeto"
+- UI da app NÃO foi alterada neste commit (apenas criado REGRAS.md)
+
+Stage Summary:
+- Ficheiro de regras criado e versionado em /home/z/my-project/REGRAS.md
+- A próxima tarefa (renomear "Médico Interno" → "Legado" e copyright → "3 Kambas") ainda NÃO foi executada
+- À espera de confirmação do utilizador para aplicar Regra 1 ao src/app/page.tsx, layout.tsx, manifest.json
+- Princípio estabelecido: ler REGRAS.md antes de qualquer alteração futura
