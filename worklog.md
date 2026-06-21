@@ -448,3 +448,41 @@ Stage Summary:
 - A próxima tarefa (renomear "Médico Interno" → "Legado" e copyright → "3 Kambas") ainda NÃO foi executada
 - À espera de confirmação do utilizador para aplicar Regra 1 ao src/app/page.tsx, layout.tsx, manifest.json
 - Princípio estabelecido: ler REGRAS.md antes de qualquer alteração futura
+
+---
+Task ID: 10
+Agent: Main Agent
+Task: Aplicar Regra 1 (identidade da app) - renomear para Legado + copyright 3 Kambas
+
+Work Log:
+- Lido REGRAS.md completo (Regra 0) antes de iniciar
+- git log --oneline -5 confirmado estado limpo
+- Identificadas todas as ocorrências de 'Médico Interno' em src/app/page.tsx, src/app/layout.tsx, public/manifest.json
+- Alterações aplicadas em src/app/page.tsx:
+  * Linha 662: alt logo loading 'Médico Interno' -> 'Legado'
+  * Linha 678: alt logo login 'Médico Interno' -> 'Legado'
+  * Linha 680: CardTitle login 'Médico Interno' -> 'Legado'
+  * Linhas 829-830: rodapé login -> '© 2026 3 Kambas — Criado e Desenvolvido por Oliveira Baltazar, MD' (era 2 linhas, agora 1)
+  * Linha 883: alt logo menu card 'Médico Interno' -> 'Legado'
+  * Linha 891: badge card menu 'Médico Interno' -> 'Legado'
+  * Linhas 991-992: rodapé menu -> '© 2026 3 Kambas — ...' (1 linha)
+  * Linha 1181: alt logo header app 'Médico Interno' -> 'Legado'
+  * Linha 2646: rodapé dentro da app -> '© 2026 3 Kambas — ...'
+- Alterações aplicadas em src/app/layout.tsx:
+  * title, description, keywords, openGraph.title, openGraph.description -> 'Legado'
+- Alterações aplicadas em public/manifest.json:
+  * name, short_name, description -> 'Legado'
+- Validado: rg 'Médico Interno' nos 3 ficheiros = 0 ocorrências
+- CardTitle do menu (linha 884) MANTÉM 'Mapa Interno' (ajuste do utilizador)
+- Subtitle 'Resumo Mensal Médicos' MANTIDO
+- 'Médico Interno v1.1' em db.ts:464 (appVersion) mantido - metadata interna não-visível
+- 'LegadoDatabase' em db.ts mantido (já era Legado)
+- npm run build: sucesso (8.2s), 4 páginas estáticas geradas
+- Commit: 483e58e 'fix(identidade): aplicar Regra 1 - renomear app para Legado + copyright 3 Kambas'
+
+Stage Summary:
+- Regra 1 do REGRAS.md aplicada com sucesso
+- App renomeada 'Médico Interno' -> 'Legado' em todos os locais visíveis ao utilizador
+- Copyright unificado em '© 2026 3 Kambas — Criado e Desenvolvido por Oliveira Baltazar, MD'
+- Nada de UI estrutural foi alterado (cores, tamanhos, layout, fontes mantidos)
+- À espera de confirmação do utilizador e/ou próxima tarefa
