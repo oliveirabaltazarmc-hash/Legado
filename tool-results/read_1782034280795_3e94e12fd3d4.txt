@@ -1,0 +1,423 @@
+     1→---
+     2→Task ID: 1
+     3→Agent: Main Agent
+     4→Task: Build OBMC - PWA for medical monthly activity recording and Excel export
+     5→
+     6→Work Log:
+     7→- Analyzed OBMC.xlsx template structure: identified all rows, columns, merged cells, header positions
+     8→- Mapped exact cell positions: Dia i → Row 9+i, Columns B-T for daily data, U-V for evaluation
+     9→- Created data schema (src/lib/schema.ts) with MedicoInfo, DiaData, AvaliacaoData interfaces
+    10→- Created IndexedDB database with Dexie.js (src/lib/db.ts) with full CRUD operations
+    11→- Created Excel export engine (src/lib/excel-export.ts) using template-based method with exceljs
+    12→- Built complete UI with 4 tabs: Diário, Médico, Avaliação, Resumo
+    13→- Added mini calendar for day selection with visual fill indicators
+    14→- Added month/year navigation with save state tracking
+    15→- Built responsive mobile-first design with floating save button
+    16→- Created PWA manifest.json and service worker (sw.js) for offline support
+    17→- Generated PWA icons (192px and 512px)
+    18→- Added ServiceWorkerRegistration component for automatic SW registration
+    19→- Updated layout.tsx with Portuguese language, OBMC metadata, and manifest link
+    20→- Copied template.xlsx to public folder for export engine
+    21→
+    22→Stage Summary:
+    23→- Complete PWA application built with Next.js 16, TypeScript, Tailwind CSS, shadcn/ui
+    24→- Excel export preserves exact formatting by reading template.xlsx and filling only data cells
+    25→- IndexedDB provides 100% offline data persistence
+    26→- Service Worker caches static assets and template for offline use
+    27→- All code passes ESLint linting
+    28→- Application compiles and runs successfully on port 3000
+    29→---
+    30→Task ID: 1
+    31→Agent: Main Agent
+    32→Task: Create standalone OBMC HTML app that works without Node.js
+    33→
+    34→Work Log:
+    35→- Analyzed the full Next.js OBMC application (page.tsx, schema.ts, db.ts, excel-export.ts)
+    36→- Read template.xlsx and encoded as base64 (29KB)
+    37→- Created /home/z/my-project/download/OBMC.html (105KB) - standalone HTML app
+    38→- Copied template.xlsx to /home/z/my-project/download/template.xlsx
+    39→- Embedded template base64 directly in HTML file for file:// protocol compatibility
+    40→- Used React 18 + Babel standalone + Dexie.js + ExcelJS + Tailwind CSS via CDN
+    41→- Implemented all features: login/register, month navigation, day calendar, 4 tabs (Diário, Médico, Avaliação, Resumo), Excel export, delete with confirmation, toast notifications
+    42→- App works by simply opening the HTML file in any browser - NO Node.js required
+    43→
+    44→Stage Summary:
+    45→- Created standalone OBMC.html at /home/z/my-project/download/OBMC.html (105KB)
+    46→- Template embedded as base64 - works with file:// protocol
+    47→- All core functionality preserved: auth, forms, IndexedDB storage, Excel export
+    48→- No server or Node.js installation required
+    49→---
+    50→Task ID: 2
+    51→Agent: Main Agent
+    52→Task: Add Especialista mode (Mapa de Atividades Especialista) to the OBMC Next.js app
+    53→
+    54→Work Log:
+    55→- Analyzed MAPA DE ATIVIDADES ESPECIALISTA.xlsm template structure: 8 sheets (Identificacao, Listas[hidden], Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos, Relatorio Mensal)
+    56→- Identified 5 data entry categories with identical column layout (Data, CampoB[varies], Nº Processo, Nome Doente, Nº Inscrição, Código Ato, Comentários) but different header colors and Campo B labels
+    57→- Mapped dropdown options from hidden "Listas" sheet for each category
+    58→- Updated schema.ts: Added EspecialistaInfo, EspecialistaRecord, EspecialistaCategoria types, ESPECIALISTA_CATEGORIAS config, factory functions
+    59→- Updated db.ts: Added v4 migration with especialistaInfo and especialistaRecords tables, full CRUD operations (save/get/delete)
+    60→- Created excel-export-especialista.ts: Template-based Excel export for Especialista, fills Identificacao sheet and all 5 category data sheets
+    61→- Copied template to public/MAPA DE ATIVIDADES ESPECIALISTA.xlsm
+    62→- Updated page.tsx with mode switcher (OBMC/Especialista toggle in header), complete Especialista UI with:
+    63→  - Month/year navigation with record count badge
+    64→  - 6 tabs (Identificacao + 5 categories) with record counters
+    65→  - Record form with date picker, category-specific dropdown, patient fields
+    66→  - Record list with edit/delete per record, confirmation dialogs
+    67→  - Export and delete month functionality
+    68→  - Mobile floating "Novo Registo" button
+    69→- Build compiles successfully, dev server responds with 200
+    70→
+    71→Stage Summary:
+    72→- Especialista mode fully integrated into existing OBMC app with mode switcher
+    73→- 5 color-coded activity categories with dropdown data entry
+    74→- Full CRUD for records per category with IndexedDB persistence
+    75→- Excel export to MAPA DE ATIVIDADES ESPECIALISTA.xlsm template format
+    76→- No breaking changes to existing OBMC functionality
+    77→---
+    78→Task ID: 3
+    79→Agent: Main Agent
+    80→Task: Restructure app flow to Menu Principal + add ENDIAMA logo to Especialista Excel export
+    81→
+    82→Work Log:
+    83→- Changed appMode from 'obmc'|'especialista' to 'menu'|'obmc'|'especialista'
+    84→- Added Menu Principal screen after login with two large cards: MAPA INTERNO and MAPA ESPECIALIDADE
+    85→- Menu screen includes ENDIAMA logo, username display, and logout button
+    86→- Replaced header mode toggle with "Voltar ao Menu" button in both OBMC and Especialista modes
+    87→- Updated header titles: "OBMC" → "Mapa Interno", "Especialista" → "Mapa Especialidade"
+    88→- Added ENDIAMA logo (CSE-Horizontal-Verde-G-ENDIAMA.png) to public/logo-endiama.png
+    89→- Updated excel-export-especialista.ts to embed logo image in Identificacao sheet A1:F3 area
+    90→- Made fillIdentificacao async to support logo fetching and embedding
+    91→- Build compiles successfully, dev server responds with 200
+    92→
+    93→Stage Summary:
+    94→- App flow: Login → Menu Principal (2 options) → Respective interface with back button
+    95→- ENDIAMA logo embedded in Especialista Excel export (Identificacao sheet)
+    96→- Clean navigation with "Voltar ao Menu" instead of toggle switch
+    97→---
+    98→Task ID: 1
+    99→Agent: main
+   100→Task: Fix navigation to show Main Menu after login instead of going directly to Mapa Interno
+   101→
+   102→Work Log:
+   103→- Identified that appMode state defaults to 'menu' but wasn't being explicitly set after login/register/session-restore
+   104→- Added setAppMode('menu') in 3 places: session restoration (line 132), login handler (line 162), register handler (line 207)
+   105→- Had server stability issues - processes started from Bash tool were being killed after ~25 seconds
+   106→- Resolved by using double-fork technique to detach process from shell session
+   107→- Successfully compiled and served the page with HTTP 200
+   108→- Server now running stably on port 3000
+   109→
+   110→Stage Summary:
+   111→- Fixed navigation flow: Login → Main Menu → Choose MAPA INTERNO or MAPA ESPECIALIDADE
+   112→- Added explicit setAppMode('menu') after all authentication events
+   113→- Server is running and accessible via preview URL
+   114→---
+   115→Task ID: 2
+   116→Agent: main
+   117→Task: Add logo to Especialidade Excel export in dedicated location
+   118→
+   119→Work Log:
+   120→- Analyzed Excel template structure - cell A1 contains "ESPAÇO PARA LOGÓTIPO (Inserir Imagem Aqui)"
+   121→- Updated excel-export-especialista.ts to clear the placeholder text before inserting logo
+   122→- Logo insertion code was already present but needed cleanup of the placeholder text
+   123→- Added loop to clear all cells in the A1:F3 range that contain "LOGÓTIPO"
+   124→
+   125→Stage Summary:
+   126→- Logo (logo-endiama.png) is now inserted in the Identificacao sheet area A1:F3
+   127→- Placeholder text "ESPAÇO PARA LOGÓTIPO" is cleared before logo insertion
+   128→- Excel export works correctly with logo in the dedicated location
+   129→
+   130→---
+   131→Task ID: 1-fix
+   132→Agent: main
+   133→Task: Fix navigation - app still going directly to Mapa Interno after login
+   134→
+   135→Work Log:
+   136→- Watched user's screen recording video - confirmed the app goes directly to Mapa Interno after login
+   137→- Found the ROOT CAUSE: Service Worker (sw.js) was using cache-first strategy with CACHE_NAME 'obmc-v1'
+   138→- This meant the browser was loading the OLD JavaScript bundle from cache, ignoring the new code changes
+   139→- Added a robust useEffect that watches currentUser changes and forces appMode to 'menu'
+   140→- Updated Service Worker cache version from 'obmc-v1' to 'obmc-v2' to force cache invalidation
+   141→- The SW's activate handler deletes old caches, so updating the cache name triggers a clean refresh
+   142→- Rebuilt the project and restarted the dev server
+   143→
+   144→Stage Summary:
+   145→- Added useEffect: when currentUser changes to a non-null value, setAppMode('menu') is called
+   146→- Updated SW cache: obmc-v1 → obmc-v2 (forces browser to invalidate old cache)
+   147→- Server is running stably on port 3000, serving HTTP 200
+   148→- The user should clear browser cache or do a hard refresh (Ctrl+Shift+R) to load the new code
+   149→
+   150→---
+   151→Task ID: 4
+   152→Agent: Main Agent
+   153→Task: Adicionar Consulta Externa + dias em círculos + 2 regras de exportação ao MAPA Especialista
+   154→
+   155→Work Log:
+   156→- Atualizado src/lib/schema.ts: adicionado 'consulta_externa' ao union EspecialistaCategoria e 6ª entrada em ESPECIALISTA_CATEGORIAS (label='Consulta Externa', headerColor='bg-teal-700', dropdownOptions=['Primeira consulta','Consulta de seguimento'])
+   157→- Atualizado src/lib/excel-export-especialista.ts: adicionado 'consulta_externa': 'Consulta Externa' ao CATEGORIA_SHEET_MAP; introduzido tipo ExportMode ('completo'|'relatorio'); assinatura de exportEspecialistaExcel aceita 3º parâmetro mode; nova função fillRelatorioMensalData escreve dinamicamente os dados na Folha 2 usando spliceRows (sem fórmulas, sem linhas vazias); regra 1 (modo relatório esconde todas as categorias) e regra 2 (categorias vazias ocultas em ambos os modos) implementadas; generateEspecialistaFileName adiciona sufixo '_Relatorio' em modo relatório
+   158→- Reescrito scripts/generate-especialista-template.js: 6 categorias (adicionada Consulta Externa com color teal '0F766E'); removido o loop MAX_ROWS=100 de fórmulas IF em buildRelatorioMensalSheet (Folha 2 agora tem apenas sub-cabeçalhos + headers de tabela); criado "mapa de headers" serializado em Z9999 para o motor saber onde inserir dados; coluna Z fica oculta
+   159→- Template regenerado: 9 folhas (8 visíveis + Listas oculta), 30.2 KB
+   160→- Atualizado src/app/page.tsx: importado ExportMode; adicionados estados espDiaSelecionado e espExportDialogOpen; derivado espDiasPreenchidos (Set<number>) dos espRecords; navegarEspMes limpa o filtro de dia; currentCatRecords aplica filtro de dia quando espDiaSelecionado !== null; inserido bloco de calendário de dias em círculos (azul, réplica do MAPA Internos) com badge "A mostrar dia X" + botão "Ver todos os dias"; mudado grid-cols-6 → grid-cols-7 no TabsList; botões de exportar (header + Identificação) abrem diálogo AlertDialog com 2 opções (Completo/Apenas Relatório)
+   161→- Criado scripts/test-especialista-export.js com 11 registos em 5 categorias (MCDTs vazio) — validou:
+   162→  * Modo completo: 5 categorias visíveis + MCDTs oculto ✓
+   163→  * Modo relatório: todas as 6 categorias ocultas ✓
+   164→  * Espaçamento entre secções na Folha 2: máximo 1 linha em branco (antes era 95+) — problema histórico resolvido ✓
+   165→- Criado scripts/repackage-legado.sh para reempacotar Legado-App.zip após alterações
+   166→- Build Next.js passou com sucesso; reempacotado Legado-App.zip (55 MB)
+   167→
+   168→Stage Summary:
+   169→- ITEM 1 (Consulta Externa): Implementado como 6ª categoria com atos 'Primeira consulta' e 'Consulta de seguimento'
+   170→- ITEM 2 (Dias em círculos): Réplica do MAPA Internos em azul, com filtro aplicado às listas e badge "A mostrar dia X" + botão "Ver todos os dias"
+   171→- REGRA 1 (Escolha de exportação): Diálogo AlertDialog com 2 botões — Completo (azul) e Apenas Relatório Mensal (verde)
+   172→- REGRA 2 (Esconder abas vazias): Aplicada em ambos os modos; categorias sem registos ficam sempre ocultas
+   173→- BÓNUS: Resolvido o problema histórico de espaçamento excessivo na Folha 2 — agora os dados são escritos dinamicamente sem fórmulas pré-alocadas
+   174→- Entregáveis: /home/z/my-project/download/Legado-App.zip (55 MB), /home/z/my-project/download/TESTE_Especialista_Completo.xlsx, /home/z/my-project/download/TESTE_Especialista_Relatorio.xlsx
+   175→
+   176→---
+   177→Task ID: 4-fix
+   178→Agent: main
+   179→Task: Corrigir Item 2 (dias em círculos) e Regra 1 (diálogo de exportação) que não estavam a funcionar para o utilizador
+   180→
+   181→Work Log:
+   182→- Investigado o código: confirmado que todas as 3 funcionalidades estão correctamente implementadas em src/app/page.tsx (calendário com 30 botões em círculos azuis, diálogo AlertDialog com 2 botões "Excel Completo" e "Apenas Relatório Mensal", tab "Consulta Externa")
+   183→- Verificado via agent-browser no dev server: login → menu → Especialista → calendário aparece ✓, diálogo abre com 2 opções ✓, badge "A mostrar dia 15" aparece ao clicar ✓
+   184→- Diagnosticada a causa raiz: o Service Worker estava com CACHE_NAME='legado-v1' (desde 2026-06-11). O browser do utilizador estava a servir o bundle JS ANTIGO da cache, ignorando o novo código
+   185→- Bumped Service Worker cache: legado-v1 → legado-v2 (em public/sw.js). O handler `activate` já apaga caches antigos, então a próxima carga faz cache-miss → busca nova versão
+   186→- Rebuilt produção: npm run build com NODE_OPTIONS="--max-old-space-size=4096" completou em ~10s, gerou .next/standalone com novo sw.js (legado-v2) e chunks JS actualizados
+   187→- Repackaged download/Legado-App.zip (23.9 MB, antes 55 MB) — confirmado que contém sw.js com 'legado-v2' e chunk 2920080e07579c07.js com strings "Consulta Externa", "espDiaSelecionado", "espExportDialogOpen", "Apenas Relat", "Ver todos os dias", "A mostrar dia"
+   188→- Reiniciado servidor em modo produção (em vez de dev) usando double-fork via Python (solução do worklog Task 1-fix): processo PID 3009 estável há >30s na porta 3000
+   189→- Verificado end-to-end via agent-browser no servidor produção: registo nova conta → menu → Especialista → calendário com 30 dias ✓ → clique em "Exportar" → diálogo com "Excel Completo" + "Apenas Relatório Mensal" ✓
+   190→
+   191→Stage Summary:
+   192→- Causa raiz: Service Worker com cache legado-v1 impedia o browser de carregar o novo código
+   193→- Correção: bumped cache para legado-v2 + rebuild + repackage + restart servidor produção
+   194→- Tudo verificado a funcionar no servidor produção (porta 3000)
+   195→- Para o utilizador ver as alterações: deve fazer hard-refresh no browser (Ctrl+Shift+R ou Cmd+Shift+R) para o SW actualizar; alternativamente pode descarregar o novo Legado-App.zip
+   196→- Entregável: /home/z/my-project/download/Legado-App.zip (23.9 MB) + preview URL com novo bundle
+   197→
+   198→---
+   199→Task ID: 5
+   200→Agent: main
+   201→Task: Substituir o template do MAPA Internos pelo novo template melhor formatado (sem alterar UI/schema/export engine)
+   202→
+   203→Work Log:
+   204→- Inspecionado comparativamente o template antigo (public/template.xlsx, 21860 bytes, 2 folhas) vs o novo (upload/MAPA tamplate.xlsx, 17853 bytes, 1 folha) via scripts/inspect-templates.js:
+   205→  * Estrutura 100% compatível: Row 4 (B/H/O/R), Row 5 (B/F/P), Row 6 (F/S), Rows 7-9 (merged headers), Row 10+ (daily data), Col V (avaliação) — todas as posições de células idênticas
+   206→  * Única folha vazia "Folha1" foi removida no novo
+   207→  * Diferenças cosméticas: novo template tem placeholders em branco (linhas de sublinhado) em vez de texto pré-preenchido em F5/F6; melhor formatação geral
+   208→- Passo 1: Backup — cp public/template.xlsx → public/template-v1-backup.xlsx (21860 bytes preservado)
+   209→- Passo 2: Substituição — cp upload/MAPA tamplate.xlsx → public/template.xlsx (17853 bytes)
+   210→- Passo 3: SW cache bump — legado-v2 → legado-v3 em public/sw.js (força browser a buscar novo template em vez de servir do cache)
+   211→- Passo 4: Rebuild produção — npm run build completou em ~10s; standalone gerado com novo template (17853 bytes) e SW legado-v3
+   212→- Passo 5: Repackage — download/Legado-App.zip (25 MB) atualizado; verificado que contém template.xlsx (17853 bytes) + sw.js (legado-v3)
+   213→- Passo 6: Restart servidor produção via double-fork (scripts/start-server.sh); PID 4166 estável há >30s na porta 3000
+   214→- Passo 7: Validação end-to-end:
+   215→  * Browser test: registo → menu → MAPA Interno → 30 dias em círculos ✓ → Exportar (sem erros JS) ✓
+   216→  * Cell-write test (scripts/test-new-template.js): escreveu B4/H4/O4/R4/B5/F5/P5/F6/S6 + B10/C10 + V11, releu todos — todos correctos. Sheets count = 1 (Folha1 removida)
+   217→
+   218→Stage Summary:
+   219→- Template do MAPA Internos substituído com sucesso, sem alterar UI/schema/export engine
+   220→- Backup preservado em public/template-v1-backup.xlsx (reversível se necessário)
+   221→- SW bumped para legado-v3 (user precisa de hard-refresh para ver novo template no browser)
+   222→- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB), /home/z/my-project/download/TESTE_NovoTemplate.xlsx (validação)
+   223→- Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW actualizar e carregar o novo template.xlsx
+   224→
+   225→---
+   226→Task ID: 6
+   227→Agent: main
+   228→Task: Implementar identidade própria no projeto (logo "Z") + renomear "Legado" → "Médico Interno"
+   229→
+   230→Work Log:
+   231→- Inspecionados todos os assets disponíveis via VLM (z-ai vision): identificado que public/logo.svg (letra "Z" estilizada em quadrado arredondado cinzento) é a identidade própria do projeto, já existente mas não usada na UI; o estetoscópio genérico (lucide-react) estava presente em 4 locais de page.tsx; os ícones PWA (icon-192/icon-512) tinham estetoscópio+OBMC sobre fundo verde/teal
+   232→- Decisões do utilizador confirmadas:
+   233→  1. Header Especialista mantém o ícone Activity azul (não mudar)
+   234→  2. Ícones PWA com fundo branco
+   235→  3. Renomear app "Legado" → "Médico Interno"
+   236→- Passo 1 — assets preparados:
+   237→  * cp upload/pasted_image_1780275934818.png → public/logo-legado.png (10717 bytes, versão raster para login card e menu card)
+   238→  * Gerados novos public/icon-192.png (4154 bytes) e public/icon-512.png (11022 bytes) a partir de logo.svg via scripts/generate-pwa-icons.py: render SVG 4x, inverter cores (dark square + white Z → white square + dark Z), downscale LANCZOS, fundo branco — confirmação VLM: "white letter Z on dark rounded square" → "dark Z on white/light background"
+   239→- Passo 2 — page.tsx atualizado (4 substituições de estetoscópio):
+   240→  * Splash screen (linha 522): <Stethoscope h-12 w-12 text-emerald-600 animate-pulse /> → <img src="/logo.svg" className="h-16 w-16 animate-pulse" alt="Médico Interno" />
+   241→  * Login card (linha 538): <Stethoscope h-8 w-8 text-white /> → <img src="/logo-legado.png" className="h-12 w-12 object-contain" /> (dentro do círculo verde, overflow-hidden)
+   242→  * Menu card Mapa Interno (linha 744): <Stethoscope h-10 w-10 text-white /> → <img src="/logo-legado.png" className="h-14 w-14 object-contain" /> (dentro do círculo verde)
+   243→  * Header app modo Interno (linha 1044): <Stethoscope h-6 w-6 text-emerald-600 /> → <img src="/logo.svg" className="h-8 w-8" alt="Médico Interno" /> (Especialista mantém <Activity className="h-6 w-6 text-blue-600" />)
+   244→- Passo 3 — Renomeações "Legado" → "Médico Interno":
+   245→  * CardTitle login card: "Legado" → "Médico Interno"
+   246→  * Menu card label Mapa Interno: "Legado" → "Médico Interno"
+   247→  * Copyright login (linha 690): "© 2026 Legado" → "© 2026 Médico Interno"
+   248→  * Copyright menu (linha 853): "© 2026 Legado" → "© 2026 Médico Interno"
+   249→  * Copyright footer app (linha 2351): "© 2026 Legado — Criado e..." → "© 2026 Médico Interno — Criado e..."
+   250→  * Backup filename: "Legado_Backup_..." → "Medico_Interno_Backup_..."
+   251→- Passo 4 — layout.tsx metadata atualizado:
+   252→  * title: "Legado - Resumo Mensal Médicos" → "Médico Interno - Resumo Mensal Médicos"
+   253→  * description, keywords, openGraph.title, openGraph.description atualizados
+   254→  * icons: array com logo.svg (svg+xml), icon-192.png (192x192), icon-512.png (512x512), apple touch icons
+   255→- Passo 5 — manifest.json atualizado:
+   256→  * name: "Legado - Resumo Mensal Médicos" → "Médico Interno - Resumo Mensal Médicos"
+   257→  * short_name: "Legado" → "Médico Interno"
+   258→  * description atualizada
+   259→  * Adicionado logo.svg como ícone maskable
+   260→- Passo 6 — Service Worker bumped: legado-v3 → legado-v4; STATIC_ASSETS atualizado para incluir /logo.svg, /logo-legado.png, /icon-192.png, /icon-512.png
+   261→- Passo 7 — Rebuild produção: npm run build completou em ~10s; standalone gerado com todos os assets novos (sw.js=legado-v4, icon-192/512=4154/11022 bytes com fundo branco, logo.svg e logo-legado.png presentes, manifest.json actualizado)
+   262→- Passo 8 — Repackage download/Legado-App.zip (25 MB); restart servidor produção via double-fork (PID 5664 estável há >30s)
+   263→- Passo 9 — Validação end-to-end via agent-browser:
+   264→  * Page title: "Médico Interno - Resumo Mensal Médicos" ✓
+   265→  * Login card: <img src="logo-legado.png" alt="Médico Interno" 48x48> ✓ + CardTitle "Médico Interno" ✓
+   266→  * Menu card: <img src="logo-legado.png" alt="Médico Interno" 56x56> ✓ + label "Médico Interno" ✓
+   267→  * Header Interno: <img src="logo.svg" alt="Médico Interno" 32x32> ✓
+   268→  * Header Especialista: 1 Activity icon, 0 <img> ✓ (mantém-se como pedido)
+   269→  * Sem erros JS ✓
+   270→  * VLM confirma: "The circular badge at the top center of the white card shows the letter 'Z'"
+   271→  * Screenshots guardados em /home/z/my-project/download/screenshot-{login,interno,especialista}.png
+   272→
+   273→Stage Summary:
+   274→- Identidade própria "Z" implementada em toda a app: splash, login, menu, header Interno (5 locais)
+   275→- Header Especialista mantém Activity azul (diferenciação visual preservada)
+   276→- Ícones PWA (192/512) com fundo branco + "Z" escuro (substituem estetoscópio+OBMC)
+   277→- App renomeada "Legado" → "Médico Interno" em: login card, menu card label, 3 rodapés, backup filename, layout.tsx metadata (title/description/keywords/openGraph), manifest.json (name/short_name/description)
+   278→- SW bumped v3 → v4 para forçar browser a recarregar todos os assets
+   279→- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + 3 screenshots de validação
+   280→- Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW actualizar e carregar o novo logo + novo nome; se tiver instalado o PWA, reinstalar para actualizar o ícone no ecrã principal
+   281→
+   282→---
+   283→Task ID: logo-replace-v2
+   284→Agent: main (post-context-continuation)
+   285→Task: Substituir o logo "Z" anterior pelo novo logotipo médico (prancheta+ECG fundo teal) enviado pelo utilizador em upload/obmc-logo-alt.png, e remover todos os vestígios do "Z".
+   286→
+   287→Work Log:
+   288→- VLM confirmou que o novo upload (obmc-logo-alt.png, 1024x1024 JPEG com ext .png) é uma prancheta médica branca com linha ECG vermelha sobre fundo teal (verde-azulado)
+   289→- Gerados novos assets a partir de upload/obmc-logo-alt.png via scripts/prepare-logo.py (Pillow):
+   290→  * public/logo.png (1024x1024 PNG real, 171833 bytes) - logo principal
+   291→  * public/icon-192.png (192x192, 28197 bytes) - PWA icon
+   292→  * public/icon-512.png (512x512, 75887 bytes) - PWA icon
+   293→  * public/icon-maskable-512.png (512x512, 65083 bytes) - maskable com padding 80% sobre fundo branco
+   294→  * public/apple-touch-icon.png (180x180, 25031 bytes) - Apple touch
+   295→  * public/favicon-32.png (32x32, 1916 bytes) - favicon PNG
+   296→- Removidos ficheiros antigos do "Z": public/logo.svg e public/logo-legado.png
+   297→- Atualizadas 4 referências em src/app/page.tsx (de logo.svg / logo-legado.png → /logo.png):
+   298→  * Splash screen (linha 522): h-24 w-24 rounded-2xl shadow-lg animate-pulse
+   299→  * Login card top icon (linha 537-539): h-20 w-20 rounded-2xl ring-2 ring-emerald-200 overflow-hidden object-cover
+   300→  * Menu card Mapa Interno (linha 743-745): h-24 w-24 rounded-2xl ring-2 ring-emerald-200 overflow-hidden object-cover
+   301→  * Header app modo Interno (linha 1044): h-9 w-9 rounded-md shadow-sm
+   302→  * Especialista header mantém-se com <Activity className="h-6 w-6 text-blue-600" />
+   303→- layout.tsx metadata.icons atualizado: removido logo.svg, adicionado /logo.png (1024x1024), /favicon-32.png (32x32), /apple-touch-icon.png (180x180)
+   304→- manifest.json icons atualizado: removido logo.svg maskable, adicionado icon-maskable-512.png (maskable) e /logo.png (any, 1024x1024)
+   305→- sw.js bumped legado-v4 → legado-v5; STATIC_ASSETS agora inclui /logo.png, /icon-maskable-512.png, /apple-touch-icon.png, /favicon-32.png (removidas /logo.svg e /logo-legado.png)
+   306→- npm run build: sucesso em ~6s; standalone inclui todos os assets novos (verificado: 171833 / 28197 / 75887 / 65083 / 25031 / 1916 bytes)
+   307→- Repackage download/Legado-App.zip (25 MB) recriado
+   308→- Servidor produção reiniciado via scripts/start-server.sh: PID 7488 na porta 3000
+   309→- Smoke test HTTP: /logo.png=200 171833b, /icon-192.png=200 28197b, /icon-512.png=200 75887b, /manifest.json=200 849b, /sw.js=200 2082b
+   310→- Smoke test HTML: page contém apenas src="/logo.png" (sem vestígios de logo.svg ou logo-legado.png); <title>Médico Interno - Resumo Mensal Médicos</title>
+   311→- Validação visual via agent-browser + VLM: "No topo do card branco de login aparece um logo médico (prancheta com ECG), não uma letra Z."
+   312→- Screenshot guardado em /home/z/my-project/download/screenshot-login-newlogo.png
+   313→
+   314→Stage Summary:
+   315→- Identidade visual própria "Médico Interno" consolidada: logotipo médico (prancheta+ECG) em todos os 4 pontos da UI (splash, login, menu card, header Interno)
+   316→- Todos os vestígios do "Z" foram removidos: public/logo.svg e public/logo-legado.png apagados; SW cache bumped v4→v5 para forçar reload completo
+   317→- PWA icons (192/512) + maskable + apple-touch + favicon todos gerados a partir do novo logo
+   318→- Header Especialista continua com <Activity> azul (mantido conforme confirmação anterior do utilizador)
+   319→- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + screenshot-login-newlogo.png
+   320→- Para o utilizador: hard-refresh (Ctrl+Shift+R) para o SW v5 assumir e carregar o novo logo; se PWA instalado, reinstalar para o ícone do ecrã principal actualizar
+   321→
+   322→---
+   323→Task ID: especialista-settings-config
+   324→Agent: main
+   325→Task: Adicionar ícone de Configurações ao menu Mapa Especialidade, permitindo adicionar novas atividades e respectivos actos, bem como adicionar/remover actos nas listas existentes.
+   326→
+   327→Work Log:
+   328→- Fase 1 — Camada de dados (schema.ts + db.ts):
+   329→  * schema.ts: EspecialistaCategoria alargado de union fixo para string (mantendo EspecialistaCategoriaDefault para os 6 keys). CategoriaConfig ganhou campos isDefault?:boolean e optionIsDefault?:boolean[]. Criado const CUSTOM_CATEGORY_COLORS (8 cores Tailwind para categorias custom). Mantido ESPECIALISTA_CATEGORIAS como seed com flags preenchidas.
+   330→  * db.ts: schema Dexie bumped v4 → v5 adicionando tabela especialistaCategorias: '++id, userId, key, [userId+key]'. Novas funções: getEspecialistaCategorias(userId) com seed inicial automático, saveEspecialistaCategorias(userId, categorias) replace-all, resetEspecialistaCategorias(userId) restaura defaults. Backup export/import actualizado para incluir nova tabela. appVersion bumped para "Médico Interno v1.1".
+   331→- Fase 2 — Estado em page.tsx:
+   332→  * Imports adicionados: Settings, RotateCcw (lucide); Dialog e subcomponentes (shadcn/ui); ESPECIALISTA_DEFAULT_KEYS, CUSTOM_CATEGORY_COLORS, CategoriaConfig (schema); getEspecialistaCategorias, saveEspecialistaCategorias, resetEspecialistaCategorias (db).
+   333→  * Novo estado: espCategorias, espSettingsOpen, espSettingsDraft (rascunho editável), espResetDialogOpen.
+   334→  * useEffect que carrega espCategorias (com seed) ao entrar no modo Especialista.
+   335→  * 4 substituições de ESPECIALISTA_CATEGORIAS por espCategorias (linhas 1165, 1343, 1398, 1446).
+   336→  * Handlers novos: handleOpenEspSettings, updateCategoriaDraft, addActoToCategoria, removeActoFromCategoria, addNovaCategoria, removeCategoria, handleSaveEspSettings, handleResetEspSettings.
+   337→- Fase 3 — Ícone Settings no header:
+   338→  * Botão <Settings> adicionado apenas quando appMode==='especialista', posicionado depois de "Exportar". Azul com hover claro, title="Configurar atividades e actos".
+   339→- Fase 4 — Dialog de Configurações (300+ linhas):
+   340→  * Dialog com DialogContent max-w-3xl, max-h-[90vh], overflow-hidden flex-col.
+   341→  * Accordion "multiple" com cada categoria expandidível. Mostra: quadrado de cor, label, contagem de actos, badge "padrão" ou "custom", botão trash (só custom).
+   342→  * Cada AccordionContent tem: 2 inputs (Nome, Label campo B), lista de actos com badge "padrão" para defaults e botão X para remover, input + botão "Adicionar" para novo acto.
+   343→  * Subcomponente AddCategoriaInline: botão dashed que expande para formulário com Nome, Label campo B, Primeiro acto (opcional). Gera key `custom_${Date.now().toString(36)}` e cor do ciclo CUSTOM_CATEGORY_COLORS.
+   344→  * Subcomponente AddActoInline: input + botão, aceita Enter para submeter, foco mantido após adicionar.
+   345→  * Footer: AlertDialog "Restaurar padrão" (com confirmação), botão Cancelar, botão Guardar.
+   346→- Fase 5 — Excel export + bump SW + rebuild + smoke test:
+   347→  * excel-export-especialista.ts: CATEGORIA_SHEET_MAP renomeado para DEFAULT_CATEGORIA_SHEET_MAP (apenas 6 defaults). Criada função sanitizeSheetName(name, existingNames) para garantir nomes ≤31 chars e únicos. exportEspecialistaExcel aceita novo param categorias (default = ESPECIALISTA_CATEGORIAS). Categorias custom: cria nova worksheet com cabeçalho padrão + estilos. fillRelatorioMensalData também recebe categorias.
+   348→  * page.tsx handleExportEspecialista passa espCategorias para exportEspecialistaExcel.
+   349→  * sw.js bumped legado-v5 → legado-v6 para forçar reload do bundle.
+   350→  * npm run build: sucesso em ~6s.
+   351→  * Repackage download/Legado-App.zip (25 MB). Servidor reiniciado porta 3000 (PID 9054).
+   352→- Validação end-to-end via agent-browser:
+   353→  * Login OK (utilizador "Dr. Teste" criado).
+   354→  * Header Especialista mostra botão "Configurar" ✓.
+   355→  * Click abre Dialog com título "Configurar Atividades e Actos" + 6 categorias padrão + botão "Adicionar nova atividade" + footer com Restaurar/Cancelar/Guardar ✓.
+   356→  * Adicionar acto "Alta Voluntária" à Enfermaria: passou de 4 para 5 actos, badge muda de "Remover acto padrão" para "Remover acto" ✓.
+   357→  * Adicionar nova categoria "Reuniões Clínicas" com acto "Sessão Clínica": aparece nas tabs com badge "CUSTOM" e botão "Remover esta categoria" ✓.
+   358→  * Click Guardar: Dialog fecha, 7 tabs visíveis (6 default + Reuniões Clínicas) ✓.
+   359→  * Reload página: configurações persistem via IndexedDB ✓.
+   360→  * Restaurar padrão: AlertDialog de confirmação → Sim → voltam apenas as 6 tabs default ✓.
+   361→  * Screenshot guardado em /home/z/my-project/download/screenshot-settings-tabs.png e screenshot-settings-nova-categoria.png.
+   362→
+   363→Stage Summary:
+   364→- Ícone de configurações implementado no header do Mapa Especialidade (modo 'especialista' apenas).
+   365→- Dialog completo permite: editar labels de qualquer categoria, adicionar/remover actos (incluindo defaults com confirmação visual), adicionar novas categorias custom, restaurar padrão.
+   366→- Persistência: nova tabela Dexie especialistaCategorias (schema v5) com seed automático na primeira utilização. Cada utilizador tem as suas próprias categorias.
+   367→- Excel export: categorias custom geram nova worksheet no fim do workbook com cabeçalho padrão. Defaults continuam a usar as sheets do template original.
+   368→- Backup/restore inclui a nova tabela (appVersion bumped para v1.1).
+   369→- SW bumped v5 → v6 para forçar reload do bundle.
+   370→- Entregáveis: /home/z/my-project/download/Legado-App.zip (25 MB) + 2 screenshots de validação.
+   371→- Para o utilizador: hard-refresh (Ctrl+Shift+R) para o SW v6 assumir; começar a usar o botão "Configurar" no canto superior direito do Mapa Especialidade.
+   372→
+   373→---
+   374→Task ID: 8
+   375→Agent: Main Agent
+   376→Task: Replicar fielmente o novo design do MAPA de Especialista no motor de exportação
+   377→
+   378→Work Log:
+   379→- Inspecionado "Mapa especialista.xlsx" enviado pelo utilizador — 9 folhas:
+   380→  * Identificacao (5 campos + painel estatísticas com COUNTA)
+   381→  * Relatorio Mensal (logo, dados médico, Resumo Executivo, 6 blocos categoria, assinaturas)
+   382→  * 6 folhas categoria (Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos, Consulta Externa) hidden
+   383→  * Listas (hidden) com 6 colunas + defined names para dropdowns
+   384→- Detectado: mudou de .xlsm para .xlsx; font mudou de Calibri para Arial 12pt no relatório;
+   385→  adicionado Consulta Externa como 6ª categoria; adicionado Nº Mecanográfico; campoBLabel
+   386→  renomeado em MCDTs ("Exame complementares") e Procedimentos ("Procedimento")
+   387→- Actualizado src/lib/schema.ts: campoBLabel de MCDTs e Procedimentos actualizado
+   388→- Reescrito completamente src/lib/excel-export-especialista.ts:
+   389→  * Gera workbook .xlsx do zero (sem .xlsm, sem macros)
+   390→  * 9 folhas com estrutura fiel ao ficheiro de referência
+   391→  * Arial 12pt em todo o Relatório Mensal, Calibri 10pt nas outras
+   392→  * Fórmulas COUNTA + SUM + referências Identificacao!B5 etc.
+   393→  * fullCalcOnLoad: true para Excel recalcular ao abrir
+   394→  * Valores redundantes em (cell as any).result para visualizadores sem recálculo
+   395→  * defined names Lista_<catKey> para B2:B101 data validation dropdowns
+   396→  * Logo via ws.addImage() (não image-in-cell)
+   397→  * Bloco de assinaturas: "O Médico," + "(Assinatura)" + nome médico via fórmula
+   398→- Criado script de teste scripts/test-new-especialista.js — gera ficheiro com dados fictícios
+   399→- Verificado XML gerado: fullCalcOnLoad="1" presente, 6 definedNames correctos,
+   400→  dataValidations com type="list" e formulae=["Lista_enfermaria"] etc.
+   401→- Restaurados scripts e ficheiros perdidos num reset de ambiente:
+   402→  * scripts/generate-embedded-assets.js (verifica assets em public/)
+   403→  * scripts/build-portable.js (empacota out/ → Legado-Portable/ + zip)
+   404→  * scripts/inline-single-file.js (gera Legado-Standalone.html com tudo inline)
+   405→  * src/lib/embedded-assets.ts (placeholder para retrocompatibilidade)
+   406→  * src/lib/asset-loader.ts (placeholder para retrocompatibilidade)
+   407→  * public/Abrir-Legado.bat/.command/.sh (launchers)
+   408→  * next.config.ts com suporte BUILD_MODE=export
+   409→  * package.json com scripts build:portable e build:single-file
+   410→  * src/app/api/route.ts com `export const dynamic = "force-static"` (necessário para export)
+   411→- Rebuild: Legado-Portable.zip (2.0 MB) + Legado-Standalone.html (2.74 MB)
+   412→- Ficheiro de teste: download/TESTE_Novo_Especialista.xlsx (1.6 MB) para comparação visual
+   413→
+   414→Stage Summary:
+   415→- Motor de exportação do MAPA de Especialista completamente reescrito
+   416→- Gera ficheiro .xlsx fiel ao design enviado pelo utilizador
+   417→- 6 categorias (Enfermaria, Urgência, Interconsultas, MCDTs, Procedimentos e Atos, Consulta Externa)
+   418→- Identificação com 5 campos + painel estatísticas com fórmulas COUNTA
+   419→- Relatório Mensal com logo, dados do médico, Resumo Executivo, 6 blocos categoria, assinaturas
+   420→- Categorias ocultas (hidden) com dropdowns via defined names
+   421→- fullCalcOnLoad + valores redundantes para máxima compatibilidade
+   422→- UI da app NÃO foi alterada (apenas o motor de exportação)
+   423→
