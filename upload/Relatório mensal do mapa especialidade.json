@@ -1,120 +1,389 @@
-{"mapa design da especialidade":[{
-  "A" : "MAPA DE ATIVIDADES — ESPECIALISTA",
-  "B" : null,
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Nome do Médico:",
-  "B" : "Dr. João Silva Teste",
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Especialidade:",
-  "B" : "Cardiologia",
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Nº da Ordem:",
-  "B" : "12345",
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Nº Mecanográfico:",
-  "B" : "MC-67890",
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Mês/Ano:",
-  "B" : "Junho / 2025",
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "PAINEL DE ESTATÍSTICAS",
-  "B" : null,
-  "C" : null,
-  "D" : null,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Área",
-  "B" : null,
-  "C" : null,
-  "D" : "Total",
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Enfermaria",
-  "B" : null,
-  "C" : null,
-  "D" : 3,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Urgência",
-  "B" : null,
-  "C" : null,
-  "D" : 2,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Interconsultas",
-  "B" : null,
-  "C" : null,
-  "D" : 1,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "MCDTs",
-  "B" : null,
-  "C" : null,
-  "D" : 0,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Procedimentos e Atos",
-  "B" : null,
-  "C" : null,
-  "D" : 2,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "Consulta Externa",
-  "B" : null,
-  "C" : null,
-  "D" : 3,
-  "E" : null,
-  "F" : null
-},
-{
-  "A" : "TOTAL GERAL",
-  "B" : null,
-  "C" : null,
-  "D" : 11,
-  "E" : null,
-  "F" : null
-}]}
+[
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": null,
+        "": null,
+        "MAPADEATIVIDADES": "ESPECIALISTA"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": null,
+        "": null,
+        "MAPADEATIVIDADES": "Período: Junho / 2025"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "DADOS DO MÉDICO",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": "ESPECIALIDADE:",
+        "3": "Cardiologia",
+        "4": null,
+        "#VALUE!": "MÉDICO:",
+        "": "Dr. João Silva Teste",
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": "Nº MECANOGRÁFICO:",
+        "3": "MC-67890",
+        "4": null,
+        "#VALUE!": "Nº ORDEM:",
+        "": "12345",
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "  1. RESUMO EXECUTIVO",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": "Total",
+        "4": null,
+        "#VALUE!": "Área",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 3,
+        "4": null,
+        "#VALUE!": "Enfermaria",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 2,
+        "4": null,
+        "#VALUE!": "Urgência",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 1,
+        "4": null,
+        "#VALUE!": "Interconsultas",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 0,
+        "4": null,
+        "#VALUE!": "MCDTs",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 2,
+        "4": null,
+        "#VALUE!": "Procedimentos e Atos",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 3,
+        "4": null,
+        "#VALUE!": "Consulta Externa",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": 11,
+        "4": null,
+        "#VALUE!": "TOTAL GERAL",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "  2. DETALHE POR CATEGORIA",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "ENFERMARIA",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": "Nome do Doente",
+        "2": "Nº Inscrição",
+        "3": "Código do Ato",
+        "4": "Observações",
+        "#VALUE!": "Data",
+        "": "Categoria Principal",
+        "MAPADEATIVIDADES": "Nº Proc."
+    },
+    {
+        "1": "Maria Santos",
+        "2": "INS001",
+        "3": "C1",
+        "4": "Teste enfermaria 1",
+        "#VALUE!": "########",
+        "": "Internamento",
+        "MAPADEATIVIDADES": "P001"
+    },
+    {
+        "1": "Pedro Alves",
+        "2": "INS002",
+        "3": "C2",
+        "4": "Teste enfermaria 2",
+        "#VALUE!": "########",
+        "": "Visita de Rotina",
+        "MAPADEATIVIDADES": "P002"
+    },
+    {
+        "1": "Ana Lopes",
+        "2": "INS003",
+        "3": "C3",
+        "4": "Teste enfermaria 3",
+        "#VALUE!": "########",
+        "": "Alta Médica",
+        "MAPADEATIVIDADES": "P003"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "  URGÊNCIA",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": "Nome do Doente",
+        "2": "Nº Inscrição",
+        "3": "Código do Ato",
+        "4": "Observações",
+        "#VALUE!": "Data",
+        "": "Tipo de Admissão",
+        "MAPADEATIVIDADES": "Nº Proc."
+    },
+    {
+        "1": "Carlos Mendes",
+        "2": "INS101",
+        "3": "U1",
+        "4": "Urgência 1",
+        "#VALUE!": "########",
+        "": "Triagem Laranja",
+        "MAPADEATIVIDADES": "P101"
+    },
+    {
+        "1": "Rita Costa",
+        "2": "INS102",
+        "3": "U2",
+        "4": "Urgência 2",
+        "#VALUE!": "########",
+        "": "Consulta de Urgência",
+        "MAPADEATIVIDADES": "P102"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "INTERCONSULTAS",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": "Nome do Doente",
+        "2": "Nº Inscrição",
+        "3": "Código do Ato",
+        "4": "Observações",
+        "#VALUE!": "Data",
+        "": "Serviço Solicitante",
+        "MAPADEATIVIDADES": "Nº Proc."
+    },
+    {
+        "1": "Sofia Rocha",
+        "2": "INS201",
+        "3": "I1",
+        "4": "Interconsulta 1",
+        "#VALUE!": "########",
+        "": "Ginecologia",
+        "MAPADEATIVIDADES": "P201"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "MCDTS (Meios complementares de diagnóstico)",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": "Nome do Doente",
+        "2": "Nº Inscrição",
+        "3": "Código do Ato",
+        "4": "Observações",
+        "#VALUE!": "Data",
+        "": "Exame complementares",
+        "MAPADEATIVIDADES": "Nº Proc."
+    },
+    {
+        "1": "Joana Pinto",
+        "2": "INS501",
+        "3": "CE1",
+        "4": "Transtoracico",
+        "#VALUE!": "########",
+        "": "Ecocardiograma",
+        "MAPADEATIVIDADES": "P501"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "  PROCEDIMENTOS E ATOS",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": "Nome do Doente",
+        "2": "Nº Inscrição",
+        "3": "Código do Ato",
+        "4": "Observações",
+        "#VALUE!": "Data",
+        "": "Procedimento",
+        "MAPADEATIVIDADES": "Nº Proc."
+    },
+    {
+        "1": "Manuel Dias",
+        "2": "INS401",
+        "3": "PR1",
+        "4": "Procedimento 1",
+        "#VALUE!": "########",
+        "": "Pacemaker transvenoso",
+        "MAPADEATIVIDADES": "P401"
+    },
+    {
+        "1": "Helena Marques",
+        "2": "INS402",
+        "3": "PR2",
+        "4": "Procedimento 2",
+        "#VALUE!": "########",
+        "": "CVC",
+        "MAPADEATIVIDADES": "P402"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "CONSULTA EXTERNA",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": "Nome do Doente",
+        "2": "Nº Inscrição",
+        "3": "Código do Ato",
+        "4": "Observações",
+        "#VALUE!": "Data",
+        "": "Tipo de Consulta",
+        "MAPADEATIVIDADES": "Nº Proc."
+    },
+    {
+        "1": "Joana Pinto",
+        "2": "INS501",
+        "3": "CE1",
+        "4": "Consulta externa 1",
+        "#VALUE!": "########",
+        "": "Primeira consulta",
+        "MAPADEATIVIDADES": "P501"
+    },
+    {
+        "1": "Bruno Carvalho",
+        "2": "INS502",
+        "3": "CE2",
+        "4": "Consulta externa 2",
+        "#VALUE!": "########",
+        "": "Consulta de seguimento",
+        "MAPADEATIVIDADES": "P502"
+    },
+    {
+        "1": "Teresa Gomes",
+        "2": "INS503",
+        "3": "CE3",
+        "4": "Consulta externa 3",
+        "#VALUE!": "11/06/2025",
+        "": "Primeira consulta",
+        "MAPADEATIVIDADES": "P503"
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "O Médico,",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": "Data: __ / __ / ______",
+        "3": null,
+        "4": null,
+        "#VALUE!": "",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "Dr. João Silva Teste",
+        "": null,
+        "MAPADEATIVIDADES": null
+    },
+    {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "#VALUE!": "(Assinatura)",
+        "": null,
+        "MAPADEATIVIDADES": null
+    }
+]

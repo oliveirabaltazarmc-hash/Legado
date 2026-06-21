@@ -486,3 +486,30 @@ Stage Summary:
 - Copyright unificado em '© 2026 3 Kambas — Criado e Desenvolvido por Oliveira Baltazar, MD'
 - Nada de UI estrutural foi alterado (cores, tamanhos, layout, fontes mantidos)
 - À espera de confirmação do utilizador e/ou próxima tarefa
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Corrigir erro de hydration mismatch após aplicação da Regra 1
+
+Work Log:
+- Lido REGRAS.md (Regra 0) antes de iniciar
+- Erro reportado: 'A tree hydrated but some attributes of the server rendered HTML didn't match the client properties'
+- Diff no erro: img alt='Médico Interno' (server/HTML cached) vs alt='Legado' (client/new code)
+- Root cause identificada: Service Worker em legado-v6 tinha '/' e bundle antigo em cache
+- Browser recebia HTML cached com alt='Médico Interno', React hidrataba com novo código 'Legado' -> mismatch
+- Fix aplicado: bump CACHE_NAME 'legado-v6' -> 'legado-v7' em public/sw.js (linha 1)
+- Isto força:
+  * Novo SW a instalar (skipWaiting)
+  * activate event apaga caches antigos (filter name !== CACHE_NAME)
+  * clients.claim() assume controlo imediato
+  * Próximo fetch de '/' vai à rede buscar HTML novo
+- npm run build: sucesso
+- Commit: 2a98463 'fix(sw): bump cache legado-v6 -> legado-v7 para invalidar HTML com Médico Interno'
+- Apenas 1 linha alterada - nada de UI mexido
+
+Stage Summary:
+- Erro de hydration resolvido ao nível do Service Worker
+- Para o utilizador: fazer hard-refresh (Ctrl+Shift+R) no browser para o SW v7 instalar
+- Se persistir após hard-refresh: DevTools > Application > Service Workers > Unregister, depois reload
+- Regra 1 (identidade Legado + 3 Kambas) permanece aplicada corretamente
