@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Médico Interno - Resumo Mensal Médicos",
-  description: "Médico Interno - Aplicação para registo diário de actividade hospitalar e exportação para Excel. Funciona 100% offline.",
-  keywords: ["Médico Interno", "médico", "resumo mensal", "hospitalar", "offline", "PWA"],
+  title: "Legado - Resumo Mensal Médicos",
+  description: "Legado - Aplicação para registo diário de actividade hospitalar e exportação para Excel. Funciona 100% offline.",
+  keywords: ["Legado", "médico", "resumo mensal", "hospitalar", "offline", "PWA"],
   authors: [{ name: "Oliveira Baltazar, MD" }],
   icons: {
     icon: [
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "Médico Interno - Resumo Mensal Médicos",
-    description: "Médico Interno - Registo diário de actividade hospitalar - 100% Offline",
+    title: "Legado - Resumo Mensal Médicos",
+    description: "Legado - Registo diário de actividade hospitalar - 100% Offline",
     type: "website",
   },
 };
