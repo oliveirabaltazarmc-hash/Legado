@@ -39,11 +39,11 @@ const COLORS = {
   VERDE_ESCURO: 'FF047857',
   VERDE_BG:     'FFD1FAE5',
   VERDE_LINHA:  'FF228E37',
-  // Cinzas de fundo
-  BG_HEADER:    'FFE5E7EB',
+  // Verdes de fundo (Regra 5.3: dois tipos de verde para secções/subsecções)
+  BG_HEADER:    'FFD1FAE5',   // subsecções (verde claro = VERDE_BG)
   BG_ZEBRA:     'FFF9FAFB',
   BG_TITLEBAR:  'FFF3F4F6',
-  BG_PAINEL:    'FF1F2937',
+  BG_PAINEL:    'FF047857',   // secções/painéis (verde escuro = VERDE_ESCURO)
   // Cores das categorias (painel Identificação)
   CAT_ENFERMARIA:    'FFD1FAE5',
   CAT_URGENCIA:      'FFFFEDD5',
@@ -175,9 +175,9 @@ export async function exportEspecialistaExcel(
   workbook.created = new Date();
   workbook.modified = new Date();
 
-  // 2. Criar folhas por ordem
-  buildIdentificacaoSheet(workbook, info, records, categorias);
-  buildRelatorioMensalSheet(workbook, info, records, categorias);
+  // 2. Criar folhas por ordem (async — aguardar para que o logótipo seja incorporado)
+  await buildIdentificacaoSheet(workbook, info, records, categorias);
+  await buildRelatorioMensalSheet(workbook, info, records, categorias);
   for (const cat of CATEGORIAS_EXCEL) {
     buildCategorySheet(workbook, cat, records);
   }
@@ -253,12 +253,12 @@ export async function exportEspecialistaExcel(
 // FOLHA 1: Identificacao
 // ============================================================
 
-function buildIdentificacaoSheet(
+async function buildIdentificacaoSheet(
   workbook: ExcelJS.Workbook,
   info: EspecialistaInfo,
   records: EspecialistaRecord[],
   categorias: CategoriaConfig[],
-): void {
+): Promise<void> {
   const ws = workbook.addWorksheet('Identificacao');
 
   // Larguras de coluna
@@ -277,12 +277,8 @@ function buildIdentificacaoSheet(
   ws.mergeCells('A19:C19');
   ws.mergeCells('D19:F19');
 
-  // Alturas de linha
-  ws.getRow(4).height = 18.65;
-  for (let r = 5; r <= 9; r++) ws.getRow(r).height = 14.65;
-  ws.getRow(11).height = 16;
-  for (let r = 12; r <= 18; r++) ws.getRow(r).height = 13.4;
-  ws.getRow(19).height = 17.4;
+  // Alturas de linha — Regra 5.1: TODAS as linhas = 14.7 (exato)
+  for (let r = 1; r <= 25; r++) ws.getRow(r).height = 14.7;
 
   // Estilo placeholder logótipo (A1:F3)
   for (let r = 1; r <= 3; r++) {
@@ -332,18 +328,18 @@ function buildIdentificacaoSheet(
   painelCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.BG_PAINEL } };
   painelCell.alignment = { vertical: 'middle', horizontal: 'center' };
 
-  // Linha 12: cabeçalho do painel
+  // Linha 12: cabeçalho do painel — verde escuro (Regra 5.3: sem fundos pretos/escuros)
   const areaCell = ws.getCell('A12');
   areaCell.value = 'Área';
   areaCell.font = { name: FONT_CALIBRI, size: 10, bold: true, color: { argb: COLORS.BRANCO } };
-  areaCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF374151' } };
+  areaCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.VERDE_ESCURO } };
   areaCell.border = BORDER_THIN;
   areaCell.alignment = { vertical: 'middle', horizontal: 'center' };
 
   const totalCell = ws.getCell('D12');
   totalCell.value = 'Total';
   totalCell.font = { name: FONT_CALIBRI, size: 10, bold: true, color: { argb: COLORS.BRANCO } };
-  totalCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF374151' } };
+  totalCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.VERDE_ESCURO } };
   totalCell.border = BORDER_THIN;
   totalCell.alignment = { vertical: 'middle', horizontal: 'center' };
 
@@ -395,31 +391,31 @@ function buildIdentificacaoSheet(
   } as any;
   ws.pageSetup.fitToPage = false;
 
-  // Adicionar logótipo via addImage (não usa image-in-cell)
-  addLogo(workbook, ws, 'A1:F3');
+  // Adicionar logótipo via addImage (não usa image-in-cell) — AGUARDAR para garantir que é gravado
+  await addLogo(workbook, ws, 'A1:F3');
 }
 
 // ============================================================
 // FOLHA 2: Relatorio Mensal
 // ============================================================
 
-function buildRelatorioMensalSheet(
+async function buildRelatorioMensalSheet(
   workbook: ExcelJS.Workbook,
   info: EspecialistaInfo,
   records: EspecialistaRecord[],
   categorias: CategoriaConfig[],
-): void {
+): Promise<void> {
   const ws = workbook.addWorksheet('Relatorio Mensal');
 
-  // Larguras de coluna
-  ws.getColumn(1).width = 12;
-  ws.getColumn(2).width = 22;
-  ws.getColumn(3).width = 14;
-  ws.getColumn(4).width = 28;
-  ws.getColumn(5).width = 14;
-  ws.getColumn(6).width = 14;
-  ws.getColumn(7).width = 30;
-  ws.getColumn(26).width = 9;   // col Z
+  // Larguras de coluna — ajustadas para respeitar tamanho das palavras
+  ws.getColumn(1).width = 14;   // "MÉDICO:", "Nº ORDEM:"
+  ws.getColumn(2).width = 24;   // nome do médico (merge B:D)
+  ws.getColumn(3).width = 14;   // Nº Proc.
+  ws.getColumn(4).width = 28;   // Nome do Doente
+  ws.getColumn(5).width = 22;   // "ESPECIALIDADE:", "Nº MECANOGRÁFICO:"
+  ws.getColumn(6).width = 14;   // Código do Ato
+  ws.getColumn(7).width = 30;   // Observações
+  ws.getColumn(26).width = 9;   // col Z (auxiliar)
   ws.getColumn(26).hidden = true;
 
   // Merges
@@ -451,10 +447,8 @@ function buildRelatorioMensalSheet(
   ws.mergeCells('A57:D57'); // nome médico (assinatura)
   ws.mergeCells('A58:D58'); // (Assinatura)
 
-  // Alturas (todas 14.75)
-  for (let r = 1; r <= 58; r++) {
-    if (r !== 52) ws.getRow(r).height = 14.75; // linha 52 não existe no original
-  }
+  // Alturas — Regra 5.1: TODAS as linhas = 14.7 (exato, sem exceções)
+  for (let r = 1; r <= 60; r++) ws.getRow(r).height = 14.7;
 
   // Estilo base — todo Arial 12pt
   const baseArial12 = { name: FONT_ARIAL, size: SIZE_RELAT, color: { argb: COLORS.CINZA_ESCURO } };
@@ -683,8 +677,8 @@ function buildRelatorioMensalSheet(
   ws.headerFooter = { oddFooter: '&CMAPA DE ATIVIDADES — ESPECIALISTA&P de &N' } as any;
   (ws as any).printArea = 'A1:G58';
 
-  // Adicionar logótipo via addImage
-  addLogo(workbook, ws, 'A1:B3');
+  // Adicionar logótipo via addImage — AGUARDAR para garantir que é gravado
+  await addLogo(workbook, ws, 'A1:B3');
 }
 
 /** Helper para escrever célula com fórmula + valor redundante.
@@ -737,9 +731,8 @@ function buildCategorySheet(
   // Vista congelada
   ws.views = [{ state: 'frozen', ySplit: 1, topLeftCell: 'A2', activePane: 'bottomLeft' }] as any;
 
-  // Alturas
-  ws.getRow(1).height = 28;
-  for (let r = 2; r <= 101; r++) ws.getRow(r).height = 18;
+  // Alturas — Regra 5.1: TODAS as linhas = 14.7 (exato, sem exceções)
+  for (let r = 1; r <= 101; r++) ws.getRow(r).height = 14.7;
 
   // Cabeçalho (linha 1)
   const headers = ['Data', cat.campoBLabel, 'Nº Processo', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Observações'];
@@ -828,14 +821,15 @@ function buildCustomCategorySheet(
   ws.getColumn(6).width = 14;
   ws.getColumn(7).width = 40;
   ws.views = [{ state: 'frozen', ySplit: 1 }] as any;
-  ws.getRow(1).height = 28;
+  // Regra 5.1: altura 14.7
+  ws.getRow(1).height = 14.7;
 
   const headers = ['Data', cat.campoBLabel, 'Nº Processo', 'Nome do Doente', 'Nº Inscrição', 'Código do Ato', 'Observações'];
   for (let c = 0; c < 7; c++) {
     const cell = ws.getCell(1, c + 1);
     cell.value = headers[c];
     cell.font = { name: FONT_CALIBRI, size: SIZE_CAT, bold: true, color: { argb: COLORS.BRANCO } };
-    cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF1F2937' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.VERDE_ESCURO } };
     cell.border = BORDER_THIN;
     cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
   }
@@ -844,7 +838,8 @@ function buildCustomCategorySheet(
   for (let i = 0; i < catRecords.length && i < 100; i++) {
     const rec = catRecords[i];
     const row = i + 2;
-    ws.getRow(row).height = 18;
+    // Regra 5.1: altura 14.7
+    ws.getRow(row).height = 14.7;
     if (rec.data) {
       const parts = rec.data.split('-');
       if (parts.length === 3) ws.getCell(row, 1).value = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
@@ -874,6 +869,9 @@ function buildListasSheet(workbook: ExcelJS.Workbook): void {
   const ws = workbook.addWorksheet('Listas');
 
   for (let c = 1; c <= 6; c++) ws.getColumn(c).width = 25;
+
+  // Regra 5.1: altura 14.7 para todas as linhas
+  for (let r = 1; r <= 20; r++) ws.getRow(r).height = 14.7;
 
   // Cabeçalho (linha 1)
   const headers = ['enfermaria', 'urgencia', 'interconsultas', 'mcdts', 'procedimentos', 'consulta_externa'];
