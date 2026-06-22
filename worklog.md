@@ -513,3 +513,68 @@ Stage Summary:
 - Para o utilizador: fazer hard-refresh (Ctrl+Shift+R) no browser para o SW v7 instalar
 - Se persistir após hard-refresh: DevTools > Application > Service Workers > Unregister, depois reload
 - Regra 1 (identidade Legado + 3 Kambas) permanece aplicada corretamente
+- Regra 1 (identidade Legado + 3 Kambas) permanece aplicada corretamente
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: Corrigir erro "Cannot set property 'result' of [object Object] which has only a getter" na exportação do Relatório Mensal de Especialidade
+
+Work Log:
+- Lido REGRAS.md completo (Regra 0) antes de iniciar
+- VLM aplicado à imagem /home/z/my-project/upload/pasted_image_1782126655024.png —
+  confirmado que o erro real NÃO era "fundos pretos" (esse já estava resolvido no
+  commit 6f92a42 Task ID 16 que não chegou a ser registado em worklog por perda de
+  contexto), mas sim um crash JavaScript na exportação: "Erro na exportação" +
+  mensagem técnica "Cannot set property result of [object Object] which has only a
+  getter"
+- Root cause identificada em src/lib/excel-export-especialista.ts:
+  Em ExcelJS, quando se faz `cell.value = { formula: 'X' }`, a propriedade `.result`
+  torna-se GETTER-ONLY. Tentar `(cell as any).result = valor` DEPOIS da atribuição
+  lança exactamente este erro. A forma correcta é injectar `result` dentro do
+  objeto formula: `cell.value = { formula: 'X', result: valor }`
+- Aplicadas 6 correções no motor:
+  1. Linha ~369 (countCell COUNTA): resultado injectado dentro do objeto formula
+  2. Linha ~385 (totalValCell SUM): mesma correção
+  3. Linha ~483 (c3 "Período: ..." formula): mesma correção
+  4. Linha ~694-715 (helper writeCell): refactorizado para injectar `result`
+     dentro do objeto formula quando resultValue é fornecido
+  5. Linha ~767 e ~954: `numFmt = 'mm-dd-yy'` -> `numFmt = 'dd/mm/yyyy'`
+     (formato de data português em vez de americano)
+  6. Linha ~915 (addLogo): `fetch('/logo-endiama.png')` -> `fetch('/logo-cse.png')`
+     (logo correcto CSE Horizontal Verde, conforme Regra 4 — templates em upload/
+     são fonte de verdade)
+- Criado public/logo-cse.png (cópia de upload/CSE-Horizontal-Verde-REDE-SAUDE.png)
+- Criado script de teste scripts/test-especialista-fix.js:
+  * Compila TypeScript do motor + schema para JS via ts.transpileModule
+  * Polyfill global.fetch para ler ficheiros de public/
+  * Chama exportEspecialistaExcel com dados fictícios em ambos os modos
+  * Verifica que NÃO lança erro e gera Blob válido
+  * Re-abre ficheiro .xlsx gerado para validar estrutura (9 folhas)
+  * Verifica que as células com fórmula têm `result` pré-calculado
+- Teste executado com sucesso:
+  * Modo completo: Blob 801102 bytes, 9 folhas (Identificacao, Relatorio Mensal,
+    Enfermaria, Urgencia, Interconsultas, MCDTs, Procedimentos e Atos,
+    Consulta Externa, Listas)
+  * Modo relatorio: Blob 801099 bytes
+  * C3 (Período): formula com result "Período: Junho / 2026" ✓
+  * F19 (TOTAL GERAL): formula com result 8 ✓
+  * D13 (COUNTA Enfermaria): formula com result 2 ✓
+  * D19 (TOTAL GERAL Identificacao): formula com result 8 ✓
+- Build produção OK (7.1s): NODE_OPTIONS="--max-old-space-size=4096" npm run build
+- SW bumped legado-v7 -> legado-v8 em public/sw.js (força browser a carregar novo
+  bundle com fix)
+- Commit: d25544a "fix(sw): bump cache legado-v7 -> legado-v8 para carregar fix do
+  motor Especialista"
+
+Stage Summary:
+- Erro "Cannot set property result" RESOLVIDO na origem (4 sítios corrigidos)
+- Bonus: corrigido logo errado (Endiama -> CSE) e formato de datas (americano ->
+  português) que também violavam Regra 4 (templates em upload/ são fonte de
+  verdade)
+- Teste automático valida que a exportação funciona em ambos os modos
+- SW bumped v7 -> v8 para forçar browser a carregar novo bundle
+- Ficheiros de teste em /home/z/my-project/download/TESTE_Fix_Result_{Completo,Relatorio}.xlsx
+- Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW v8 instalar
+- Regra 1 (Legado + 3 Kambas), Regra 2 (UI não alterada), Regra 4 (templates
+  preservados), Regra 5 (14.7/Arial/sem preto) todas mantidas intactas
