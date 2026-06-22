@@ -578,3 +578,55 @@ Stage Summary:
 - Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW v8 instalar
 - Regra 1 (Legado + 3 Kambas), Regra 2 (UI não alterada), Regra 4 (templates
   preservados), Regra 5 (14.7/Arial/sem preto) todas mantidas intactas
+
+---
+Task ID: 14
+Agent: Main Agent
+Task: Corrigir formatação visual do Relatório Mensal da Especialidade para reproduzir o template da Imagem 2 (sem fundos pretos, alturas 14.7, logo visível, células com largura correta, dois tipos de verde para secções/subsecções)
+
+Work Log:
+- Regra 0 cumprida: lido REGRAS.md completo antes de qualquer alteração
+- Regra 7 fluxo: git log + git status + worklog lidos antes de iniciar
+- Diagnóstico das violações:
+  * Regra 5.3 violada: BG_PAINEL = '#1F2937' (quase-preto), BG_HEADER = '#E5E7EB' (cinzento)
+    em vez de dois verdes; 'FF374151' em A12/D12 da Identificacao; 'FF1F2937' no cabeçalho
+    de categorias custom
+  * Regra 5.1 violada: alturas 18.65, 16, 13.4, 17.4 (Identificacao), 14.75 (Relatório),
+    28 e 18 (categoria e custom) — nenhuma era 14.7
+  * Logo não aparecia: addLogo() async era chamado SEM await — a workbook era serializada
+    antes do fetch('/logo-cse.png') completar, logo a imagem nunca chegava a ser incorporada
+  * Logo gigante: 23614x4874px (1.1MB) — demasiado grande para uma célula Excel
+  * Larguras de colunas 1 e 5 do Relatório Mensal (12 e 14) demasiado estreitas para
+    'MÉDICO:' e 'ESPECIALIDADE:' / 'Nº MECANOGRÁFICO:'
+- Plano apresentado e executado:
+  1. Logo redimensionado (Python/Pillow LANCZOS): 23614x4874 → 1200x247, 1.1MB → 105KB (-90%)
+  2. COLORS section reescrita: BG_HEADER = '#D1FAE5' (verde claro), BG_PAINEL = '#047857' (verde escuro)
+  3. 'FF374151' (A12 e D12 da Identificacao) substituído por COLORS.VERDE_ESCURO
+  4. 'FF1F2937' (cabeçalho categoria custom) substituído por COLORS.VERDE_ESCURO
+  5. buildIdentificacaoSheet e buildRelatorioMensalSheet convertidas para async/Promise<void>
+  6. addLogo() agora aguardado com await em ambas as folhas (Identificacao A1:F3 + Relatório A1:B3)
+  7. exportEspecialistaExcel atualizada para await buildIdentificacaoSheet + await buildRelatorioMensalSheet
+  8. Todas as alturas de linha uniformizadas para 14.7 em: Identificacao (1-25),
+     Relatorio Mensal (1-60), folhas categoria (1-101), categoria custom (1+dados),
+     Listas (1-20)
+  9. Larguras Relatório Mensal: col 1 (12→14), col 2 (22→24), col 5 (14→22) — col 3,4,6,7 mantidas
+  10. SW cache bumped: legado-v8 → legado-v9 (invalidar bundle antigo nos clientes)
+- Validação:
+  * Build Next.js 16.1.3 com Turbopack: ✓ Compiled successfully in 8.2s
+  * Pré-existentes TS warnings (dataValidations, OBMCDatabase, page.tsx null checks) não
+    introduzidos por esta alteração — confirmado via `git diff HEAD`
+  * git diff validado: apenas 3 ficheiros alterados (excel-export-especialista.ts, sw.js,
+    logo-cse.png) + 1 novo (scripts/resize-logo.py)
+- Commit: 6b57163 "fix(especialista): reproduzir template Imagem 2 — verdes, 14.7, logo, larguras"
+
+Stage Summary:
+- Regra 5 (Relatório Mensal da Especialidade) agora CUMPRIDA na totalidade:
+  * 5.1: todas as linhas = 14.7 (exato) em todos os sheets
+  * 5.2: Arial 12pt mantido no Relatório Mensal, Calibri 10pt nas folhas categoria auxiliares
+  * 5.3: ZERO fundos pretos/escuros; dois tipos de verde aplicados (#047857 secções + #D1FAE5 subsecções)
+- Logo CSE agora visível: imagem otimizada (105KB) + addLogo awaited → imagem é incorporada
+  antes da serialização do workbook
+- Larguras de células ajustadas para respeitar o tamanho das palavras (MÉDICO:, ESPECIALIDADE:, etc.)
+- Fixes anteriores preservados: .result getter-only (4 locos), formato dd/mm/yyyy, path /logo-cse.png
+- Regra 1 (Legado + 3 Kambas), Regra 2 (UI não alterada), Regra 4 (templates upload/) mantidas
+- Para o utilizador: hard-refresh (Ctrl+Shift+R) no browser para o SW v9 instalar e testar a exportação
