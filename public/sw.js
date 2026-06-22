@@ -1,9 +1,10 @@
-const CACHE_NAME = 'legado-v7';
+const CACHE_NAME = 'legado-v8';
 const STATIC_ASSETS = [
   '/',
   '/template.xlsx',
   '/manifest.json',
   '/logo.png',
+  '/logo-cse.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png',
