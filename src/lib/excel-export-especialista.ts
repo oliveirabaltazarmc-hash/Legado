@@ -361,12 +361,12 @@ function buildIdentificacaoSheet(
     catCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
     const countCell = ws.getCell(`D${row}`);
-    // Fórmula COUNTA
+    // Fórmula COUNTA com valor result pré-calculado (para visualizadores que não recalculam)
+    // NOTA: NÃO usar (cell as any).result = X depois de cell.value = { formula } — .result é getter-only.
+    // A forma correcta é injectar `result` dentro do objeto formula.
     const sheetRef = cat.sheetName.includes(' ') ? `'${cat.sheetName}'` : cat.sheetName;
-    countCell.value = { formula: `COUNTA(${sheetRef}!A2:A101)` };
-    // Calcular valor como redundância (para visualizadores que não recalculam)
     const realCount = records.filter(r => r.categoria === cat.key).length;
-    (countCell as any).result = realCount;
+    countCell.value = { formula: `COUNTA(${sheetRef}!A2:A101)`, result: realCount };
     countCell.font = { name: FONT_CALIBRI, size: 10, color: { argb: COLORS.CINZA_ESCURO } };
     countCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: cat.bgColor } };
     countCell.border = BORDER_THIN;
@@ -382,8 +382,7 @@ function buildIdentificacaoSheet(
   totalLabelCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
   const totalValCell = ws.getCell('D19');
-  totalValCell.value = { formula: 'SUM(D13:D18)' };
-  (totalValCell as any).result = records.length;
+  totalValCell.value = { formula: 'SUM(D13:D18)', result: records.length };
   totalValCell.font = { name: FONT_CALIBRI, size: 12, bold: true, color: { argb: COLORS.BRANCO } };
   totalValCell.fill = { type: 'pattern', pattern: 'solid', bgColor: { argb: COLORS.VERDE_ESCURO } };
   totalValCell.border = BORDER_MED;
@@ -481,8 +480,7 @@ function buildRelatorioMensalSheet(
   c2.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
   const c3 = ws.getCell('C3');
-  c3.value = { formula: '"Período: " & Identificacao!B9' };
-  (c3 as any).result = `Período: ${getMesAnoString(info)}`;
+  c3.value = { formula: '"Período: " & Identificacao!B9', result: `Período: ${getMesAnoString(info)}` };
   c3.font = { name: FONT_ARIAL, size: SIZE_RELAT, bold: true, color: { argb: COLORS.CINZA_ESCURO } };
   c3.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
@@ -689,7 +687,10 @@ function buildRelatorioMensalSheet(
   addLogo(workbook, ws, 'A1:B3');
 }
 
-/** Helper para escrever célula com fórmula + valor redundante */
+/** Helper para escrever célula com fórmula + valor redundante.
+ *  NOTA: Em ExcelJS, após `cell.value = { formula }`, a propriedade `.result` é GETTER-ONLY.
+ *  Tentar `(cell as any).result = X` lança: "Cannot set property result of [object Object] which has only a getter".
+ *  A forma correcta é injectar `result` dentro do objeto formula: `{ formula, result }`. */
 function writeCell(
   ws: ExcelJS.Worksheet,
   addr: string,
@@ -701,8 +702,10 @@ function writeCell(
   if (typeof value === 'string') {
     cell.value = value;
   } else {
-    cell.value = value as any;
-    if (resultValue !== undefined) (cell as any).result = resultValue;
+    // Inject result dentro do objeto formula (a única forma segura em ExcelJS)
+    cell.value = resultValue !== undefined
+      ? { formula: value.formula, result: resultValue }
+      : { formula: value.formula };
   }
   if (style.font) cell.font = style.font as any;
   if (style.fill) cell.fill = style.fill as any;
@@ -761,7 +764,7 @@ function buildCategorySheet(
       cell.border = BORDER_THIN;
       if (c === 1) {
         cell.alignment = { vertical: 'middle', horizontal: 'center' };
-        cell.numFmt = 'mm-dd-yy';
+        cell.numFmt = 'dd/mm/yyyy';
       } else if (c === 4 || c === 7) {
         cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
       } else {
@@ -906,10 +909,12 @@ function getMesAnoString(info: EspecialistaInfo): string {
   return `${mesNome} / ${info.ano}`;
 }
 
-/** Adiciona o logótipo Endiama a uma folha, sobrepondo a área dada */
+/** Adiciona o logótipo CSE (Rede Nacional de Saúde) a uma folha, sobrepondo a área dada.
+ *  NOTA: O logo correcto é o CSE Horizontal Verde (upload/CSE-Horizontal-Verde-REDE-SAUDE.png),
+ *  NÃO o logo Endiama. Regra 4: templates em upload/ são fonte de verdade. */
 async function addLogo(workbook: ExcelJS.Workbook, ws: ExcelJS.Worksheet, range: string): Promise<void> {
   try {
-    const logoResponse = await fetch('/logo-endiama.png');
+    const logoResponse = await fetch('/logo-cse.png');
     if (!logoResponse.ok) return;
     const logoBuffer = await logoResponse.arrayBuffer();
     const imageId = workbook.addImage({
@@ -946,7 +951,7 @@ function fillDetailRow(
     } else {
       aCell.value = record.data;
     }
-    aCell.numFmt = 'mm-dd-yy';
+    aCell.numFmt = 'dd/mm/yyyy';
   }
   aCell.font = fontBase;
   aCell.border = border;
