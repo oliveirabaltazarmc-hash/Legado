@@ -1,0 +1,2002 @@
+     1→'use client';
+     2→
+     3→import React, { useState, useEffect, useCallback } from 'react';
+     4→import {
+     5→  MESES_PT,
+     6→  getDiasNoMes,
+     7→  createEmptyMedicoInfo,
+     8→  createEmptyDiaData,
+     9→  createEmptyAvaliacaoData,
+    10→  createEmptyEspecialistaInfo,
+    11→  createEmptyEspecialistaRecord,
+    12→  ESPECIALISTA_CATEGORIAS,
+    13→  ESPECIALISTA_DEFAULT_KEYS,
+    14→  CUSTOM_CATEGORY_COLORS,
+    15→  type MedicoInfo,
+    16→  type DiaData,
+    17→  type AvaliacaoData,
+    18→  type OutroActo,
+    19→  type UserProfile,
+    20→  type EspecialistaInfo,
+    21→  type EspecialistaRecord,
+    22→  type EspecialistaCategoria,
+    23→  type CategoriaConfig,
+    24→} from '@/lib/schema';
+    25→import {
+    26→  initDb,
+    27→  getMedicoInfo,
+    28→  saveMedicoInfo,
+    29→  getDiaData,
+    30→  saveDiaData,
+    31→  getAllDiaData,
+    32→  getAvaliacaoData,
+    33→  saveAvaliacaoData,
+    34→  getMesesGuardados,
+    35→  deleteMesData,
+    36→  loginUser,
+    37→  registerUser,
+    38→  getUserById,
+    39→  saveEspecialistaInfo,
+    40→  getEspecialistaInfo,
+    41→  saveEspecialistaRecords,
+    42→  getEspecialistaRecords,
+    43→  getAllEspecialistaRecords,
+    44→  getEspecialistaMesesGuardados,
+    45→  deleteEspecialistaMesData,
+    46→  getEspecialistaCategorias,
+    47→  saveEspecialistaCategorias,
+    48→  resetEspecialistaCategorias,
+    49→  exportDatabase,
+    50→  importDatabase,
+    51→} from '@/lib/db';
+    52→import { exportToExcel, generateFileName, downloadBlob } from '@/lib/excel-export';
+    53→import { exportEspecialistaExcel, generateEspecialistaFileName, type ExportMode } from '@/lib/excel-export-especialista';
+    54→
+    55→import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+    56→import { Button } from '@/components/ui/button';
+    57→import { Input } from '@/components/ui/input';
+    58→import { Label } from '@/components/ui/label';
+    59→import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    60→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    61→import { Badge } from '@/components/ui/badge';
+    62→import { Separator } from '@/components/ui/separator';
+    63→import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+    64→import { ScrollArea } from '@/components/ui/scroll-area';
+    65→import {
+    66→  Dialog,
+    67→  DialogContent,
+    68→  DialogDescription,
+    69→  DialogFooter,
+    70→  DialogHeader,
+    71→  DialogTitle,
+    72→} from '@/components/ui/dialog';
+    73→import {
+    74→  AlertDialog,
+    75→  AlertDialogAction,
+    76→  AlertDialogCancel,
+    77→  AlertDialogContent,
+    78→  AlertDialogDescription,
+    79→  AlertDialogFooter,
+    80→  AlertDialogHeader,
+    81→  AlertDialogTitle,
+    82→  AlertDialogTrigger,
+    83→} from '@/components/ui/alert-dialog';
+    84→import { useToast } from '@/hooks/use-toast';
+    85→import {
+    86→  Download,
+    87→  Save,
+    88→  CalendarDays,
+    89→  User,
+    90→  ClipboardList,
+    91→  FileSpreadsheet,
+    92→  Trash2,
+    93→  ChevronLeft,
+    94→  ChevronRight,
+    95→  CheckCircle2,
+    96→  Circle,
+    97→  AlertTriangle,
+    98→  Stethoscope,
+    99→  Plus,
+   100→  X,
+   101→  LogOut,
+   102→  Eye,
+   103→  EyeOff,
+   104→  Shield,
+   105→  Activity,
+   106→  Edit,
+   107→  Database,
+   108→  Upload,
+   109→  HardDrive,
+   110→  Settings,
+   111→  RotateCcw,
+   112→} from 'lucide-react';
+   113→
+   114→// ============================================================
+   115→// Main App Component
+   116→// ============================================================
+   117→
+   118→export default function Home() {
+   119→  const { toast } = useToast();
+   120→  const now = new Date();
+   121→
+   122→  // ============================================================
+   123→  // Auth State
+   124→  // ============================================================
+   125→  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+   126→  const [authLoading, setAuthLoading] = useState(true);
+   127→  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+   128→  const [loginUsername, setLoginUsername] = useState('');
+   129→  const [loginPassword, setLoginPassword] = useState('');
+   130→  const [registerNome, setRegisterNome] = useState('');
+   131→  const [registerUsername, setRegisterUsername] = useState('');
+   132→  const [registerPassword, setRegisterPassword] = useState('');
+   133→  const [registerConfirmPassword, setRegisterConfirmPassword] = useState('');
+   134→  const [authError, setAuthError] = useState('');
+   135→  const [showLoginPassword, setShowLoginPassword] = useState(false);
+   136→  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+   137→  const [showRegisterConfirmPassword, setShowRegisterConfirmPassword] = useState(false);
+   138→  const [authSubmitting, setAuthSubmitting] = useState(false);
+   139→
+   140→  // Check localStorage on mount for existing session
+   141→  useEffect(() => {
+   142→    const checkSession = async () => {
+   143→      try {
+   144→        // Inicializar a BD de forma segura
+   145→        await initDb();
+   146→        
+   147→        const storedId = localStorage.getItem('legado_current_user_id');
+   148→        if (storedId) {
+   149→          const userId = parseInt(storedId, 10);
+   150→          const user = await getUserById(userId);
+   151→          if (user) {
+   152→            setCurrentUser(user);
+   153→            setAppMode('menu'); // Garantir que volta ao menu após restaurar sessão
+   154→          } else {
+   155→            localStorage.removeItem('legado_current_user_id');
+   156→          }
+   157→        }
+   158→      } catch {
+   159→        localStorage.removeItem('legado_current_user_id');
+   160→      } finally {
+   161→        setAuthLoading(false);
+   162→      }
+   163→    };
+   164→    checkSession();
+   165→  }, []);
+   166→
+   167→  // Login handler
+   168→  const handleLogin = async () => {
+   169→    setAuthError('');
+   170→    if (!loginUsername.trim()) {
+   171→      setAuthError('Introduza o nome de utilizador.');
+   172→      return;
+   173→    }
+   174→    if (!loginPassword || !/^\d{6}$/.test(loginPassword)) {
+   175→      setAuthError('A password deve ter exactamente 6 dígitos.');
+   176→      return;
+   177→    }
+   178→    setAuthSubmitting(true);
+   179→    try {
+   180→      const result = await loginUser(loginUsername.trim(), loginPassword);
+   181→      if (result.success && result.user) {
+   182→        setCurrentUser(result.user);
+   183→        setAppMode('menu'); // Garantir que vai para o menu após login
+   184→        localStorage.setItem('legado_current_user_id', result.user.id!.toString());
+   185→        setLoginUsername('');
+   186→        setLoginPassword('');
+   187→        setAuthError('');
+   188→        toast({
+   189→          title: 'Sessão iniciada',
+   190→          description: `Bem-vindo(a), ${result.user.nomeMedico}!`,
+   191→        });
+   192→      } else {
+   193→        setAuthError(result.error || 'Erro ao fazer login.');
+   194→      }
+   195→    } catch {
+   196→      setAuthError('Erro ao fazer login. Tente novamente.');
+   197→    } finally {
+   198→      setAuthSubmitting(false);
+   199→    }
+   200→  };
+   201→
+   202→  // Register handler
+   203→  const handleRegister = async () => {
+   204→    setAuthError('');
+   205→    if (!registerNome.trim()) {
+   206→      setAuthError('Introduza o seu nome completo.');
+   207→      return;
+   208→    }
+   209→    if (!registerUsername.trim()) {
+   210→      setAuthError('Introduza o nome de utilizador.');
+   211→      return;
+   212→    }
+   213→    if (!registerPassword || !/^\d{6}$/.test(registerPassword)) {
+   214→      setAuthError('A password deve ter exactamente 6 dígitos.');
+   215→      return;
+   216→    }
+   217→    if (registerPassword !== registerConfirmPassword) {
+   218→      setAuthError('As passwords não coincidem.');
+   219→      return;
+   220→    }
+   221→    setAuthSubmitting(true);
+   222→    try {
+   223→      const result = await registerUser(registerUsername.trim(), registerPassword, registerNome.trim());
+   224→      if (result.success && result.userId) {
+   225→        const user = await getUserById(result.userId);
+   226→        if (user) {
+   227→          setCurrentUser(user);
+   228→          setAppMode('menu'); // Garantir que vai para o menu após registo
+   229→          localStorage.setItem('legado_current_user_id', user.id!.toString());
+   230→          setRegisterNome('');
+   231→          setRegisterUsername('');
+   232→          setRegisterPassword('');
+   233→          setRegisterConfirmPassword('');
+   234→          setAuthError('');
+   235→          toast({
+   236→            title: 'Conta criada com sucesso',
+   237→            description: `Bem-vindo(a), ${user.nomeMedico}!`,
+   238→          });
+   239→        }
+   240→      } else {
+   241→        setAuthError(result.error || 'Erro ao criar conta.');
+   242→      }
+   243→    } catch {
+   244→      setAuthError('Erro ao criar conta. Tente novamente.');
+   245→    } finally {
+   246→      setAuthSubmitting(false);
+   247→    }
+   248→  };
+   249→
+   250→  // Logout handler
+   251→  const handleLogout = () => {
+   252→    localStorage.removeItem('legado_current_user_id');
+   253→    setCurrentUser(null);
+   254→    setAppMode('menu');
+   255→    setMedicoInfo(createEmptyMedicoInfo(0, now.getMonth() + 1, now.getFullYear()));
+   256→    setDiaSelecionado(now.getDate());
+   257→    setDiaData(createEmptyDiaData(0, now.getMonth() + 1, now.getFullYear(), now.getDate()));
+   258→    setAvaliacao(createEmptyAvaliacaoData(0));
+   259→    setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+   260→    setDiasPreenchidos(new Set());
+   261→    setTodosDias([]);
+   262→    setMesesGuardados([]);
+   263→    toast({
+   264→      title: 'Sessão terminada',
+   265→      description: 'Até logo!',
+   266→    });
+   267→  };
+   268→
+   269→  // ============================================================
+   270→  // App State
+   271→  // ============================================================
+   272→
+   273→  // State: Mês/Ano selecionado
+   274→  const [mes, setMes] = useState(now.getMonth() + 1);
+   275→  const [ano, setAno] = useState(now.getFullYear());
+   276→
+   277→  // State: Dados do médico e do dia
+   278→  const [medicoInfo, setMedicoInfo] = useState<MedicoInfo>(createEmptyMedicoInfo(0, now.getMonth() + 1, now.getFullYear()));
+   279→  const [diaSelecionado, setDiaSelecionado] = useState(now.getDate());
+   280→  const [diaData, setDiaData] = useState<DiaData>(createEmptyDiaData(0, now.getMonth() + 1, now.getFullYear(), now.getDate()));
+   281→  const [avaliacao, setAvaliacao] = useState<AvaliacaoData>(createEmptyAvaliacaoData(0));
+   282→
+   283→  // Estado para o formulário de adicionar Outro Acto
+   284→  const [novoOutroActo, setNovoOutroActo] = useState<OutroActo>({ inscricao: '', codigo: '', trab: 0 });
+   285→
+   286→  // State: Lista de dias preenchidos
+   287→  const [diasPreenchidos, setDiasPreenchidos] = useState<Set<number>>(new Set());
+   288→  const [todosDias, setTodosDias] = useState<DiaData[]>([]);
+   289→
+   290→  // State: Meses guardados
+   291→  const [mesesGuardados, setMesesGuardados] = useState<{ mes: number; ano: number; nomeMedico: string }[]>([]);
+   292→
+   293→  // State: UI
+   294→  const [saving, setSaving] = useState(false);
+   295→  const [exporting, setExporting] = useState(false);
+   296→  const [loading, setLoading] = useState(true);
+   297→
+   298→  // ============================================================
+   299→  // Especialista State
+   300→  // ============================================================
+   301→  const [appMode, setAppMode] = useState<'menu' | 'obmc' | 'especialista'>('menu');
+   302→
+   303→  // GARANTIR: sempre que o utilizador faz login (currentUser muda de null para um valor),
+   304→  // o appMode deve ser 'menu' para mostrar o Menu Principal
+   305→  useEffect(() => {
+   306→    if (currentUser) {
+   307→      setAppMode('menu');
+   308→    }
+   309→  }, [currentUser]);
+   310→
+   311→  const [espInfo, setEspInfo] = useState<EspecialistaInfo>(createEmptyEspecialistaInfo(0));
+   312→  const [espRecords, setEspRecords] = useState<EspecialistaRecord[]>([]);
+   313→  const [espMesesGuardados, setEspMesesGuardados] = useState<{ mes: number; ano: number; nomeMedico: string }[]>([]);
+   314→  const [espActiveCategoria, setEspActiveCategoria] = useState<EspecialistaCategoria>('enfermaria');
+   315→  const [espEditingRecord, setEspEditingRecord] = useState<EspecialistaRecord | null>(null);
+   316→  const [espMes, setEspMes] = useState(now.getMonth() + 1);
+   317→  const [espAno, setEspAno] = useState(now.getFullYear());
+   318→  const [espDiaSelecionado, setEspDiaSelecionado] = useState<number | null>(null);
+   319→  const [espExportDialogOpen, setEspExportDialogOpen] = useState(false);
+   320→
+   321→  // Categorias configuráveis (carregadas por utilizador, com seed dos defaults)
+   322→  const [espCategorias, setEspCategorias] = useState<CategoriaConfig[]>(ESPECIALISTA_CATEGORIAS);
+   323→  const [espSettingsOpen, setEspSettingsOpen] = useState(false);
+   324→  // Rascunho editável dentro do Dialog (só commitido ao Guardar)
+   325→  const [espSettingsDraft, setEspSettingsDraft] = useState<CategoriaConfig[]>(ESPECIALISTA_CATEGORIAS);
+   326→  const [espResetDialogOpen, setEspResetDialogOpen] = useState(false);
+   327→
+   328→  // Carregar dados Especialista
+   329→  const carregarDadosEspecialista = useCallback(async () => {
+   330→    if (!currentUser?.id) return;
+   331→    try {
+   332→      const info = await getEspecialistaInfo(currentUser.id!, espMes, espAno);
+   333→      if (info) {
+   334→        setEspInfo(info);
+   335→        const allRecords = await getAllEspecialistaRecords(info.id!);
+   336→        setEspRecords(allRecords);
+   337→      } else {
+   338→        const emptyInfo = createEmptyEspecialistaInfo(currentUser.id!, espMes, espAno);
+   339→        emptyInfo.nomeMedico = currentUser.nomeMedico;
+   340→        setEspInfo(emptyInfo);
+   341→        setEspRecords([]);
+   342→      }
+   343→    } catch (err) {
+   344→      console.error('Erro ao carregar dados Especialista:', err);
+   345→    }
+   346→  }, [espMes, espAno, currentUser?.id]);
+   347→
+   348→  useEffect(() => {
+   349→    if (appMode === 'especialista' && currentUser?.id) {
+   350→      carregarDadosEspecialista();
+   351→    }
+   352→  }, [carregarDadosEspecialista, appMode, currentUser?.id]);
+   353→
+   354→  useEffect(() => {
+   355→    if (currentUser?.id && appMode === 'especialista') {
+   356→      getEspecialistaMesesGuardados(currentUser.id!).then(setEspMesesGuardados);
+   357→      // Carregar categorias configuradas (ou criar seed na primeira vez)
+   358→      getEspecialistaCategorias(currentUser.id!).then((cats) => {
+   359→        setEspCategorias(cats);
+   360→        // Garantir que a categoria activa existe — se não, usar a primeira
+   361→        if (cats.length > 0 && !cats.find(c => c.key === espActiveCategoria)) {
+   362→          setEspActiveCategoria(cats[0].key);
+   363→        }
+   364→      });
+   365→    }
+   366→  }, [espMes, espAno, currentUser?.id, appMode]);
+   367→
+   368→  // Navegar mês Especialista — limpa filtro de dia ao mudar de mês
+   369→  const navegarEspMes = (direcao: number) => {
+   370→    let novoMes = espMes + direcao;
+   371→    let novoAno = espAno;
+   372→    if (novoMes < 1) { novoMes = 12; novoAno--; }
+   373→    if (novoMes > 12) { novoMes = 1; novoAno++; }
+   374→    setEspMes(novoMes);
+   375→    setEspAno(novoAno);
+   376→    setEspDiaSelecionado(null);
+   377→  };
+   378→
+   379→  // Dias do mês para o calendário Especialista
+   380→  const espDiasNoMes = getDiasNoMes(espMes, espAno);
+   381→
+   382→  // Dias preenchidos: conjunto de dias do mês que têm pelo menos 1 registo
+   383→  const espDiasPreenchidos = new Set<number>(
+   384→    espRecords
+   385→      .map(r => {
+   386→        if (!r.data) return null;
+   387→        const parts = r.data.split('-'); // YYYY-MM-DD
+   388→        if (parts.length === 3) return parseInt(parts[2]);
+   389→        return null;
+   390→      })
+   391→      .filter((d): d is number => d !== null)
+   392→  );
+   393→
+   394→  // Guardar info Especialista
+   395→  const handleSaveEspInfo = async () => {
+   396→    setSaving(true);
+   397→    try {
+   398→      const id = await saveEspecialistaInfo(espInfo);
+   399→      setEspInfo(prev => ({ ...prev, id }));
+   400→      toast({ title: 'Informações guardadas', description: 'Dados do especialista guardados com sucesso.' });
+   401→      await carregarDadosEspecialista();
+   402→    } catch {
+   403→      toast({ title: 'Erro ao guardar', description: 'Não foi possível guardar os dados.', variant: 'destructive' });
+   404→    } finally {
+   405→      setSaving(false);
+   406→    }
+   407→  };
+   408→
+   409→  // Adicionar/editar registo Especialista
+   410→  const handleSaveEspRecord = async () => {
+   411→    if (!espEditingRecord) return;
+   412→    setSaving(true);
+   413→    try {
+   414→      const infoId = espInfo.id || (await saveEspecialistaInfo(espInfo));
+   415→      if (!espInfo.id) setEspInfo(prev => ({ ...prev, id: infoId }));
+   416→
+   417→      const recordWithInfo = { ...espEditingRecord, especialistaInfoId: infoId };
+   418→
+   419→      // Get current records for this category and add/update
+   420→      const currentCatRecords = espRecords.filter(r => r.categoria === recordWithInfo.categoria);
+   421→      if (recordWithInfo.id) {
+   422→        // Update existing
+   423→        const updated = currentCatRecords.map(r => r.id === recordWithInfo.id ? recordWithInfo : r);
+   424→        await saveEspecialistaRecords(updated);
+   425→      } else {
+   426→        // Add new
+   427→        const updated = [...currentCatRecords, { ...recordWithInfo, id: undefined }];
+   428→        await saveEspecialistaRecords(updated);
+   429→      }
+   430→
+   431→      setEspEditingRecord(null);
+   432→      toast({ title: 'Registo guardado', description: 'O registo foi guardado com sucesso.' });
+   433→      await carregarDadosEspecialista();
+   434→    } catch {
+   435→      toast({ title: 'Erro ao guardar', description: 'Não foi possível guardar o registo.', variant: 'destructive' });
+   436→    } finally {
+   437→      setSaving(false);
+   438→    }
+   439→  };
+   440→
+   441→  // Eliminar registo Especialista
+   442→  const handleDeleteEspRecord = async (record: EspecialistaRecord) => {
+   443→    try {
+   444→      const infoId = espInfo.id!;
+   445→      const currentCatRecords = espRecords.filter(r => r.categoria === record.categoria && r.id !== record.id);
+   446→      await saveEspecialistaRecords(currentCatRecords);
+   447→      toast({ title: 'Registo eliminado', description: 'O registo foi eliminado.' });
+   448→      await carregarDadosEspecialista();
+   449→    } catch {
+   450→      toast({ title: 'Erro ao eliminar', description: 'Não foi possível eliminar o registo.', variant: 'destructive' });
+   451→    }
+   452→  };
+   453→
+   454→  // Exportar Especialista Excel — com escolha de modo (completo vs relatório)
+   455→  const handleExportEspecialista = async (mode: ExportMode) => {
+   456→    if (!espInfo.nomeMedico.trim()) {
+   457→      toast({ title: 'Nome obrigatório', description: 'Preencha o nome do médico antes de exportar.', variant: 'destructive' });
+   458→      setEspExportDialogOpen(false);
+   459→      return;
+   460→    }
+   461→    setEspExportDialogOpen(false);
+   462→    setExporting(true);
+   463→    try {
+   464→      const currentInfo = espInfo.id ? espInfo : { ...(await saveEspecialistaInfo(espInfo).then(id => ({ ...espInfo, id }))) };
+   465→      const allRecords = await getAllEspecialistaRecords(currentInfo.id!);
+   466→      const blob = await exportEspecialistaExcel(currentInfo, allRecords, mode, espCategorias);
+   467→      const fileName = generateEspecialistaFileName(currentInfo, mode);
+   468→      downloadBlob(blob, fileName);
+   469→      toast({ title: 'Ficheiro exportado', description: `${fileName} foi descarregado com sucesso.` });
+   470→    } catch (err: any) {
+   471→      toast({ title: 'Erro na exportação', description: err.message || 'Não foi possível exportar o ficheiro.', variant: 'destructive' });
+   472→    } finally {
+   473→      setExporting(false);
+   474→    }
+   475→  };
+   476→
+   477→  // Eliminar dados do mês Especialista
+   478→  const handleDeleteEspMes = async () => {
+   479→    try {
+   480→      await deleteEspecialistaMesData(currentUser.id!, espMes, espAno);
+   481→      toast({ title: 'Dados eliminados', description: `Os dados de ${MESES_PT[espMes - 1]} ${espAno} foram eliminados.` });
+   482→      await carregarDadosEspecialista();
+   483→      getEspecialistaMesesGuardados(currentUser.id!).then(setEspMesesGuardados);
+   484→    } catch {
+   485→      toast({ title: 'Erro ao eliminar', description: 'Não foi possível eliminar os dados.', variant: 'destructive' });
+   486→    }
+   487→  };
+   488→
+   489→  // ============================================================
+   490→  // Settings: gerir categorias e actos do Especialista
+   491→  // ============================================================
+   492→
+   493→  /** Abrir o Dialog — copia espCategorias para o rascunho editável */
+   494→  const handleOpenEspSettings = () => {
+   495→    setEspSettingsDraft(espCategorias.map(c => ({
+   496→      ...c,
+   497→      dropdownOptions: [...c.dropdownOptions],
+   498→      optionIsDefault: c.optionIsDefault ? [...c.optionIsDefault] : c.dropdownOptions.map(() => !!c.isDefault),
+   499→    })));
+   500→    setEspSettingsOpen(true);
+   501→  };
+   502→
+   503→  /** Actualizar uma categoria no rascunho */
+   504→  const updateCategoriaDraft = (idx: number, patch: Partial<CategoriaConfig>) => {
+   505→    setEspSettingsDraft(prev => prev.map((c, i) => i === idx ? { ...c, ...patch } : c));
+   506→  };
+   507→
+   508→  /** Adicionar um acto a uma categoria do rascunho */
+   509→  const addActoToCategoria = (idx: number, acto: string) => {
+   510→    const trimmed = acto.trim();
+   511→    if (!trimmed) return;
+   512→    setEspSettingsDraft(prev => prev.map((c, i) => {
+   513→      if (i !== idx) return c;
+   514→      if (c.dropdownOptions.includes(trimmed)) return c; // não permitir duplicados
+   515→      return {
+   516→        ...c,
+   517→        dropdownOptions: [...c.dropdownOptions, trimmed],
+   518→        optionIsDefault: [...(c.optionIsDefault || []), false],
+   519→      };
+   520→    }));
+   521→  };
+   522→
+   523→  /** Remover um acto de uma categoria do rascunho */
+   524→  const removeActoFromCategoria = (idx: number, actoIdx: number) => {
+   525→    setEspSettingsDraft(prev => prev.map((c, i) => {
+   526→      if (i !== idx) return c;
+   527→      return {
+   528→        ...c,
+   529→        dropdownOptions: c.dropdownOptions.filter((_, j) => j !== actoIdx),
+   530→        optionIsDefault: (c.optionIsDefault || []).filter((_, j) => j !== actoIdx),
+   531→      };
+   532→    }));
+   533→  };
+   534→
+   535→  /** Adicionar uma nova categoria custom ao rascunho */
+   536→  const addNovaCategoria = (label: string, campoBLabel: string, primeiroActo: string) => {
+   537→    const tLabel = label.trim();
+   538→    const tCampoB = campoBLabel.trim() || 'Tipo';
+   539→    const tActo = primeiroActo.trim();
+   540→    if (!tLabel) return;
+   541→    const key = `custom_${Date.now().toString(36)}`;
+   542→    const colorIdx = espSettingsDraft.filter(c => !c.isDefault).length % CUSTOM_CATEGORY_COLORS.length;
+   543→    const nova: CategoriaConfig = {
+   544→      key,
+   545→      label: tLabel,
+   546→      headerColor: CUSTOM_CATEGORY_COLORS[colorIdx],
+   547→      campoBLabel: tCampoB,
+   548→      dropdownOptions: tActo ? [tActo] : [],
+   549→      optionIsDefault: tActo ? [false] : [],
+   550→      isDefault: false,
+   551→    };
+   552→    setEspSettingsDraft(prev => [...prev, nova]);
+   553→  };
+   554→
+   555→  /** Remover uma categoria custom do rascunho (defaults não podem ser removidos) */
+   556→  const removeCategoria = (idx: number) => {
+   557→    setEspSettingsDraft(prev => {
+   558→      const cat = prev[idx];
+   559→      if (!cat || cat.isDefault) return prev;
+   560→      return prev.filter((_, i) => i !== idx);
+   561→    });
+   562→  };
+   563→
+   564→  /** Guardar o rascunho em IndexedDB e actualizar estado */
+   565→  const handleSaveEspSettings = async () => {
+   566→    if (!currentUser?.id) return;
+   567→    try {
+   568→      await saveEspecialistaCategorias(currentUser.id!, espSettingsDraft);
+   569→      setEspCategorias(espSettingsDraft.map(c => ({ ...c, dropdownOptions: [...c.dropdownOptions] })));
+   570→      // Garantir que a categoria activa ainda existe
+   571→      if (!espSettingsDraft.find(c => c.key === espActiveCategoria)) {
+   572→        if (espSettingsDraft.length > 0) setEspActiveCategoria(espSettingsDraft[0].key);
+   573→      }
+   574→      setEspSettingsOpen(false);
+   575→      toast({ title: 'Configurações guardadas', description: 'As atividades e actos foram actualizados.' });
+   576→    } catch (err) {
+   577→      console.error('Erro ao guardar categorias:', err);
+   578→      toast({ title: 'Erro ao guardar', description: 'Não foi possível guardar as configurações.', variant: 'destructive' });
+   579→    }
+   580→  };
+   581→
+   582→  /** Restaurar padrão — repõe as 6 categorias default */
+   583→  const handleResetEspSettings = async () => {
+   584→    if (!currentUser?.id) return;
+   585→    try {
+   586→      const defaults = await resetEspecialistaCategorias(currentUser.id!);
+   587→      setEspCategorias(defaults.map(c => ({ ...c, dropdownOptions: [...c.dropdownOptions] })));
+   588→      setEspSettingsDraft(defaults.map(c => ({ ...c, dropdownOptions: [...c.dropdownOptions] })));
+   589→      setEspActiveCategoria('enfermaria');
+   590→      setEspResetDialogOpen(false);
+   591→      toast({ title: 'Padrão restaurado', description: 'As 6 categorias predefinidas foram repostas.' });
+   592→    } catch (err) {
+   593→      console.error('Erro ao restaurar padrão:', err);
+   594→      toast({ title: 'Erro', description: 'Não foi possível restaurar o padrão.', variant: 'destructive' });
+   595→    }
+   596→  };
+   597→
+   598→  // Carregar dados quando o mês/ano muda
+   599→  const carregarDados = useCallback(async () => {
+   600→    if (!currentUser?.id) return;
+   601→    setLoading(true);
+   602→    try {
+   603→      const info = await getMedicoInfo(currentUser.id!, mes, ano);
+   604→      if (info) {
+   605→        setMedicoInfo(info);
+   606→        const allDias = await getAllDiaData(info.id!);
+   607→        setTodosDias(allDias);
+   608→        setDiasPreenchidos(new Set(allDias.map(d => d.dia)));
+   609→
+   610→        const aval = await getAvaliacaoData(info.id!);
+   611→        if (aval) setAvaliacao(aval);
+   612→        else setAvaliacao(createEmptyAvaliacaoData(info.id!));
+   613→
+   614→        // Carregar dados do dia selecionado
+   615→        const diaAtual = await getDiaData(info.id!, diaSelecionado);
+   616→        if (diaAtual) {
+   617→          // Compatibilidade: garantir que outrosActos existe como array
+   618→          if (!diaAtual.outrosActos) {
+   619→            (diaAtual as any).outrosActos = [];
+   620→          }
+   621→          setDiaData(diaAtual);
+   622→          setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+   623→        } else {
+   624→          setDiaData(createEmptyDiaData(info.id!, mes, ano, diaSelecionado));
+   625→          setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+   626→        }
+   627→      } else {
+   628→        const emptyInfo = createEmptyMedicoInfo(currentUser.id!, mes, ano);
+   629→        emptyInfo.nomeMedico = currentUser.nomeMedico;
+   630→        setMedicoInfo(emptyInfo);
+   631→        setTodosDias([]);
+   632→        setDiasPreenchidos(new Set());
+   633→        setAvaliacao(createEmptyAvaliacaoData(0));
+   634→        setDiaData(createEmptyDiaData(0, mes, ano, diaSelecionado));
+   635→        setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 });
+   636→      }
+   637→    } catch (err) {
+   638→      console.error('Erro ao carregar dados:', err);
+   639→    } finally {
+   640→      setLoading(false);
+   641→    }
+   642→  }, [mes, ano, diaSelecionado, currentUser?.id]);
+   643→
+   644→  useEffect(() => {
+   645→    carregarDados();
+   646→  }, [carregarDados]);
+   647→
+   648→  // Carregar lista de meses guardados
+   649→  useEffect(() => {
+   650→    if (currentUser?.id) {
+   651→      getMesesGuardados(currentUser.id!).then(setMesesGuardados);
+   652→    }
+   653→  }, [mes, ano, currentUser?.id]);
+   654→
+   655→  // ============================================================
+   656→  // Auth Loading Screen
+   657→  // ============================================================
+   658→  if (authLoading) {
+   659→    return (
+   660→      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+   661→        <div className="flex flex-col items-center gap-3">
+   662→          <img src="/logo.png" alt="Legado" className="h-24 w-24 rounded-2xl shadow-lg animate-pulse" />
+   663→          <p className="text-emerald-700 font-medium">A carregar...</p>
+   664→        </div>
+   665→      </div>
+   666→    );
+   667→  }
+   668→
+   669→  // ============================================================
+   670→  // Login / Register Screen
+   671→  // ============================================================
+   672→  if (!currentUser) {
+   673→    return (
+   674→      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-100 via-emerald-50 to-teal-100 p-4">
+   675→        <Card className="w-full max-w-md border-emerald-200 shadow-xl bg-white/95 backdrop-blur">
+   676→          <CardHeader className="text-center pb-2">
+   677→            <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl shadow-lg overflow-hidden ring-2 ring-emerald-200">
+   678→              <img src="/logo.png" alt="Legado" className="h-full w-full object-cover" />
+   679→            </div>
+   680→            <CardTitle className="text-2xl font-bold text-emerald-800">Legado</CardTitle>
+   681→            <CardDescription className="text-emerald-600">Resumo Mensal Médicos</CardDescription>
+   682→          </CardHeader>
+   683→          <CardContent>
+   684→            <Tabs value={authTab} onValueChange={(v) => { setAuthTab(v as 'login' | 'register'); setAuthError(''); }} className="w-full">
+   685→              <TabsList className="grid w-full grid-cols-2 bg-emerald-50 mb-4">
+   686→                <TabsTrigger value="login" className="text-sm">Entrar</TabsTrigger>
+   687→                <TabsTrigger value="register" className="text-sm">Criar Conta</TabsTrigger>
+   688→              </TabsList>
+   689→
+   690→              {/* Login Tab */}
+   691→              <TabsContent value="login" className="space-y-4">
+   692→                <div className="space-y-1.5">
+   693→                  <Label htmlFor="login-username" className="text-sm font-medium text-gray-700">Nome de Utilizador</Label>
+   694→                  <Input
+   695→                    id="login-username"
+   696→                    type="text"
+   697→                    value={loginUsername}
+   698→                    onChange={e => setLoginUsername(e.target.value)}
+   699→                    placeholder="nome.utilizador"
+   700→                    onKeyDown={e => { if (e.key === 'Enter') handleLogin(); }}
+   701→                    className="h-10"
+   702→                  />
+   703→                </div>
+   704→                <div className="space-y-1.5">
+   705→                  <Label htmlFor="login-password" className="text-sm font-medium text-gray-700">Password (6 dígitos)</Label>
+   706→                  <div className="relative">
+   707→                    <Input
+   708→                      id="login-password"
+   709→                      type={showLoginPassword ? 'text' : 'password'}
+   710→                      value={loginPassword}
+   711→                      onChange={e => setLoginPassword(e.target.value.replace(/\D/g, '').slice(0, 6))}
+   712→                      placeholder="000000"
+   713→                      maxLength={6}
+   714→                      onKeyDown={e => { if (e.key === 'Enter') handleLogin(); }}
+   715→                      className="h-10 pr-10"
+   716→                    />
+   717→                    <button
+   718→                      type="button"
+   719→                      onClick={() => setShowLoginPassword(!showLoginPassword)}
+   720→                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+   721→                    >
+   722→                      {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+   723→                    </button>
+   724→                  </div>
+   725→                </div>
+   726→                {authError && authTab === 'login' && (
+   727→                  <div className="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+   728→                    <AlertTriangle className="h-4 w-4 shrink-0" />
+   729→                    {authError}
+   730→                  </div>
+   731→                )}
+   732→                <Button
+   733→                  onClick={handleLogin}
+   734→                  disabled={authSubmitting}
+   735→                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-10 gap-2"
+   736→                >
+   737→                  <Shield className="h-4 w-4" />
+   738→                  {authSubmitting ? 'A entrar...' : 'Entrar'}
+   739→                </Button>
+   740→              </TabsContent>
+   741→
+   742→              {/* Register Tab */}
+   743→              <TabsContent value="register" className="space-y-4">
+   744→                <div className="space-y-1.5">
+   745→                  <Label htmlFor="register-nome" className="text-sm font-medium text-gray-700">Nome Completo</Label>
+   746→                  <Input
+   747→                    id="register-nome"
+   748→                    type="text"
+   749→                    value={registerNome}
+   750→                    onChange={e => setRegisterNome(e.target.value)}
+   751→                    placeholder="Dr. / Dra. Nome Completo"
+   752→                    onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+   753→                    className="h-10"
+   754→                  />
+   755→                </div>
+   756→                <div className="space-y-1.5">
+   757→                  <Label htmlFor="register-username" className="text-sm font-medium text-gray-700">Nome de Utilizador</Label>
+   758→                  <Input
+   759→                    id="register-username"
+   760→                    type="text"
+   761→                    value={registerUsername}
+   762→                    onChange={e => setRegisterUsername(e.target.value)}
+   763→                    placeholder="nome.utilizador"
+   764→                    onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+   765→                    className="h-10"
+   766→                  />
+   767→                </div>
+   768→                <div className="space-y-1.5">
+   769→                  <Label htmlFor="register-password" className="text-sm font-medium text-gray-700">Password (6 dígitos)</Label>
+   770→                  <div className="relative">
+   771→                    <Input
+   772→                      id="register-password"
+   773→                      type={showRegisterPassword ? 'text' : 'password'}
+   774→                      value={registerPassword}
+   775→                      onChange={e => setRegisterPassword(e.target.value.replace(/\D/g, '').slice(0, 6))}
+   776→                      placeholder="000000"
+   777→                      maxLength={6}
+   778→                      onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+   779→                      className="h-10 pr-10"
+   780→                    />
+   781→                    <button
+   782→                      type="button"
+   783→                      onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+   784→                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+   785→                    >
+   786→                      {showRegisterPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+   787→                    </button>
+   788→                  </div>
+   789→                </div>
+   790→                <div className="space-y-1.5">
+   791→                  <Label htmlFor="register-confirm" className="text-sm font-medium text-gray-700">Confirmar Password</Label>
+   792→                  <div className="relative">
+   793→                    <Input
+   794→                      id="register-confirm"
+   795→                      type={showRegisterConfirmPassword ? 'text' : 'password'}
+   796→                      value={registerConfirmPassword}
+   797→                      onChange={e => setRegisterConfirmPassword(e.target.value.replace(/\D/g, '').slice(0, 6))}
+   798→                      placeholder="000000"
+   799→                      maxLength={6}
+   800→                      onKeyDown={e => { if (e.key === 'Enter') handleRegister(); }}
+   801→                      className="h-10 pr-10"
+   802→                    />
+   803→                    <button
+   804→                      type="button"
+   805→                      onClick={() => setShowRegisterConfirmPassword(!showRegisterConfirmPassword)}
+   806→                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+   807→                    >
+   808→                      {showRegisterConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+   809→                    </button>
+   810→                  </div>
+   811→                </div>
+   812→                {authError && authTab === 'register' && (
+   813→                  <div className="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+   814→                    <AlertTriangle className="h-4 w-4 shrink-0" />
+   815→                    {authError}
+   816→                  </div>
+   817→                )}
+   818→                <Button
+   819→                  onClick={handleRegister}
+   820→                  disabled={authSubmitting}
+   821→                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-10 gap-2"
+   822→                >
+   823→                  <Shield className="h-4 w-4" />
+   824→                  {authSubmitting ? 'A criar conta...' : 'Criar Conta'}
+   825→                </Button>
+   826→              </TabsContent>
+   827→            </Tabs>
+   828→          </CardContent>
+   829→          <div className="text-center pb-6 px-6">
+   830→            <p className="text-xs text-emerald-500">&copy; {new Date().getFullYear()} 3 Kambas &mdash; Criado e Desenvolvido por Oliveira Baltazar, MD</p>
+   831→          </div>
+   832→        </Card>
+   833→      </div>
+   834→    );
+   835→  }
+   836→
+   837→  // ============================================================
+   838→  // Menu Principal (pós-login)
+   839→  // ============================================================
+   840→  if (appMode === 'menu') {
+   841→    return (
+   842→      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+   843→        {/* Header do Menu */}
+   844→        <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-lg shadow-sm">
+   845→          <div className="mx-auto max-w-4xl px-4 py-3">
+   846→            <div className="flex items-center justify-between">
+   847→              <div className="flex items-center gap-3">
+   848→                <img src="/logo-endiama.png" alt="ENDIAMA" className="h-10 w-auto" />
+   849→              </div>
+   850→              <div className="flex items-center gap-2">
+   851→                <div className="flex items-center gap-1.5 text-sm text-emerald-700 mr-1">
+   852→                  <User className="h-3.5 w-3.5" />
+   853→                  <span className="font-medium max-w-[140px] truncate">{currentUser.nomeMedico}</span>
+   854→                </div>
+   855→                <Button
+   856→                  onClick={handleLogout}
+   857→                  variant="outline"
+   858→                  size="sm"
+   859→                  className="gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+   860→                >
+   861→                  <LogOut className="h-4 w-4" />
+   862→                  <span className="hidden sm:inline">Sair</span>
+   863→                </Button>
+   864→              </div>
+   865→            </div>
+   866→          </div>
+   867→        </header>
+   868→
+   869→        {/* Conteúdo do Menu */}
+   870→        <div className="mx-auto max-w-2xl px-4 py-12">
+   871→          <div className="text-center mb-10">
+   872→            <h1 className="text-3xl font-bold text-emerald-800 mb-2">Menu Principal</h1>
+   873→            <p className="text-emerald-600">Selecione o tipo de mapa que pretende preencher</p>
+   874→          </div>
+   875→
+   876→          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+   877→            {/* MAPA INTERNO */}
+   878→            <button
+   879→              onClick={() => setAppMode('obmc')}
+   880→              className="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-8 shadow-lg hover:shadow-xl hover:border-emerald-400 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+   881→            >
+   882→              <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl shadow-lg group-hover:shadow-xl transition-shadow overflow-hidden ring-2 ring-emerald-200">
+   883→                <img src="/logo.png" alt="Legado" className="h-full w-full object-cover" />
+   884→              </div>
+   885→              <h2 className="text-xl font-bold text-emerald-800 mb-2">Mapa Interno</h2>
+   886→              <p className="text-sm text-emerald-600 text-center leading-relaxed">
+   887→                Resumo Mensal de Actividades — registo diário de consultas, observação, enfermaria, turnos e avaliação
+   888→              </p>
+   889→              <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 group-hover:text-emerald-800">
+   890→                <FileSpreadsheet className="h-4 w-4" />
+   891→                Legado
+   892→              </div>
+   893→            </button>
+   894→
+   895→            {/* MAPA ESPECIALIDADE */}
+   896→            <button
+   897→              onClick={() => setAppMode('especialista')}
+   898→              className="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-8 shadow-lg hover:shadow-xl hover:border-blue-400 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+   899→            >
+   900→              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg group-hover:shadow-xl transition-shadow">
+   901→                <Activity className="h-10 w-10 text-white" />
+   902→              </div>
+   903→              <h2 className="text-xl font-bold text-blue-800 mb-2">Mapa Especialidade</h2>
+   904→              <p className="text-sm text-blue-600 text-center leading-relaxed">
+   905→                Mapa de Actividades do Especialista — enfermaria, urgência, interconsultas, MCDTs e procedimentos
+   906→              </p>
+   907→              <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 group-hover:text-blue-800">
+   908→                <ClipboardList className="h-4 w-4" />
+   909→                Especialista
+   910→              </div>
+   911→            </button>
+   912→          </div>
+   913→
+   914→          {/* Secção de Backup / Restauro */}
+   915→          <div className="mt-10 border-t border-emerald-200 pt-8">
+   916→            <div className="text-center mb-6">
+   917→              <h2 className="text-lg font-semibold text-gray-700 mb-1">Base de Dados</h2>
+   918→              <p className="text-sm text-gray-500">Guarde o seu backup ou restaure dados de um ficheiro</p>
+   919→            </div>
+   920→            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto">
+   921→              {/* Exportar Backup */}
+   922→              <button
+   923→                onClick={async () => {
+   924→                  try {
+   925→                    const backup = await exportDatabase();
+   926→                    const json = JSON.stringify(backup, null, 2);
+   927→                    const blob = new Blob([json], { type: 'application/json' });
+   928→                    const date = new Date().toISOString().slice(0, 10);
+   929→                    downloadBlob(blob, `Medico_Interno_Backup_${date}.json`);
+   930→                    toast({ title: 'Backup exportado', description: `Ficheiro guardado com ${backup.data.medicoInfo.length + backup.data.especialistaInfo.length} mês(es) de dados.` });
+   931→                  } catch (err: any) {
+   932→                    toast({ title: 'Erro ao exportar', description: err.message || 'Não foi possível exportar o backup.', variant: 'destructive' });
+   933→                  }
+   934→                }}
+   935→                className="group flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition-all duration-200 hover:scale-[1.01] active:scale-[0.98]"
+   936→              >
+   937→                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 group-hover:bg-emerald-200 transition-colors">
+   938→                  <Database className="h-6 w-6 text-emerald-600" />
+   939→                </div>
+   940→                <span className="text-sm font-semibold text-gray-700">Exportar Backup</span>
+   941→                <span className="text-xs text-gray-400 mt-1">Guardar dados em ficheiro JSON</span>
+   942→              </button>
+   943→
+   944→              {/* Importar Backup */}
+   945→              <button
+   946→                onClick={() => {
+   947→                  const input = document.createElement('input');
+   948→                  input.type = 'file';
+   949→                  input.accept = '.json';
+   950→                  input.onchange = async (e: Event) => {
+   951→                    const file = (e.target as HTMLInputElement).files?.[0];
+   952→                    if (!file) return;
+   953→                    try {
+   954→                      const text = await file.text();
+   955→                      const backup = JSON.parse(text);
+   956→                      
+   957→                      // Confirmação antes de importar
+   958→                      if (!confirm('ATENÇÃO: Ao restaurar este backup, todos os dados actuais serão substituídos. Deseja continuar?')) {
+   959→                        return;
+   960→                      }
+   961→                      
+   962→                      const result = await importDatabase(backup);
+   963→                      if (result.success) {
+   964→                        toast({ 
+   965→                          title: 'Backup restaurado', 
+   966→                          description: `Dados importados com sucesso. ${result.imported?.users || 0} utilizador(es), ${result.imported?.medicoInfo || 0} mês(es) Mapa Interno, ${result.imported?.especialistaInfo || 0} mês(es) Especialista.` 
+   967→                        });
+   968→                        // Fazer logout para forçar re-login com os novos dados
+   969→                        handleLogout();
+   970→                      } else {
+   971→                        toast({ title: 'Erro ao importar', description: result.error || 'Ficheiro inválido.', variant: 'destructive' });
+   972→                      }
+   973→                    } catch (err: any) {
+   974→                      toast({ title: 'Erro ao importar', description: 'Ficheiro de backup inválido ou corrompido.', variant: 'destructive' });
+   975→                    }
+   976→                  };
+   977→                  input.click();
+   978→                }}
+   979→                className="group flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 bg-white p-5 shadow-sm hover:shadow-md hover:border-blue-400 transition-all duration-200 hover:scale-[1.01] active:scale-[0.98]"
+   980→              >
+   981→                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 group-hover:bg-blue-200 transition-colors">
+   982→                  <Upload className="h-6 w-6 text-blue-600" />
+   983→                </div>
+   984→                <span className="text-sm font-semibold text-gray-700">Restaurar Backup</span>
+   985→                <span className="text-xs text-gray-400 mt-1">Importar dados de ficheiro JSON</span>
+   986→              </button>
+   987→            </div>
+   988→          </div>
+   989→
+   990→          {/* Copyright */}
+   991→          <div className="text-center mt-10 pb-4">
+   992→            <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} 3 Kambas &mdash; Criado e Desenvolvido por Oliveira Baltazar, MD</p>
+   993→          </div>
+   994→        </div>
+   995→      </div>
+   996→    );
+   997→  }
+   998→
+   999→  // ============================================================
+  1000→  // Main App (Authenticated)
+  1001→  // ============================================================
+  1002→
+  1003→  // Navegar mês
+  1004→  const navegarMes = (direcao: number) => {
+  1005→    let novoMes = mes + direcao;
+  1006→    let novoAno = ano;
+  1007→    if (novoMes < 1) { novoMes = 12; novoAno--; }
+  1008→    if (novoMes > 12) { novoMes = 1; novoAno++; }
+  1009→    setMes(novoMes);
+  1010→    setAno(novoAno);
+  1011→    setDiaSelecionado(1);
+  1012→  };
+  1013→
+  1014→  // Guardar informações do médico
+  1015→  const handleSaveMedicoInfo = async () => {
+  1016→    setSaving(true);
+  1017→    try {
+  1018→      const id = await saveMedicoInfo(medicoInfo);
+  1019→      setMedicoInfo(prev => ({ ...prev, id }));
+  1020→      toast({
+  1021→        title: 'Informações guardadas',
+  1022→        description: 'Os dados do médico foram guardados com sucesso.',
+  1023→      });
+  1024→      await carregarDados();
+  1025→    } catch (err) {
+  1026→      toast({
+  1027→        title: 'Erro ao guardar',
+  1028→        description: 'Não foi possível guardar os dados.',
+  1029→        variant: 'destructive',
+  1030→      });
+  1031→    } finally {
+  1032→      setSaving(false);
+  1033→    }
+  1034→  };
+  1035→
+  1036→  // Guardar dados do dia
+  1037→  const handleSaveDia = async () => {
+  1038→    setSaving(true);
+  1039→    try {
+  1040→      const infoId = medicoInfo.id || (await saveMedicoInfo(medicoInfo));
+  1041→      if (!medicoInfo.id) {
+  1042→        setMedicoInfo(prev => ({ ...prev, id: infoId }));
+  1043→      }
+  1044→      const diaToSave = { ...diaData, medicoInfoId: infoId };
+  1045→      await saveDiaData(diaToSave);
+  1046→      toast({
+  1047→        title: `Dia ${diaSelecionado} guardado`,
+  1048→        description: 'Os dados do dia foram guardados com sucesso.',
+  1049→      });
+  1050→      await carregarDados();
+  1051→    } catch (err) {
+  1052→      toast({
+  1053→        title: 'Erro ao guardar',
+  1054→        description: 'Não foi possível guardar os dados do dia.',
+  1055→        variant: 'destructive',
+  1056→      });
+  1057→    } finally {
+  1058→      setSaving(false);
+  1059→    }
+  1060→  };
+  1061→
+  1062→  // Guardar avaliação
+  1063→  const handleSaveAvaliacao = async () => {
+  1064→    setSaving(true);
+  1065→    try {
+  1066→      const infoId = medicoInfo.id || (await saveMedicoInfo(medicoInfo));
+  1067→      if (!medicoInfo.id) {
+  1068→        setMedicoInfo(prev => ({ ...prev, id: infoId }));
+  1069→      }
+  1070→      await saveAvaliacaoData({ ...avaliacao, medicoInfoId: infoId });
+  1071→      toast({
+  1072→        title: 'Avaliação guardada',
+  1073→        description: 'Os dados de avaliação foram guardados com sucesso.',
+  1074→      });
+  1075→    } catch (err) {
+  1076→      toast({
+  1077→        title: 'Erro ao guardar',
+  1078→        description: 'Não foi possível guardar a avaliação.',
+  1079→        variant: 'destructive',
+  1080→      });
+  1081→    } finally {
+  1082→      setSaving(false);
+  1083→    }
+  1084→  };
+  1085→
+  1086→  // Exportar para Excel
+  1087→  const handleExport = async () => {
+  1088→    if (!medicoInfo.nomeMedico.trim()) {
+  1089→      toast({
+  1090→        title: 'Nome do médico obrigatório',
+  1091→        description: 'Preencha o nome do médico antes de exportar.',
+  1092→        variant: 'destructive',
+  1093→      });
+  1094→      return;
+  1095→    }
+  1096→    setExporting(true);
+  1097→    try {
+  1098→      const currentInfo = medicoInfo.id ? medicoInfo : { ...(await saveMedicoInfo(medicoInfo).then(id => ({ ...medicoInfo, id }))) };
+  1099→      const allDias = await getAllDiaData(currentInfo.id!);
+  1100→      const aval = await getAvaliacaoData(currentInfo.id!);
+  1101→      const blob = await exportToExcel(currentInfo, allDias, aval || undefined);
+  1102→      const fileName = generateFileName(currentInfo);
+  1103→      downloadBlob(blob, fileName);
+  1104→      toast({
+  1105→        title: 'Ficheiro exportado',
+  1106→        description: `${fileName} foi descarregado com sucesso.`,
+  1107→      });
+  1108→    } catch (err: any) {
+  1109→      toast({
+  1110→        title: 'Erro na exportação',
+  1111→        description: err.message || 'Não foi possível exportar o ficheiro.',
+  1112→        variant: 'destructive',
+  1113→      });
+  1114→    } finally {
+  1115→      setExporting(false);
+  1116→    }
+  1117→  };
+  1118→
+  1119→  // Eliminar dados do mês
+  1120→  const handleDeleteMes = async () => {
+  1121→    try {
+  1122→      await deleteMesData(currentUser.id!, mes, ano);
+  1123→      toast({
+  1124→        title: 'Dados eliminados',
+  1125→        description: `Os dados de ${MESES_PT[mes - 1]} ${ano} foram eliminados.`,
+  1126→      });
+  1127→      await carregarDados();
+  1128→      getMesesGuardados(currentUser.id!).then(setMesesGuardados);
+  1129→    } catch (err) {
+  1130→      toast({
+  1131→        title: 'Erro ao eliminar',
+  1132→        description: 'Não foi possível eliminar os dados.',
+  1133→        variant: 'destructive',
+  1134→      });
+  1135→    }
+  1136→  };
+  1137→
+  1138→  // Atualizar campo do dia
+  1139→  const updateDiaField = (field: keyof DiaData, value: number | string) => {
+  1140→    setDiaData(prev => ({ ...prev, [field]: value }));
+  1141→  };
+  1142→
+  1143→  // Atualizar campo de avaliação
+  1144→  const updateAvaliacaoField = (field: keyof AvaliacaoData, value: number | string) => {
+  1145→    setAvaliacao(prev => ({ ...prev, [field]: value }));
+  1146→  };
+  1147→
+  1148→  // Adicionar um novo Outro Acto à lista
+  1149→  const handleAdicionarOutroActo = () => {
+  1150→    const inscricao = novoOutroActo.inscricao.trim();
+  1151→    const codigo = novoOutroActo.codigo.trim();
+  1152→    if (!inscricao && !codigo) return; // precisa de pelo menos um campo preenchido
+  1153→    setDiaData(prev => ({
+  1154→      ...prev,
+  1155→      outrosActos: [...prev.outrosActos, { inscricao, codigo, trab: novoOutroActo.trab }],
+  1156→    }));
+  1157→    setNovoOutroActo({ inscricao: '', codigo: '', trab: 0 }); // limpar campos
+  1158→  };
+  1159→
+  1160→  const diasNoMes = getDiasNoMes(mes, ano);
+  1161→
+  1162→  // Registo em edição para o formulário
+  1163→  const currentCatConfig = espCategorias.find(c => c.key === espActiveCategoria) || espCategorias[0];
+  1164→  // Aplicar filtro de dia quando espDiaSelecionado !== null
+  1165→  const currentCatRecords = espRecords.filter(r => {
+  1166→    if (r.categoria !== espActiveCategoria) return false;
+  1167→    if (espDiaSelecionado === null) return true;
+  1168→    if (!r.data) return false;
+  1169→    const parts = r.data.split('-');
+  1170→    if (parts.length !== 3) return false;
+  1171→    return parseInt(parts[2]) === espDiaSelecionado;
+  1172→  });
+  1173→
+  1174→  return (
+  1175→    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+  1176→      {/* Header */}
+  1177→      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-lg shadow-sm">
+  1178→        <div className="mx-auto max-w-4xl px-4 py-3">
+  1179→          <div className="flex items-center justify-between">
+  1180→            <div className="flex items-center gap-2">
+  1181→              {appMode === 'obmc' ? (
+  1182→                <img src="/logo.png" alt="Legado" className="h-9 w-9 rounded-md shadow-sm" />
+  1183→              ) : (
+  1184→                <Activity className="h-6 w-6 text-blue-600" />
+  1185→              )}
+  1186→              <div>
+  1187→                <h1 className={`text-lg font-bold leading-tight ${appMode === 'obmc' ? 'text-emerald-800' : 'text-blue-800'}`}>
+  1188→                  {appMode === 'obmc' ? 'Mapa Interno' : 'Mapa Especialidade'}
+  1189→                </h1>
+  1190→                <p className={`text-xs leading-tight ${appMode === 'obmc' ? 'text-emerald-600' : 'text-blue-600'}`}>
+  1191→                  {appMode === 'obmc' ? 'Resumo Mensal Médicos' : 'Mapa de Atividades'}
+  1192→                </p>
+  1193→              </div>
+  1194→            </div>
+  1195→            <div className="flex items-center gap-2">
+  1196→              {/* Voltar ao Menu */}
+  1197→              <Button
+  1198→                onClick={() => setAppMode('menu')}
+  1199→                variant="outline"
+  1200→                size="sm"
+  1201→                className={`gap-1.5 ${
+  1202→                  appMode === 'obmc'
+  1203→                    ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+  1204→                    : 'border-blue-200 text-blue-700 hover:bg-blue-50'
+  1205→                }`}
+  1206→              >
+  1207→                <ChevronLeft className="h-4 w-4" />
+  1208→                <span className="hidden sm:inline">Menu</span>
+  1209→              </Button>
+  1210→              {/* User name display */}
+  1211→              <div className="hidden sm:flex items-center gap-1.5 text-sm text-emerald-700 mr-1">
+  1212→                <User className="h-3.5 w-3.5" />
+  1213→                <span className="font-medium max-w-[120px] truncate">{currentUser.nomeMedico}</span>
+  1214→              </div>
+  1215→              {appMode === 'obmc' ? (
+  1216→                mesesGuardados.length > 0 && (
+  1217→                  <Badge variant="secondary" className="text-xs">
+  1218→                    {mesesGuardados.length} mês{mesesGuardados.length > 1 ? 'es' : ''} guardado{mesesGuardados.length > 1 ? 's' : ''}
+  1219→                  </Badge>
+  1220→                )
+  1221→              ) : (
+  1222→                espMesesGuardados.length > 0 && (
+  1223→                  <Badge variant="secondary" className="text-xs">
+  1224→                    {espMesesGuardados.length} mês{espMesesGuardados.length > 1 ? 'es' : ''}
+  1225→                  </Badge>
+  1226→                )
+  1227→              )}
+  1228→              <Button
+  1229→                onClick={appMode === 'obmc' ? handleExport : () => setEspExportDialogOpen(true)}
+  1230→                disabled={exporting}
+  1231→                className={appMode === 'obmc' ? 'bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5' : 'bg-blue-600 hover:bg-blue-700 text-white gap-1.5'}
+  1232→                size="sm"
+  1233→              >
+  1234→                <Download className="h-4 w-4" />
+  1235→                {exporting ? 'A exportar...' : 'Exportar'}
+  1236→              </Button>
+  1237→              {appMode === 'especialista' && (
+  1238→                <Button
+  1239→                  onClick={handleOpenEspSettings}
+  1240→                  variant="outline"
+  1241→                  size="sm"
+  1242→                  className="gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50 hover:text-blue-800"
+  1243→                  title="Configurar atividades e actos"
+  1244→                >
+  1245→                  <Settings className="h-4 w-4" />
+  1246→                  <span className="hidden sm:inline">Configurar</span>
+  1247→                </Button>
+  1248→              )}
+  1249→              <Button
+  1250→                onClick={handleLogout}
+  1251→                variant="outline"
+  1252→                size="sm"
+  1253→                className="gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+  1254→              >
+  1255→                <LogOut className="h-4 w-4" />
+  1256→                <span className="hidden sm:inline">Sair</span>
+  1257→              </Button>
+  1258→            </div>
+  1259→          </div>
+  1260→        </div>
+  1261→      </header>
+  1262→
+  1263→      {/* ============================================================ */}
+  1264→      {/* ESPECIALISTA MODE */}
+  1265→      {/* ============================================================ */}
+  1266→      {appMode === 'especialista' && (
+  1267→        <>
+  1268→          {/* Navegação Mês/Ano Especialista */}
+  1269→          <div className="mx-auto max-w-4xl px-4 pt-4">
+  1270→            <Card className="border-blue-200 bg-white/90 shadow-sm">
+  1271→              <CardContent className="py-3 px-4">
+  1272→                <div className="flex items-center justify-between">
+  1273→                  <Button variant="ghost" size="icon" onClick={() => navegarEspMes(-1)} className="h-9 w-9">
+  1274→                    <ChevronLeft className="h-5 w-5" />
+  1275→                  </Button>
+  1276→                  <div className="flex items-center gap-3">
+  1277→                    <CalendarDays className="h-5 w-5 text-blue-600" />
+  1278→                    <div className="text-center">
+  1279→                      <span className="text-xl font-bold text-blue-800">{MESES_PT[espMes - 1]}</span>
+  1280→                      <span className="text-xl font-bold text-blue-800 ml-2">{espAno}</span>
+  1281→                    </div>
+  1282→                    {espDiasPreenchidos.size > 0 && (
+  1283→                      <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+  1284→                        {espDiasPreenchidos.size}/{espDiasNoMes} dias
+  1285→                      </Badge>
+  1286→                    )}
+  1287→                    {espRecords.length > 0 && (
+  1288→                      <Badge variant="outline" className="text-blue-700 border-blue-200">
+  1289→                        {espRecords.length} registo{espRecords.length > 1 ? 's' : ''}
+  1290→                      </Badge>
+  1291→                    )}
+  1292→                  </div>
+  1293→                  <Button variant="ghost" size="icon" onClick={() => navegarEspMes(1)} className="h-9 w-9">
+  1294→                    <ChevronRight className="h-5 w-5" />
+  1295→                  </Button>
+  1296→                </div>
+  1297→              </CardContent>
+  1298→            </Card>
+  1299→          </div>
+  1300→
+  1301→          {/* Calendário de dias (réplica do MAPA Internos, em azul) */}
+  1302→          <div className="mx-auto max-w-4xl px-4 pt-2">
+  1303→            <div className="flex flex-wrap gap-1.5 justify-center">
+  1304→              {Array.from({ length: espDiasNoMes }, (_, i) => i + 1).map(d => {
+  1305→                const preenchido = espDiasPreenchidos.has(d);
+  1306→                const isToday = d === now.getDate() && espMes === now.getMonth() + 1 && espAno === now.getFullYear();
+  1307→                const isSelected = d === espDiaSelecionado;
+  1308→                return (
+  1309→                  <button
+  1310→                    key={d}
+  1311→                    onClick={() => setEspDiaSelecionado(isSelected ? null : d)}
+  1312→                    className={`
+  1313→                      h-8 w-8 rounded-full text-xs font-medium transition-all duration-200 flex items-center justify-center
+  1314→                      ${isSelected ? 'bg-blue-600 text-white shadow-md scale-110' : ''}
+  1315→                      ${preenchido && !isSelected ? 'bg-blue-100 text-blue-700 border border-blue-300' : ''}
+  1316→                      ${!preenchido && !isSelected ? 'bg-gray-100 text-gray-500 hover:bg-gray-200' : ''}
+  1317→                      ${isToday && !isSelected ? 'ring-2 ring-blue-400 ring-offset-1' : ''}
+  1318→                    `}
+  1319→                    title={preenchido ? `Dia ${d} — tem registos` : `Dia ${d}`}
+  1320→                  >
+  1321→                    {preenchido ? <CheckCircle2 className="h-4 w-4" /> : d}
+  1322→                  </button>
+  1323→                );
+  1324→              })}
+  1325→            </div>
+  1326→            {espDiaSelecionado !== null && (
+  1327→              <div className="mt-2 flex items-center justify-center gap-2 text-sm">
+  1328→                <Badge className="bg-blue-600 text-white">
+  1329→                  A mostrar dia {espDiaSelecionado}
+  1330→                </Badge>
+  1331→                <Button
+  1332→                  variant="ghost"
+  1333→                  size="sm"
+  1334→                  onClick={() => setEspDiaSelecionado(null)}
+  1335→                  className="h-7 text-xs text-blue-700 hover:bg-blue-50"
+  1336→                >
+  1337→                  <X className="h-3 w-3 mr-1" />
+  1338→                  Ver todos os dias
+  1339→                </Button>
+  1340→              </div>
+  1341→            )}
+  1342→          </div>
+  1343→
+  1344→          {/* Conteúdo Especialista */}
+  1345→          <main className="mx-auto max-w-4xl px-4 py-4 pb-24">
+  1346→            <Tabs value={espActiveCategoria} onValueChange={v => { setEspActiveCategoria(v as EspecialistaCategoria); setEspEditingRecord(null); }} className="w-full">
+  1347→              {/* Categoria Tabs */}
+  1348→              <TabsList className="grid w-full grid-cols-7 bg-blue-50">
+  1349→                <TabsTrigger value="identificacao" className="text-xs gap-1 data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+  1350→                  <User className="h-3 w-3 hidden sm:block" />
+  1351→                  ID
+  1352→                </TabsTrigger>
+  1353→                {espCategorias.map(cat => (
+  1354→                  <TabsTrigger key={cat.key} value={cat.key} className="text-xs gap-1 data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+  1355→                    <span className="hidden sm:inline">{cat.label}</span>
+  1356→                    <span className="sm:hidden">{cat.label.slice(0, 3)}</span>
+  1357→                    {espRecords.filter(r => r.categoria === cat.key).length > 0 && (
+  1358→                      <span className="ml-0.5 bg-blue-200 text-blue-800 rounded-full px-1.5 text-[10px] font-bold">
+  1359→                        {espRecords.filter(r => r.categoria === cat.key).length}
+  1360→                      </span>
+  1361→                    )}
+  1362→                  </TabsTrigger>
+  1363→                ))}
+  1364→              </TabsList>
+  1365→
+  1366→              {/* Tab: Identificação */}
+  1367→              <TabsContent value="identificacao" className="mt-4">
+  1368→                <Card className="border-blue-200 shadow-sm">
+  1369→                  <CardHeader>
+  1370→                    <div className="flex items-center justify-between">
+  1371→                      <div>
+  1372→                        <CardTitle className="text-blue-800">Identificação</CardTitle>
+  1373→                        <CardDescription>Dados do médico especialista</CardDescription>
+  1374→                      </div>
+  1375→                      <Button onClick={handleSaveEspInfo} disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+  1376→                        <Save className="h-4 w-4" />
+  1377→                        {saving ? 'A guardar...' : 'Guardar'}
+  1378→                      </Button>
+  1379→                    </div>
+  1380→                  </CardHeader>
+  1381→                  <CardContent className="space-y-4">
+  1382→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  1383→                      <div className="space-y-1.5">
+  1384→                        <Label>Nome do Médico</Label>
+  1385→                        <Input value={espInfo.nomeMedico} onChange={e => setEspInfo(prev => ({ ...prev, nomeMedico: e.target.value }))} placeholder="Dr. / Dra. ..." />
+  1386→                      </div>
+  1387→                      <div className="space-y-1.5">
+  1388→                        <Label>Especialidade</Label>
+  1389→                        <Input value={espInfo.especialidade} onChange={e => setEspInfo(prev => ({ ...prev, especialidade: e.target.value }))} placeholder="Ex: Cardiologia" />
+  1390→                      </div>
+  1391→                    </div>
+  1392→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  1393→                      <div className="space-y-1.5">
+  1394→                        <Label>Nº da Ordem</Label>
+  1395→                        <Input value={espInfo.numOrdem} onChange={e => setEspInfo(prev => ({ ...prev, numOrdem: e.target.value }))} placeholder="Nº da Ordem" />
+  1396→                      </div>
+  1397→                      <div className="space-y-1.5">
+  1398→                        <Label>Nº Mecanográfico</Label>
+  1399→                        <Input value={espInfo.numMecanografico} onChange={e => setEspInfo(prev => ({ ...prev, numMecanografico: e.target.value }))} placeholder="Nº Mecanográfico" />
+  1400→                      </div>
+  1401→                    </div>
+  1402→
+  1403→                    <Separator className="my-4" />
+  1404→
+  1405→                    {/* Resumo por categoria */}
+  1406→                    <div className="text-sm font-medium text-gray-700 mb-2">Resumo de Registos</div>
+  1407→                    <div className="grid grid-cols-1 gap-2">
+  1408→                      {espCategorias.map(cat => {
+  1409→                        const count = espRecords.filter(r => r.categoria === cat.key).length;
+  1410→                        return (
+  1411→                          <div key={cat.key} className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
+  1412→                            <div className="flex items-center gap-2">
+  1413→                              <div className={`h-3 w-3 rounded-full ${cat.headerColor}`} />
+  1414→                              <span className="text-sm font-medium">{cat.label}</span>
+  1415→                            </div>
+  1416→                            <Badge variant="outline" className="text-xs">{count} registo{count !== 1 ? 's' : ''}</Badge>
+  1417→                          </div>
+  1418→                        );
+  1419→                      })}
+  1420→                    </div>
+  1421→
+  1422→                    {/* Export & Delete */}
+  1423→                    <div className="flex gap-2 pt-2">
+  1424→                      <Button onClick={() => setEspExportDialogOpen(true)} disabled={exporting} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+  1425→                        <Download className="h-4 w-4" />
+  1426→                        Exportar Excel
+  1427→                      </Button>
+  1428→                      <AlertDialog>
+  1429→                        <AlertDialogTrigger asChild>
+  1430→                          <Button variant="destructive" size="sm" className="gap-1.5">
+  1431→                            <Trash2 className="h-4 w-4" />
+  1432→                            Eliminar Mês
+  1433→                          </Button>
+  1434→                        </AlertDialogTrigger>
+  1435→                        <AlertDialogContent>
+  1436→                          <AlertDialogHeader>
+  1437→                            <AlertDialogTitle>Eliminar dados do mês?</AlertDialogTitle>
+  1438→                            <AlertDialogDescription>
+  1439→                              Esta ação irá eliminar permanentemente todos os dados de {MESES_PT[espMes - 1]} {espAno}. Esta ação não pode ser revertida.
+  1440→                            </AlertDialogDescription>
+  1441→                          </AlertDialogHeader>
+  1442→                          <AlertDialogFooter>
+  1443→                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+  1444→                            <AlertDialogAction onClick={handleDeleteEspMes} className="bg-red-600 hover:bg-red-700">
+  1445→                              Eliminar
+  1446→                            </AlertDialogAction>
+  1447→                          </AlertDialogFooter>
+  1448→                        </AlertDialogContent>
+  1449→                      </AlertDialog>
+  1450→                    </div>
+  1451→                  </CardContent>
+  1452→                </Card>
+  1453→              </TabsContent>
+  1454→
+  1455→              {/* Tab: Cada Categoria de Atividade */}
+  1456→              {espCategorias.map(cat => (
+  1457→                <TabsContent key={cat.key} value={cat.key} className="mt-4">
+  1458→                  <Card className="border-blue-200 shadow-sm">
+  1459→                    <CardHeader className="pb-3">
+  1460→                      <div className="flex items-center justify-between">
+  1461→                        <div className="flex items-center gap-2">
+  1462→                          <div className={`h-4 w-4 rounded ${cat.headerColor}`} />
+  1463→                          <div>
+  1464→                            <CardTitle className="text-blue-800">{cat.label}</CardTitle>
+  1465→                            <CardDescription>{cat.campoBLabel} — {currentCatRecords.length} registo{currentCatRecords.length !== 1 ? 's' : ''}</CardDescription>
+  1466→                          </div>
+  1467→                        </div>
+  1468→                        <Button
+  1469→                          onClick={() => setEspEditingRecord(createEmptyEspecialistaRecord(espInfo.id || 0, cat.key, currentCatRecords.length))}
+  1470→                          className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+  1471→                          size="sm"
+  1472→                        >
+  1473→                          <Plus className="h-4 w-4" />
+  1474→                          Novo Registo
+  1475→                        </Button>
+  1476→                      </div>
+  1477→                    </CardHeader>
+  1478→                    <CardContent>
+  1479→                      {/* Formulário de edição de registo */}
+  1480→                      {espEditingRecord && espEditingRecord.categoria === cat.key && (
+  1481→                        <div className="mb-4 rounded-lg border-2 border-blue-300 bg-blue-50/50 p-4 space-y-3">
+  1482→                          <div className="flex items-center justify-between">
+  1483→                            <span className="text-sm font-semibold text-blue-800">
+  1484→                              {espEditingRecord.id ? 'Editar Registo' : 'Novo Registo'}
+  1485→                            </span>
+  1486→                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEspEditingRecord(null)}>
+  1487→                              <X className="h-4 w-4" />
+  1488→                            </Button>
+  1489→                          </div>
+  1490→                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  1491→                            <div className="space-y-1">
+  1492→                              <Label className="text-xs">Data</Label>
+  1493→                              <Input
+  1494→                                type="date"
+  1495→                                value={espEditingRecord.data}
+  1496→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, data: e.target.value } : null)}
+  1497→                                className="h-9"
+  1498→                              />
+  1499→                            </div>
+  1500→                            <div className="space-y-1">
+  1501→                              <Label className="text-xs">{cat.campoBLabel}</Label>
+  1502→                              <Select
+  1503→                                value={espEditingRecord.campoB}
+  1504→                                onValueChange={v => setEspEditingRecord(prev => prev ? { ...prev, campoB: v } : null)}
+  1505→                              >
+  1506→                                <SelectTrigger className="h-9">
+  1507→                                  <SelectValue placeholder={`Selecionar...`} />
+  1508→                                </SelectTrigger>
+  1509→                                <SelectContent>
+  1510→                                  {cat.dropdownOptions.map(opt => (
+  1511→                                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+  1512→                                  ))}
+  1513→                                </SelectContent>
+  1514→                              </Select>
+  1515→                            </div>
+  1516→                          </div>
+  1517→                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  1518→                            <div className="space-y-1">
+  1519→                              <Label className="text-xs">Nº Processo</Label>
+  1520→                              <Input
+  1521→                                value={espEditingRecord.numProcesso}
+  1522→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, numProcesso: e.target.value } : null)}
+  1523→                                className="h-9"
+  1524→                                placeholder="Nº Processo"
+  1525→                              />
+  1526→                            </div>
+  1527→                            <div className="space-y-1">
+  1528→                              <Label className="text-xs">Nome do Doente</Label>
+  1529→                              <Input
+  1530→                                value={espEditingRecord.nomeDoente}
+  1531→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, nomeDoente: e.target.value } : null)}
+  1532→                                className="h-9"
+  1533→                                placeholder="Nome do Doente"
+  1534→                              />
+  1535→                            </div>
+  1536→                            <div className="space-y-1">
+  1537→                              <Label className="text-xs">Nº Inscrição</Label>
+  1538→                              <Input
+  1539→                                value={espEditingRecord.numInscricao}
+  1540→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, numInscricao: e.target.value } : null)}
+  1541→                                className="h-9"
+  1542→                                placeholder="Nº Inscrição"
+  1543→                              />
+  1544→                            </div>
+  1545→                          </div>
+  1546→                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  1547→                            <div className="space-y-1">
+  1548→                              <Label className="text-xs">Código do Ato</Label>
+  1549→                              <Input
+  1550→                                value={espEditingRecord.codigoAto}
+  1551→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, codigoAto: e.target.value } : null)}
+  1552→                                className="h-9"
+  1553→                                placeholder="Código do Ato"
+  1554→                              />
+  1555→                            </div>
+  1556→                            <div className="space-y-1">
+  1557→                              <Label className="text-xs">Comentários</Label>
+  1558→                              <Input
+  1559→                                value={espEditingRecord.comentarios}
+  1560→                                onChange={e => setEspEditingRecord(prev => prev ? { ...prev, comentarios: e.target.value } : null)}
+  1561→                                className="h-9"
+  1562→                                placeholder="Comentários / Observações"
+  1563→                              />
+  1564→                            </div>
+  1565→                          </div>
+  1566→                          <div className="flex justify-end gap-2 pt-1">
+  1567→                            <Button variant="outline" size="sm" onClick={() => setEspEditingRecord(null)}>
+  1568→                              Cancelar
+  1569→                            </Button>
+  1570→                            <Button onClick={handleSaveEspRecord} disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5" size="sm">
+  1571→                              <Save className="h-4 w-4" />
+  1572→                              {saving ? 'A guardar...' : 'Guardar Registo'}
+  1573→                            </Button>
+  1574→                          </div>
+  1575→                        </div>
+  1576→                      )}
+  1577→
+  1578→                      {/* Lista de registos existentes */}
+  1579→                      {currentCatRecords.length === 0 && !espEditingRecord ? (
+  1580→                        <div className="text-center py-12 text-gray-400">
+  1581→                          <ClipboardList className="h-12 w-12 mx-auto mb-3 opacity-50" />
+  1582→                          <p>Nenhum registo em {cat.label}.</p>
+  1583→                          <p className="text-sm">Clique em &quot;Novo Registo&quot; para começar.</p>
+  1584→                        </div>
+  1585→                      ) : (
+  1586→                        <div className="space-y-2">
+  1587→                          {currentCatRecords.map(record => (
+  1588→                            <div
+  1589→                              key={record.id}
+  1590→                              className="flex items-start gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors"
+  1591→                            >
+  1592→                              <div className="flex-1 min-w-0">
+  1593→                                <div className="flex items-center gap-2 flex-wrap">
+  1594→                                  {record.data && (
+  1595→                                    <Badge variant="outline" className="text-xs h-5 font-mono">{record.data}</Badge>
+  1596→                                  )}
+  1597→                                  {record.campoB && (
+  1598→                                    <Badge className={`text-xs h-5 text-white ${cat.headerColor}`}>{record.campoB}</Badge>
+  1599→                                  )}
+  1600→                                  {record.numProcesso && (
+  1601→                                    <span className="text-xs text-gray-500">Proc: {record.numProcesso}</span>
+  1602→                                  )}
+  1603→                                </div>
+  1604→                                <div className="mt-1 text-sm font-medium text-gray-800 truncate">{record.nomeDoente || '—'}</div>
+  1605→                                <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
+  1606→                                  {record.numInscricao && <span>Insc: {record.numInscricao}</span>}
+  1607→                                  {record.codigoAto && <span>Cód: {record.codigoAto}</span>}
+  1608→                                </div>
+  1609→                                {record.comentarios && (
+  1610→                                  <div className="text-xs text-gray-400 mt-1 italic truncate">{record.comentarios}</div>
+  1611→                                )}
+  1612→                              </div>
+  1613→                              <div className="flex items-center gap-1 shrink-0">
+  1614→                                <Button
+  1615→                                  variant="ghost"
+  1616→                                  size="icon"
+  1617→                                  className="h-7 w-7 text-blue-500 hover:text-blue-700"
+  1618→                                  onClick={() => setEspEditingRecord(record)}
+  1619→                                >
+  1620→                                  <Edit className="h-3.5 w-3.5" />
+  1621→                                </Button>
+  1622→                                <AlertDialog>
+  1623→                                  <AlertDialogTrigger asChild>
+  1624→                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600">
+  1625→                                      <Trash2 className="h-3.5 w-3.5" />
+  1626→                                    </Button>
+  1627→                                  </AlertDialogTrigger>
+  1628→                                  <AlertDialogContent>
+  1629→                                    <AlertDialogHeader>
+  1630→                                      <AlertDialogTitle>Eliminar registo?</AlertDialogTitle>
+  1631→                                      <AlertDialogDescription>
+  1632→                                        Esta ação não pode ser revertida. O registo de {record.nomeDoente || 'este doente'} será eliminado permanentemente.
+  1633→                                      </AlertDialogDescription>
+  1634→                                    </AlertDialogHeader>
+  1635→                                    <AlertDialogFooter>
+  1636→                                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+  1637→                                      <AlertDialogAction onClick={() => handleDeleteEspRecord(record)} className="bg-red-600 hover:bg-red-700">
+  1638→                                        Eliminar
+  1639→                                      </AlertDialogAction>
+  1640→                                    </AlertDialogFooter>
+  1641→                                  </AlertDialogContent>
+  1642→                                </AlertDialog>
+  1643→                              </div>
+  1644→                            </div>
+  1645→                          ))}
+  1646→                        </div>
+  1647→                      )}
+  1648→                    </CardContent>
+  1649→                  </Card>
+  1650→                </TabsContent>
+  1651→              ))}
+  1652→            </Tabs>
+  1653→          </main>
+  1654→
+  1655→          {/* Botão flutuante Especialista (mobile) */}
+  1656→          <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t p-3 sm:hidden z-50">
+  1657→            <div className="flex gap-2">
+  1658→              <Button
+  1659→                onClick={() => setEspEditingRecord(createEmptyEspecialistaRecord(espInfo.id || 0, espActiveCategoria, currentCatRecords.length))}
+  1660→                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white gap-2 h-11"
+  1661→              >
+  1662→                <Plus className="h-5 w-5" />
+  1663→                Novo Registo
+  1664→              </Button>
+  1665→            </div>
+  1666→          </div>
+  1667→
+  1668→          {/* Diálogo: Escolher tipo de exportação (Completo vs Apenas Relatório) */}
+  1669→          <AlertDialog open={espExportDialogOpen} onOpenChange={setEspExportDialogOpen}>
+  1670→            <AlertDialogContent>
+  1671→              <AlertDialogHeader>
+  1672→                <AlertDialogTitle>Exportar para Excel</AlertDialogTitle>
+  1673→                <AlertDialogDescription>
+  1674→                  Escolha o tipo de exportação para {MESES_PT[espMes - 1]} {espAno}.
+  1675→                  As abas sem registos ficam sempre ocultas.
+  1676→                </AlertDialogDescription>
+  1677→              </AlertDialogHeader>
+  1678→              <div className="grid gap-3 py-2">
+  1679→                <button
+  1680→                  onClick={() => handleExportEspecialista('completo')}
+  1681→                  disabled={exporting}
+  1682→                  className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-left transition hover:border-blue-400 hover:bg-blue-100 disabled:opacity-50"
+  1683→                >
+  1684→                  <FileSpreadsheet className="h-6 w-6 text-blue-600 mt-0.5 flex-shrink-0" />
+  1685→                  <div>
+  1686→                    <div className="font-semibold text-blue-900">Excel Completo</div>
+  1687→                    <div className="text-sm text-blue-700">
+  1688→                      Todas as folhas (Identificação + Relatório + abas com registos). Abas vazias ficam ocultas.
+  1689→                    </div>
+  1690→                  </div>
+  1691→                </button>
+  1692→                <button
+  1693→                  onClick={() => handleExportEspecialista('relatorio')}
+  1694→                  disabled={exporting}
+  1695→                  className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-left transition hover:border-emerald-400 hover:bg-emerald-100 disabled:opacity-50"
+  1696→                >
+  1697→                  <FileSpreadsheet className="h-6 w-6 text-emerald-600 mt-0.5 flex-shrink-0" />
+  1698→                  <div>
+  1699→                    <div className="font-semibold text-emerald-900">Apenas Relatório Mensal</div>
+  1700→                    <div className="text-sm text-emerald-700">
+  1701→                      Mostra só Identificação + Relatório Mensal (folha de dados imprimível). Todas as abas detalhadas ficam ocultas.
+  1702→                    </div>
+  1703→                  </div>
+  1704→                </button>
+  1705→              </div>
+  1706→              <AlertDialogFooter>
+  1707→                <AlertDialogCancel disabled={exporting}>Cancelar</AlertDialogCancel>
+  1708→              </AlertDialogFooter>
+  1709→            </AlertDialogContent>
+  1710→          </AlertDialog>
+  1711→
+  1712→          {/* ============================================================ */}
+  1713→          {/* Dialog: Configurar Atividades e Actos do Especialista */}
+  1714→          {/* ============================================================ */}
+  1715→          <Dialog open={espSettingsOpen} onOpenChange={setEspSettingsOpen}>
+  1716→            <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+  1717→              <DialogHeader>
+  1718→                <DialogTitle className="flex items-center gap-2 text-blue-800">
+  1719→                  <Settings className="h-5 w-5" />
+  1720→                  Configurar Atividades e Actos
+  1721→                </DialogTitle>
+  1722→                <DialogDescription>
+  1723→                  Adicione novas atividades, adicione ou remova actos das listas existentes. As alterações só ficam visíveis após clicar em Guardar.
+  1724→                </DialogDescription>
+  1725→              </DialogHeader>
+  1726→
+  1727→              <div className="flex-1 overflow-y-auto pr-1 -mr-1">
+  1728→                <Accordion type="multiple" className="w-full" defaultValue={espSettingsDraft.length > 0 ? [espSettingsDraft[0].key] : []}>
+  1729→                  {espSettingsDraft.map((cat, idx) => (
+  1730→                    <AccordionItem key={cat.key} value={cat.key} className="border-blue-100">
+  1731→                      <AccordionTrigger className="hover:no-underline">
+  1732→                        <div className="flex items-center gap-3 flex-1">
+  1733→                          <div className={`h-4 w-4 rounded ${cat.headerColor}`} />
+  1734→                          <div className="flex-1 text-left">
+  1735→                            <div className="font-semibold text-sm">{cat.label || '(sem nome)'}</div>
+  1736→                            <div className="text-xs text-gray-500">
+  1737→                              {cat.dropdownOptions.length} acto{cat.dropdownOptions.length !== 1 ? 's' : ''}
+  1738→                              {cat.isDefault && <span className="ml-2 text-[10px] uppercase bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">padrão</span>}
+  1739→                              {!cat.isDefault && <span className="ml-2 text-[10px] uppercase bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">custom</span>}
+  1740→                            </div>
+  1741→                          </div>
+  1742→                          {!cat.isDefault && (
+  1743→                            <Button
+  1744→                              variant="ghost"
+  1745→                              size="sm"
+  1746→                              onClick={(e) => { e.preventDefault(); removeCategoria(idx); }}
+  1747→                              className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 px-2"
+  1748→                              title="Remover esta categoria"
+  1749→                            >
+  1750→                              <Trash2 className="h-4 w-4" />
+  1751→                            </Button>
+  1752→                          )}
+  1753→                        </div>
+  1754→                      </AccordionTrigger>
+  1755→                      <AccordionContent className="pt-3 pb-4 space-y-3">
+  1756→                        {/* Label e campoBLabel */}
+  1757→                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+  1758→                          <div>
+  1759→                            <Label className="text-xs text-gray-600">Nome da atividade</Label>
+  1760→                            <Input
+  1761→                              value={cat.label}
+  1762→                              onChange={(e) => updateCategoriaDraft(idx, { label: e.target.value })}
+  1763→                              className="h-8 text-sm mt-1"
+  1764→                              placeholder="Ex: Reuniões Clínicas"
+  1765→                            />
+  1766→                          </div>
+  1767→                          <div>
+  1768→                            <Label className="text-xs text-gray-600">Label do campo B</Label>
+  1769→                            <Input
+  1770→                              value={cat.campoBLabel}
+  1771→                              onChange={(e) => updateCategoriaDraft(idx, { campoBLabel: e.target.value })}
+  1772→                              className="h-8 text-sm mt-1"
+  1773→                              placeholder="Ex: Tipo de Reunião"
+  1774→                            />
+  1775→                          </div>
+  1776→                        </div>
+  1777→
+  1778→                        {/* Lista de actos */}
+  1779→                        <div>
+  1780→                          <Label className="text-xs text-gray-600 mb-1 block">Actos (opções do dropdown)</Label>
+  1781→                          <div className="space-y-1.5">
+  1782→                            {cat.dropdownOptions.length === 0 && (
+  1783→                              <div className="text-xs text-gray-400 italic px-2 py-1">Nenhum acto. Adicione abaixo.</div>
+  1784→                            )}
+  1785→                            {cat.dropdownOptions.map((acto, actoIdx) => {
+  1786→                              const isDefaultOption = cat.optionIsDefault?.[actoIdx] === true;
+  1787→                              return (
+  1788→                                <div key={actoIdx} className="flex items-center gap-2 group">
+  1789→                                  <div className={`flex-1 rounded-md border px-2 py-1.5 text-sm ${isDefaultOption ? 'border-blue-100 bg-blue-50/40' : 'border-purple-100 bg-purple-50/40'}`}>
+  1790→                                    {acto}
+  1791→                                    {isDefaultOption && <span className="ml-2 text-[10px] text-blue-500 uppercase">padrão</span>}
+  1792→                                  </div>
+  1793→                                  <Button
+  1794→                                    variant="ghost"
+  1795→                                    size="sm"
+  1796→                                    onClick={() => removeActoFromCategoria(idx, actoIdx)}
+  1797→                                    className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0 opacity-60 group-hover:opacity-100"
+  1798→                                    title={isDefaultOption ? 'Remover acto padrão' : 'Remover acto'}
+  1799→                                  >
+  1800→                                    <X className="h-3.5 w-3.5" />
+  1801→                                  </Button>
+  1802→                                </div>
+  1803→                              );
+  1804→                            })}
+  1805→                          </div>
+  1806→
+  1807→                          {/* Adicionar novo acto */}
+  1808→                          <AddActoInline onAdd={(acto) => addActoToCategoria(idx, acto)} />
+  1809→                        </div>
+  1810→                      </AccordionContent>
+  1811→                    </AccordionItem>
+  1812→                  ))}
+  1813→                </Accordion>
+  1814→
+  1815→                {/* Adicionar nova categoria */}
+  1816→                <AddCategoriaInline onAdd={addNovaCategoria} />
+  1817→              </div>
+  1818→
+  1819→              <DialogFooter className="flex items-center justify-between gap-2 border-t pt-3 mt-2">
+  1820→                <AlertDialog open={espResetDialogOpen} onOpenChange={setEspResetDialogOpen}>
+  1821→                  <AlertDialogTrigger asChild>
+  1822→                    <Button variant="outline" size="sm" className="text-amber-700 border-amber-200 hover:bg-amber-50 gap-1.5">
+  1823→                      <RotateCcw className="h-4 w-4" />
+  1824→                      <span className="hidden sm:inline">Restaurar padrão</span>
+  1825→                      <span className="sm:hidden">Padrão</span>
+  1826→                    </Button>
+  1827→                  </AlertDialogTrigger>
+  1828→                  <AlertDialogContent>
+  1829→                    <AlertDialogHeader>
+  1830→                      <AlertDialogTitle>Restaurar padrão?</AlertDialogTitle>
+  1831→                      <AlertDialogDescription>
+  1832→                        Isto vai apagar todas as categorias e actos personalizados e repor as 6 categorias predefinidas.
+  1833→                        Os registos já preenchidos NÃO serão apagados, mas podem deixar de corresponder a uma categoria visível.
+  1834→                      </AlertDialogDescription>
+  1835→                    </AlertDialogHeader>
+  1836→                    <AlertDialogFooter>
+  1837→                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+  1838→                      <AlertDialogAction onClick={handleResetEspSettings} className="bg-amber-600 hover:bg-amber-700">
+  1839→                        Sim, restaurar
+  1840→                      </AlertDialogAction>
+  1841→                    </AlertDialogFooter>
+  1842→                  </AlertDialogContent>
+  1843→                </AlertDialog>
+  1844→
+  1845→                <div className="flex gap-2">
+  1846→                  <Button variant="outline" size="sm" onClick={() => setEspSettingsOpen(false)}>
+  1847→                    Cancelar
+  1848→                  </Button>
+  1849→                  <Button size="sm" onClick={handleSaveEspSettings} className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5">
+  1850→                    <Save className="h-4 w-4" />
+  1851→                    Guardar
+  1852→                  </Button>
+  1853→                </div>
+  1854→              </DialogFooter>
+  1855→            </DialogContent>
+  1856→          </Dialog>
+  1857→        </>
+  1858→      )}
+  1859→
+  1860→      {/* ============================================================ */}
+  1861→      {/* OBMC MODE */}
+  1862→      {/* ============================================================ */}
+  1863→      {appMode === 'obmc' && (
+  1864→      <>
+  1865→      {/* Navegação Mês/Ano */}
+  1866→      <div className="mx-auto max-w-4xl px-4 pt-4">
+  1867→        <Card className="border-emerald-200 bg-white/90 shadow-sm">
+  1868→          <CardContent className="py-3 px-4">
+  1869→            <div className="flex items-center justify-between">
+  1870→              <Button variant="ghost" size="icon" onClick={() => navegarMes(-1)} className="h-9 w-9">
+  1871→                <ChevronLeft className="h-5 w-5" />
+  1872→              </Button>
+  1873→              <div className="flex items-center gap-3">
+  1874→                <CalendarDays className="h-5 w-5 text-emerald-600" />
+  1875→                <div className="text-center">
+  1876→                  <span className="text-xl font-bold text-emerald-800">{MESES_PT[mes - 1]}</span>
+  1877→                  <span className="text-xl font-bold text-emerald-800 ml-2">{ano}</span>
+  1878→                </div>
+  1879→                {diasPreenchidos.size > 0 && (
+  1880→                  <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
+  1881→                    {diasPreenchidos.size}/{diasNoMes} dias
+  1882→                  </Badge>
+  1883→                )}
+  1884→              </div>
+  1885→              <Button variant="ghost" size="icon" onClick={() => navegarMes(1)} className="h-9 w-9">
+  1886→                <ChevronRight className="h-5 w-5" />
+  1887→              </Button>
+  1888→            </div>
+  1889→          </CardContent>
+  1890→        </Card>
+  1891→      </div>
+  1892→
+  1893→      {/* Calendário de dias (mini) */}
+  1894→      <div className="mx-auto max-w-4xl px-4 pt-2">
+  1895→        <div className="flex flex-wrap gap-1.5 justify-center">
+  1896→          {Array.from({ length: diasNoMes }, (_, i) => i + 1).map(d => {
+  1897→            const preenchido = diasPreenchidos.has(d);
+  1898→            const isToday = d === now.getDate() && mes === now.getMonth() + 1 && ano === now.getFullYear();
+  1899→            const isSelected = d === diaSelecionado;
+  1900→            return (
+  1901→              <button
+  1902→                key={d}
+  1903→                onClick={() => setDiaSelecionado(d)}
+  1904→                className={`
+  1905→                  h-8 w-8 rounded-full text-xs font-medium transition-all duration-200 flex items-center justify-center
+  1906→                  ${isSelected ? 'bg-emerald-600 text-white shadow-md scale-110' : ''}
+  1907→                  ${preenchido && !isSelected ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : ''}
+  1908→                  ${!preenchido && !isSelected ? 'bg-gray-100 text-gray-500 hover:bg-gray-200' : ''}
+  1909→                  ${isToday && !isSelected ? 'ring-2 ring-emerald-400 ring-offset-1' : ''}
+  1910→                `}
+  1911→              >
+  1912→                {preenchido ? <CheckCircle2 className="h-4 w-4" /> : d}
+  1913→              </button>
+  1914→            );
+  1915→          })}
+  1916→        </div>
+  1917→      </div>
+  1918→
+  1919→      {/* Conteúdo Principal */}
+  1920→      <main className="mx-auto max-w-4xl px-4 py-4 pb-24">
+  1921→        <Tabs defaultValue="diario" className="w-full">
+  1922→          <TabsList className="grid w-full grid-cols-4 bg-emerald-50">
+  1923→            <TabsTrigger value="diario" className="text-xs sm:text-sm gap-1">
+  1924→              <ClipboardList className="h-3.5 w-3.5 hidden sm:block" />
+  1925→              Diário
+  1926→            </TabsTrigger>
+  1927→            <TabsTrigger value="medico" className="text-xs sm:text-sm gap-1">
+  1928→              <User className="h-3.5 w-3.5 hidden sm:block" />
+  1929→              Médico
+  1930→            </TabsTrigger>
+  1931→            <TabsTrigger value="avaliacao" className="text-xs sm:text-sm gap-1">
+  1932→              <FileSpreadsheet className="h-3.5 w-3.5 hidden sm:block" />
+  1933→              Avaliação
+  1934→            </TabsTrigger>
+  1935→            <TabsTrigger value="resumo" className="text-xs sm:text-sm gap-1">
+  1936→              <CalendarDays className="h-3.5 w-3.5 hidden sm:block" />
+  1937→              Resumo
+  1938→            </TabsTrigger>
+  1939→          </TabsList>
+  1940→
+  1941→          {/* ============================================ */}
+  1942→          {/* TAB: Formulário Diário */}
+  1943→          {/* ============================================ */}
+  1944→          <TabsContent value="diario" className="mt-4">
+  1945→            <Card className="border-emerald-200 shadow-sm">
+  1946→              <CardHeader className="pb-3">
+  1947→                <div className="flex items-center justify-between">
+  1948→                  <div>
+  1949→                    <CardTitle className="text-emerald-800 flex items-center gap-2">
+  1950→                      Dia {diaSelecionado} de {MESES_PT[mes - 1]}
+  1951→                    </CardTitle>
+  1952→                    <CardDescription>Preencha os dados do dia {diaSelecionado}</CardDescription>
+  1953→                  </div>
+  1954→                  <Button
+  1955→                    onClick={handleSaveDia}
+  1956→                    disabled={saving}
+  1957→                    className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+  1958→                    size="sm"
+  1959→                  >
+  1960→                    <Save className="h-4 w-4" />
+  1961→                    {saving ? 'A guardar...' : 'Guardar'}
+  1962→                  </Button>
+  1963→                </div>
+  1964→              </CardHeader>
+  1965→              <CardContent>
+  1966→                <Accordion type="multiple" defaultValue={['consultas', 'observacao', 'trauma', 'enfermaria', 'turnos', 'triagem', 'outros']} className="w-full">
+  1967→                  {/* N.º De Casos Consultados */}
+  1968→                  <AccordionItem value="consultas">
+  1969→                    <AccordionTrigger className="text-sm font-semibold text-emerald-700 hover:no-underline">
+  1970→                      Casos Consultados
+  1971→                    </AccordionTrigger>
+  1972→                    <AccordionContent>
+  1973→                      <div className="grid grid-cols-3 gap-3">
+  1974→                        <div className="space-y-1.5">
+  1975→                          <Label className="text-xs text-gray-600">C. Alta</Label>
+  1976→                          <Input
+  1977→                            type="number"
+  1978→                            min={0}
+  1979→                            value={diaData.casosConsultados_CAlta || ''}
+  1980→                            onChange={e => updateDiaField('casosConsultados_CAlta', parseInt(e.target.value) || 0)}
+  1981→                            className="h-9 text-center"
+  1982→                            placeholder="0"
+  1983→                          />
+  1984→                        </div>
+  1985→                        <div className="space-y-1.5">
+  1986→                          <Label className="text-xs text-gray-600">Especialista</Label>
+  1987→                          <Input
+  1988→                            type="number"
+  1989→                            min={0}
+  1990→                            value={diaData.casosConsultados_Especialista || ''}
+  1991→                            onChange={e => updateDiaField('casosConsultados_Especialista', parseInt(e.target.value) || 0)}
+  1992→                            className="h-9 text-center"
+  1993→                            placeholder="0"
+  1994→                          />
+  1995→                        </div>
+  1996→                        <div className="space-y-1.5">
+  1997→                          <Label className="text-xs text-gray-600">Foi Internado</Label>
+  1998→                          <Input
+  1999→                            type="number"
+  2000→                            min={0}
+
+[showing lines 1-2000 of 2783; use offset=2001 with limit to continue reading]
