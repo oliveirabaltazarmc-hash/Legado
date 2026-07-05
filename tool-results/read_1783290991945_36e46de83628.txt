@@ -1,0 +1,1062 @@
+     1→'use client'
+     2→
+     3→import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
+     4→import { Button } from '@/components/ui/button'
+     5→import { Input } from '@/components/ui/input'
+     6→import { Label } from '@/components/ui/label'
+     7→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+     8→import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+     9→import { Checkbox } from '@/components/ui/checkbox'
+    10→import {
+    11→  Table,
+    12→  TableBody,
+    13→  TableCell,
+    14→  TableHead,
+    15→  TableHeader,
+    16→  TableRow,
+    17→} from '@/components/ui/table'
+    18→import { Plus, Trash2, FileDown, Loader2, RotateCcw, FileUp, FileText, AlertTriangle, X, Check } from 'lucide-react'
+    19→import { useToast } from '@/hooks/use-toast'
+    20→
+    21→// === Types ===
+    22→
+    23→interface ActoItem {
+    24→  codigo: string
+    25→  nome: string
+    26→  grupo: string
+    27→  grupo_nome: string
+    28→  unidade: string | null
+    29→}
+    30→
+    31→interface PatientRow {
+    32→  id: string
+    33→  data: string
+    34→  nome: string
+    35→  nInsc: string
+    36→  empresa: string
+    37→  actos: string       // agora guarda o CÓDIGO (ex: "09.00.03.02")
+    38→  actosDesc: string   // descrição do ato para referência
+    39→  grupo: string       // grupo do ato
+    40→  k: string
+    41→  diagnostico: string
+    42→  codDiag: string
+    43→  obs: string
+    44→}
+    45→
+    46→interface UnknownAct {
+    47→  acto_desc: string
+    48→  acto_raw: string
+    49→  suggested_code: string
+    50→  suggested_nome: string
+    51→}
+    52→
+    53→function createEmptyRow(): PatientRow {
+    54→  return {
+    55→    id: crypto.randomUUID(),
+    56→    data: '',
+    57→    nome: '',
+    58→    nInsc: '',
+    59→    empresa: '',
+    60→    actos: '',
+    61→    actosDesc: '',
+    62→    grupo: '',
+    63→    k: '',
+    64→    diagnostico: '',
+    65→    codDiag: '',
+    66→    obs: '',
+    67→  }
+    68→}
+    69→
+    70→// === Grupo colors ===
+    71→const GRUPO_COLORS: Record<string, string> = {
+    72→  enfermaria: 'bg-green-100 text-green-700',
+    73→  urgencia: 'bg-red-100 text-red-700',
+    74→  mcdt: 'bg-blue-100 text-blue-700',
+    75→  consulta_externa: 'bg-yellow-100 text-yellow-700',
+    76→  outros: 'bg-gray-100 text-gray-600',
+    77→}
+    78→
+    79→// === Acto Combobox Component ===
+    80→function ActoCombobox({
+    81→  value,
+    82→  onChange,
+    83→  actosList,
+    84→}: {
+    85→  value: string
+    86→  onChange: (code: string, desc: string, grupo: string, unidade: string | null) => void
+    87→  actosList: ActoItem[]
+    88→}) {
+    89→  const [isOpen, setIsOpen] = useState(false)
+    90→  const [search, setSearch] = useState('')
+    91→  const ref = useRef<HTMLDivElement>(null)
+    92→
+    93→  const selectedActo = useMemo(
+    94→    () => actosList.find(a => a.codigo === value),
+    95→    [actosList, value]
+    96→  )
+    97→
+    98→  // Filter list: if value looks like a code pattern, filter by code; otherwise by nome
+    99→  const filtered = useMemo(() => {
+   100→    if (!search.trim()) return actosList
+   101→    const s = search.toLowerCase()
+   102→    return actosList.filter(
+   103→      a => a.codigo.includes(s) || a.nome.toLowerCase().includes(s)
+   104→    )
+   105→  }, [search, actosList])
+   106→
+   107→  // Close on outside click
+   108→  useEffect(() => {
+   109→    const handler = (e: MouseEvent) => {
+   110→      if (ref.current && !ref.current.contains(e.target as Node)) {
+   111→        setIsOpen(false)
+   112→      }
+   113→    }
+   114→    document.addEventListener('mousedown', handler)
+   115→    return () => document.removeEventListener('mousedown', handler)
+   116→  }, [])
+   117→
+   118→  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+   119→    const v = e.target.value
+   120→    // Only allow digits and dots
+   121→    const cleaned = v.replace(/[^0-9.]/g, '')
+   122→    setSearch(cleaned)
+   123→    setIsOpen(true)
+   124→
+   125→    // If it matches an exact code, select it
+   126→    if (cleaned.length === 11) { // XX.XX.XX.XX = 11 chars
+   127→      const match = actosList.find(a => a.codigo === cleaned)
+   128→      if (match) {
+   129→        onChange(match.codigo, match.nome, match.grupo, match.unidade)
+   130→        setSearch('')
+   131→        setIsOpen(false)
+   132→      }
+   133→    }
+   134→  }
+   135→
+   136→  const handleSelect = (acto: ActoItem) => {
+   137→    onChange(acto.codigo, acto.nome, acto.grupo, acto.unidade)
+   138→    setSearch('')
+   139→    setIsOpen(false)
+   140→  }
+   141→
+   142→  const handleClear = (e: React.MouseEvent) => {
+   143→    e.stopPropagation()
+   144→    onChange('', '', '', null)
+   145→    setSearch('')
+   146→  }
+   147→
+   148→  // Group the filtered list
+   149→  const grouped = useMemo(() => {
+   150→    const groups: Record<string, ActoItem[]> = {}
+   151→    for (const a of filtered) {
+   152→      const g = a.grupo_nome || 'OUTROS'
+   153→      if (!groups[g]) groups[g] = []
+   154→      groups[g].push(a)
+   155→    }
+   156→    return groups
+   157→  }, [filtered])
+   158→
+   159→  return (
+   160→    <div ref={ref} className="relative">
+   161→      {/* Display input (shows code when selected) */}
+   162→      {selectedActo ? (
+   163→        <div
+   164→          className="h-8 text-xs border-0 shadow-none px-1 flex items-center justify-between group/input cursor-pointer bg-blue-50 rounded"
+   165→          onClick={() => { setIsOpen(!isOpen); setSearch('') }}
+   166→          title={`${selectedActo.nome} [${selectedActo.grupo_nome}]`}
+   167→        >
+   168→          <span className="font-mono font-semibold text-blue-700">{selectedActo.codigo}</span>
+   169→          <button
+   170→            onClick={handleClear}
+   171→            className="opacity-0 group-hover/input:opacity-100 text-gray-400 hover:text-red-500 transition-opacity p-0"
+   172→          >
+   173→            <X className="h-3 w-3" />
+   174→          </button>
+   175→        </div>
+   176→      ) : (
+   177→        <input
+   178→          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1 w-full font-mono"
+   179→          placeholder="Código ou pesquisar..."
+   180→          value={search}
+   181→          onChange={handleInputChange}
+   182→          onFocus={() => setIsOpen(true)}
+   183→        />
+   184→      )}
+   185→
+   186→      {/* Dropdown */}
+   187→      {isOpen && (
+   188→        <div className="absolute z-50 top-full left-0 right-0 bg-white border border-gray-200 rounded shadow-lg max-h-60 overflow-y-auto">
+   189→          {Object.keys(grouped).length === 0 ? (
+   190→            <div className="p-2 text-xs text-gray-500 text-center">Nenhum resultado</div>
+   191→          ) : (
+   192→            Object.entries(grouped).map(([grupoNome, items]) => (
+   193→              <div key={grupoNome}>
+   194→                <div className="px-2 py-1 text-[10px] font-semibold text-gray-400 uppercase bg-gray-50 sticky top-0">
+   195→                  {grupoNome}
+   196→                </div>
+   197→                {items.map(acto => (
+   198→                  <button
+   199→                    key={acto.codigo}
+   200→                    className="w-full text-left px-2 py-1 hover:bg-blue-50 text-xs flex items-center gap-2 transition-colors"
+   201→                    onClick={() => handleSelect(acto)}
+   202→                  >
+   203→                    <span className="font-mono font-semibold text-blue-600 min-w-[70px]">{acto.codigo}</span>
+   204→                    <span className="text-gray-700 truncate">{acto.nome}</span>
+   205→                  </button>
+   206→                ))}
+   207→              </div>
+   208→            ))
+   209→          )}
+   210→        </div>
+   211→      )}
+   212→    </div>
+   213→  )
+   214→}
+   215→
+   216→// === Main Component ===
+   217→export default function Home() {
+   218→  const { toast } = useToast()
+   219→  const fileInputRef = useRef<HTMLInputElement>(null)
+   220→
+   221→  // Header fields
+   222→  const [medico, setMedico] = useState('')
+   223→  const [mes, setMes] = useState('')
+   224→  const [nTrabalhador, setNTrabalhador] = useState('')
+   225→  const [nContrato, setNContrato] = useState('')
+   226→  const [nOrdem, setNOrdem] = useState('')
+   227→  const [especialidade, setEspecialidade] = useState('')
+   228→  const [categoria, setCategoria] = useState('')
+   229→
+   230→  // Patient rows
+   231→  const [rows, setRows] = useState<PatientRow[]>(() => {
+   232→    const initial: PatientRow[] = []
+   233→    for (let i = 0; i < 8; i++) {
+   234→      initial.push(createEmptyRow())
+   235→    }
+   236→    return initial
+   237→  })
+   238→
+   239→  // Footer
+   240→  const [localActos, setLocalActos] = useState<string[]>([])
+   241→
+   242→  // Totals
+   243→  const [totalConsultas, setTotalConsultas] = useState('')
+   244→  const [outros, setOutros] = useState('')
+   245→
+   246→  // Signature
+   247→  const [assinatura, setAssinatura] = useState('')
+   248→  const [dataAssinatura, setDataAssinatura] = useState('')
+   249→
+   250→  const [generating, setGenerating] = useState(false)
+   251→  const [extracting, setExtracting] = useState(false)
+   252→  const [pdfFileName, setPdfFileName] = useState('')
+   253→
+   254→  // Actos list for combobox
+   255→  const [actosList, setActosList] = useState<ActoItem[]>([])
+   256→  const [actosLoading, setActosLoading] = useState(true)
+   257→
+   258→  // Unknown acts from PDF import
+   259→  const [unknownActs, setUnknownActs] = useState<UnknownAct[]>([])
+   260→  const [showUnknownPanel, setShowUnknownPanel] = useState(false)
+   261→
+   262→  // Load actos list on mount
+   263→  useEffect(() => {
+   264→    fetch('/api/actos')
+   265→      .then(res => res.json())
+   266→      .then(data => {
+   267→        if (data.actos) setActosList(data.actos)
+   268→      })
+   269→      .catch(() => {})
+   270→      .finally(() => setActosLoading(false))
+   271→  }, [])
+   272→
+   273→  const updateRow = useCallback((id: string, field: keyof PatientRow, value: string) => {
+   274→    setRows(prev => prev.map(r => (r.id === id ? { ...r, [field]: value } : r)))
+   275→  }, [])
+   276→
+   277→  const handleActoSelect = useCallback((id: string, code: string, desc: string, grupo: string, unidade: string | null) => {
+   278→    setRows(prev => prev.map(r => {
+   279→      if (r.id !== id) return r
+   280→      return {
+   281→        ...r,
+   282→        actos: code,
+   283→        actosDesc: desc,
+   284→        grupo: grupo,
+   285→        obs: unidade || r.obs,
+   286→      }
+   287→    }))
+   288→  }, [])
+   289→
+   290→  const addRow = useCallback(() => {
+   291→    setRows(prev => [...prev, createEmptyRow()])
+   292→  }, [])
+   293→
+   294→  const removeRow = useCallback((id: string) => {
+   295→    setRows(prev => {
+   296→      if (prev.length <= 1) return prev
+   297→      return prev.filter(r => r.id !== id)
+   298→    })
+   299→  }, [])
+   300→
+   301→  const toggleLocal = useCallback((value: string) => {
+   302→    setLocalActos(prev =>
+   303→      prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]
+   304→    )
+   305→  }, [])
+   306→
+   307→  const resetForm = useCallback(() => {
+   308→    setMedico('')
+   309→    setMes('')
+   310→    setNTrabalhador('')
+   311→    setNContrato('')
+   312→    setNOrdem('')
+   313→    setEspecialidade('')
+   314→    setCategoria('')
+   315→    setRows(Array.from({ length: 8 }, () => createEmptyRow()))
+   316→    setLocalActos([])
+   317→    setTotalConsultas('')
+   318→    setOutros('')
+   319→    setAssinatura('')
+   320→    setDataAssinatura('')
+   321→    setPdfFileName('')
+   322→    setUnknownActs([])
+   323→    setShowUnknownPanel(false)
+   324→    if (fileInputRef.current) fileInputRef.current.value = ''
+   325→    toast({ title: 'Formulário limpo', description: 'Todos os campos foram redefinidos.' })
+   326→  }, [toast])
+   327→
+   328→  const handlePdfUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+   329→    const file = e.target.files?.[0]
+   330→    if (!file) return
+   331→
+   332→    setExtracting(true)
+   333→    setPdfFileName(file.name)
+   334→
+   335→    try {
+   336→      const formData = new FormData()
+   337→      formData.append('file', file)
+   338→
+   339→      const res = await fetch('/api/extract-pdf', {
+   340→        method: 'POST',
+   341→        body: formData,
+   342→      })
+   343→
+   344→      if (!res.ok) {
+   345→        const err = await res.json()
+   346→        throw new Error(err.error || 'Erro na extração')
+   347→      }
+   348→
+   349→      const { data } = await res.json()
+   350→
+   351→      // Fill header
+   352→      if (data.medico) setMedico(data.medico)
+   353→      if (data.mes) setMes(data.mes)
+   354→      if (data.totalConsultas) setTotalConsultas(data.totalConsultas)
+   355→
+   356→      // Fill patient rows — now with code, grupo, and desc
+   357→      const pacientes: PatientRow[] = (data.pacientes || []).map((p: any) => ({
+   358→        id: crypto.randomUUID(),
+   359→        data: p.data || '',
+   360→        nome: p.nome || '',
+   361→        nInsc: p.n_insc || '',
+   362→        empresa: p.empresa || '',
+   363→        actos: p.acto_codigo || '',
+   364→        actosDesc: p.acto || '',
+   365→        grupo: p.grupo || '',
+   366→        k: p.k || '1',
+   367→        diagnostico: p.diagnostico || '',
+   368→        codDiag: p.codDiag || '',
+   369→        obs: p.obs || '',
+   370→      }))
+   371→
+   372→      if (pacientes.length > 0) {
+   373→        setRows(pacientes)
+   374→      } else {
+   375→        setRows(Array.from({ length: 8 }, () => createEmptyRow()))
+   376→      }
+   377→
+   378→      // Handle unknown acts
+   379→      if (data.desconhecidos && data.desconhecidos.length > 0) {
+   380→        setUnknownActs(
+   381→          data.desconhecidos.map((u: any) => ({
+   382→            acto_desc: u.acto_desc || '',
+   383→            acto_raw: u.acto_raw || '',
+   384→            suggested_code: '',
+   385→            suggested_nome: u.acto_desc || '',
+   386→          }))
+   387→        )
+   388→        setShowUnknownPanel(true)
+   389→      }
+   390→
+   391→      const known = (data.pacientes || []).filter((p: any) => p.acto_codigo).length
+   392→      const unknown = (data.pacientes || []).length - known
+   393→
+   394→      toast({
+   395→        title: 'PDF importado com sucesso!',
+   396→        description: `${pacientes.length} registos extraídos — ${known} com código, ${unknown} sem código`,
+   397→      })
+   398→    } catch (err: any) {
+   399→      toast({
+   400→        title: 'Erro ao importar PDF',
+   401→        description: err.message || 'Não foi possível extrair os dados do ficheiro.',
+   402→        variant: 'destructive',
+   403→      })
+   404→      setPdfFileName('')
+   405→    } finally {
+   406→      setExtracting(false)
+   407→    }
+   408→  }, [toast])
+   409→
+   410→  const generateDocx = useCallback(async () => {
+   411→    setGenerating(true)
+   412→    try {
+   413→      // Build payload — send both old fields (for compat) and new fields (grupo, acto_codigo)
+   414→      const payload = {
+   415→        medico,
+   416→        mes,
+   417→        nTrabalhador,
+   418→        nContrato,
+   419→        nOrdem,
+   420→        especialidade,
+   421→        categoria,
+   422→        pacientes: rows.map(r => ({
+   423→          data: r.data,
+   424→          nome: r.nome,
+   425→          nInsc: r.nInsc,
+   426→          n_insc: r.nInsc,  // compat with extract_pdf output
+   427→          empresa: r.empresa,
+   428→          actos: r.actos,           // the CODE
+   429→          acto_codigo: r.actos,     // same, for generate_mapa
+   430→          acto: r.actosDesc,        // description (for legend fallback)
+   431→          grupo: r.grupo,
+   432→          k: r.k,
+   433→          diagnostico: r.diagnostico,
+   434→          codDiag: r.codDiag,
+   435→          obs: r.obs,
+   436→        })),
+   437→        localActos,
+   438→        totalConsultas,
+   439→        outros,
+   440→        assinatura,
+   441→        dataAssinatura,
+   442→      }
+   443→
+   444→      const res = await fetch('/api/generate-docx', {
+   445→        method: 'POST',
+   446→        headers: { 'Content-Type': 'application/json' },
+   447→        body: JSON.stringify(payload),
+   448→      })
+   449→
+   450→      if (!res.ok) {
+   451→        const err = await res.text()
+   452→        throw new Error(err)
+   453→      }
+   454→
+   455→      const blob = await res.blob()
+   456→      const url = URL.createObjectURL(blob)
+   457→      const a = document.createElement('a')
+   458→      a.href = url
+   459→      a.download = `MAPA_${medico || 'preenchido'}_${mes || 'mes'}.docx`
+   460→      document.body.appendChild(a)
+   461→      a.click()
+   462→      a.remove()
+   463→      URL.revokeObjectURL(url)
+   464→
+   465→      toast({
+   466→        title: 'Documento gerado com sucesso!',
+   467→        description: 'O ficheiro DOCX foi descarregado.',
+   468→      })
+   469→    } catch (e: any) {
+   470→      toast({
+   471→        title: 'Erro ao gerar documento',
+   472→        description: e.message || 'Ocorreu um erro inesperado.',
+   473→        variant: 'destructive',
+   474→      })
+   475→    } finally {
+   476→      setGenerating(false)
+   477→    }
+   478→  }, [medico, mes, nTrabalhador, nContrato, nOrdem, especialidade, categoria, rows, localActos, totalConsultas, outros, assinatura, dataAssinatura, toast])
+   479→
+   480→  const meses = [
+   481→    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+   482→    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+   483→  ]
+   484→
+   485→  const filledCount = rows.filter(r => r.nome || r.actos).length
+   486→
+   487→  // Stats by group
+   488→  const groupStats = useMemo(() => {
+   489→    const stats: Record<string, number> = {}
+   490→    for (const r of rows) {
+   491→      if (r.actos && r.grupo) {
+   492→        stats[r.grupo] = (stats[r.grupo] || 0) + 1
+   493→      }
+   494→    }
+   495→    return stats
+   496→  }, [rows])
+   497→
+   498→  return (
+   499→    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+   500→      {/* Header */}
+   501→      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+   502→        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+   503→          <div>
+   504→            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+   505→              MAPA MODELO
+   506→            </h1>
+   507→            <p className="text-sm text-slate-500">
+   508→              Importe um PDF ou preencha manualmente e gere o DOCX
+   509→            </p>
+   510→          </div>
+   511→          <div className="flex items-center gap-2">
+   512→            <Button variant="outline" size="sm" onClick={resetForm} className="gap-2">
+   513→              <RotateCcw className="h-4 w-4" />
+   514→              <span className="hidden sm:inline">Limpar</span>
+   515→            </Button>
+   516→            <Button
+   517→              size="sm"
+   518→              onClick={generateDocx}
+   519→              disabled={generating}
+   520→              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+   521→            >
+   522→              {generating ? (
+   523→                <Loader2 className="h-4 w-4 animate-spin" />
+   524→              ) : (
+   525→                <FileDown className="h-4 w-4" />
+   526→              )}
+   527→              <span className="hidden sm:inline">Gerar DOCX</span>
+   528→            </Button>
+   529→          </div>
+   530→        </div>
+   531→      </header>
+   532→
+   533→      <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+   534→        {/* PDF Import Section */}
+   535→        <Card className="border-dashed border-2 border-slate-200 hover:border-emerald-300 transition-colors">
+   536→          <CardContent className="py-6">
+   537→            <div className="flex flex-col sm:flex-row items-center gap-4">
+   538→              <div className="flex-1 text-center sm:text-left">
+   539→                <h2 className="text-sm font-semibold text-slate-700 flex items-center justify-center sm:justify-start gap-2">
+   540→                  <FileUp className="h-4 w-4 text-emerald-600" />
+   541→                  Importar dados de PDF
+   542→                </h2>
+   543→                <p className="text-xs text-slate-500 mt-1">
+   544→                  Carregue um PDF &quot;Listagem de Actividade de Médicos&quot; para preencher automaticamente
+   545→                </p>
+   546→                {pdfFileName && (
+   547→                  <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 justify-center sm:justify-start">
+   548→                    <FileText className="h-3 w-3" />
+   549→                    {pdfFileName}
+   550→                    {filledCount > 0 && (
+   551→                      <span className="text-slate-400">— {filledCount} registos</span>
+   552→                    )}
+   553→                  </p>
+   554→                )}
+   555→              </div>
+   556→              <div>
+   557→                <input
+   558→                  ref={fileInputRef}
+   559→                  type="file"
+   560→                  accept=".pdf"
+   561→                  onChange={handlePdfUpload}
+   562→                  className="hidden"
+   563→                  id="pdf-upload"
+   564→                />
+   565→                <Button
+   566→                  variant="outline"
+   567→                  size="sm"
+   568→                  onClick={() => fileInputRef.current?.click()}
+   569→                  disabled={extracting}
+   570→                  className="gap-2"
+   571→                >
+   572→                  {extracting ? (
+   573→                    <Loader2 className="h-4 w-4 animate-spin" />
+   574→                  ) : (
+   575→                    <FileUp className="h-4 w-4" />
+   576→                  )}
+   577→                  {extracting ? 'A extrair...' : 'Carregar PDF'}
+   578→                </Button>
+   579→              </div>
+   580→            </div>
+   581→          </CardContent>
+   582→        </Card>
+   583→
+   584→        {/* Unknown Acts Panel */}
+   585→        {showUnknownPanel && unknownActs.length > 0 && (
+   586→          <Card className="border-amber-300 bg-amber-50">
+   587→            <CardHeader className="pb-3">
+   588→              <div className="flex items-center justify-between">
+   589→                <CardTitle className="text-sm font-semibold flex items-center gap-2 text-amber-800">
+   590→                  <AlertTriangle className="h-4 w-4" />
+   591→                  Atos não identificados ({unknownActs.length})
+   592→                </CardTitle>
+   593→                <Button
+   594→                  variant="ghost"
+   595→                  size="sm"
+   596→                  onClick={() => setShowUnknownPanel(false)}
+   597→                  className="h-6 w-6 p-0 text-amber-600"
+   598→                >
+   599→                  <X className="h-4 w-4" />
+   600→                </Button>
+   601→              </div>
+   602→            </CardHeader>
+   603→            <CardContent className="space-y-2">
+   604→              <p className="text-xs text-amber-700">
+   605→                Estes atos não foram encontrados na base de códigos. Pode atribuir um código manualmente.
+   606→              </p>
+   607→              {unknownActs.map((ua, idx) => (
+   608→                <div key={idx} className="flex flex-col sm:flex-row gap-2 items-start sm:items-center p-2 bg-white rounded border border-amber-200">
+   609→                  <div className="flex-1 min-w-0">
+   610→                    <p className="text-xs font-medium text-slate-700 truncate" title={ua.acto_desc}>
+   611→                      {ua.acto_desc}
+   612→                    </p>
+   613→                    <p className="text-[10px] text-slate-400 truncate" title={ua.acto_raw}>
+   614→                      {ua.acto_raw}
+   615→                    </p>
+   616→                  </div>
+   617→                  <div className="flex gap-2 items-center shrink-0">
+   618→                    <input
+   619→                      type="text"
+   620→                      className="h-7 w-24 text-xs border border-amber-300 rounded px-1 font-mono"
+   621→                      placeholder="XX.XX.XX.XX"
+   622→                      value={ua.suggested_code}
+   623→                      onChange={e => {
+   624→                        const cleaned = e.target.value.replace(/[^0-9.]/g, '')
+   625→                        const updated = [...unknownActs]
+   626→                        updated[idx] = { ...updated[idx], suggested_code: cleaned }
+   627→                        setUnknownActs(updated)
+   628→                      }}
+   629→                    />
+   630→                    <Button
+   631→                      variant="ghost"
+   632→                      size="sm"
+   633→                      className="h-7 text-emerald-600 hover:text-emerald-700 p-1"
+   634→                      title="Aplicar a todas as ocorrências deste ato"
+   635→                      onClick={() => {
+   636→                        // Apply the code to all rows that have this unknown act description
+   637→                        const code = unknownActs[idx].suggested_code
+   638→                        if (!code) return
+   639→                        // Find the acto in the list
+   640→                        const matchActo = actosList.find(a => a.codigo === code)
+   641→                        const desc = matchActo?.nome || unknownActs[idx].suggested_nome
+   642→                        const grupo = matchActo?.grupo || 'outros'
+   643→                        const unidade = matchActo?.unidade || null
+   644→
+   645→                        setRows(prev => prev.map(r => {
+   646→                          if (r.actos === '' && r.actosDesc === unknownActs[idx].acto_desc) {
+   647→                            return { ...r, actos: code, actosDesc: desc, grupo, obs: unidade || r.obs }
+   648→                          }
+   649→                          return r
+   650→                        }))
+   651→
+   652→                        // Remove from unknown list
+   653→                        setUnknownActs(prev => prev.filter((_, i) => i !== idx))
+   654→                        toast({ title: 'Código aplicado', description: `${code} atribuído às ocorrências` })
+   655→                      }}
+   656→                    >
+   657→                      <Check className="h-4 w-4" />
+   658→                    </Button>
+   659→                  </div>
+   660→                </div>
+   661→              ))}
+   662→            </CardContent>
+   663→          </Card>
+   664→        )}
+   665→
+   666→        {/* Group Stats Bar */}
+   667→        {filledCount > 0 && Object.keys(groupStats).length > 0 && (
+   668→          <div className="flex flex-wrap gap-2">
+   669→            {Object.entries(groupStats).map(([g, count]) => {
+   670→              const names: Record<string, string> = {
+   671→                enfermaria: 'Enfermaria',
+   672→                urgencia: 'Urgência',
+   673→                mcdt: 'MCDT',
+   674→                consulta_externa: 'Cons. Externa',
+   675→                outros: 'Outros',
+   676→              }
+   677→              return (
+   678→                <span key={g} className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${GRUPO_COLORS[g] || GRUPO_COLORS.outros}`}>
+   679→                  {names[g] || g}: {count}
+   680→                </span>
+   681→              )
+   682→            })}
+   683→          </div>
+   684→        )}
+   685→
+   686→        {/* Seção 1: Identificação do Médico */}
+   687→        <Card>
+   688→          <CardHeader className="pb-4">
+   689→            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+   690→              <div className="h-2 w-2 rounded-full bg-emerald-500" />
+   691→              Identificação do Médico / Prestador
+   692→            </CardTitle>
+   693→          </CardHeader>
+   694→          <CardContent className="space-y-4">
+   695→            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+   696→              <div className="space-y-2">
+   697→                <Label htmlFor="medico">Nome do Médico / Prestador</Label>
+   698→                <Input
+   699→                  id="medico"
+   700→                  placeholder="Nome completo"
+   701→                  value={medico}
+   702→                  onChange={e => setMedico(e.target.value)}
+   703→                />
+   704→              </div>
+   705→              <div className="space-y-2">
+   706→                <Label htmlFor="mes">Mês</Label>
+   707→                <select
+   708→                  id="mes"
+   709→                  value={mes}
+   710→                  onChange={e => setMes(e.target.value)}
+   711→                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+   712→                >
+   713→                  <option value="">Selecionar mês...</option>
+   714→                  {meses.map(m => (
+   715→                    <option key={m} value={m}>{m}</option>
+   716→                  ))}
+   717→                </select>
+   718→              </div>
+   719→            </div>
+   720→
+   721→            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+   722→              <div className="space-y-2">
+   723→                <Label htmlFor="nTrabalhador">Nº do Trabalhador</Label>
+   724→                <Input
+   725→                  id="nTrabalhador"
+   726→                  placeholder="Número do trabalhador"
+   727→                  value={nTrabalhador}
+   728→                  onChange={e => setNTrabalhador(e.target.value)}
+   729→                />
+   730→              </div>
+   731→              <div className="space-y-2">
+   732→                <Label htmlFor="nContrato">Nº do Contrato</Label>
+   733→                <Input
+   734→                  id="nContrato"
+   735→                  placeholder="Número do contrato"
+   736→                  value={nContrato}
+   737→                  onChange={e => setNContrato(e.target.value)}
+   738→                />
+   739→              </div>
+   740→            </div>
+   741→
+   742→            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+   743→              <div className="space-y-2">
+   744→                <Label htmlFor="nOrdem">Nº de Ordem</Label>
+   745→                <Input
+   746→                  id="nOrdem"
+   747→                  placeholder="Número da ordem"
+   748→                  value={nOrdem}
+   749→                  onChange={e => setNOrdem(e.target.value)}
+   750→                />
+   751→              </div>
+   752→              <div className="space-y-2">
+   753→                <Label htmlFor="especialidade">Especialidade</Label>
+   754→                <Input
+   755→                  id="especialidade"
+   756→                  placeholder="Especialidade médica"
+   757→                  value={especialidade}
+   758→                  onChange={e => setEspecialidade(e.target.value)}
+   759→                />
+   760→              </div>
+   761→            </div>
+   762→
+   763→            <div className="space-y-2">
+   764→              <Label>Categoria</Label>
+   765→              <RadioGroup
+   766→                value={categoria}
+   767→                onValueChange={setCategoria}
+   768→                className="flex flex-wrap gap-6"
+   769→              >
+   770→                <div className="flex items-center space-x-2">
+   771→                  <RadioGroupItem value="Efectivo" id="efectivo" />
+   772→                  <Label htmlFor="efectivo" className="font-normal cursor-pointer">Efectivo</Label>
+   773→                </div>
+   774→                <div className="flex items-center space-x-2">
+   775→                  <RadioGroupItem value="Colaborador" id="colaborador" />
+   776→                  <Label htmlFor="colaborador" className="font-normal cursor-pointer">Colaborador</Label>
+   777→                </div>
+   778→                <div className="flex items-center space-x-2">
+   779→                  <RadioGroupItem value="Outro" id="outro" />
+   780→                  <Label htmlFor="outro" className="font-normal cursor-pointer">Outro</Label>
+   781→                </div>
+   782→              </RadioGroup>
+   783→            </div>
+   784→          </CardContent>
+   785→        </Card>
+   786→
+   787→        {/* Seção 2: Tabela de Pacientes */}
+   788→        <Card>
+   789→          <CardHeader className="pb-4">
+   790→            <div className="flex items-center justify-between">
+   791→              <div className="flex items-center gap-3">
+   792→                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+   793→                  <div className="h-2 w-2 rounded-full bg-emerald-500" />
+   794→                  Cuidados Prestados aos Doentes/Pacientes
+   795→                </CardTitle>
+   796→                {filledCount > 0 && (
+   797→                  <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+   798→                    {filledCount} reg.
+   799→                  </span>
+   800→                )}
+   801→              </div>
+   802→              <Button variant="outline" size="sm" onClick={addRow} className="gap-1">
+   803→                <Plus className="h-4 w-4" />
+   804→                <span className="hidden sm:inline">Adicionar Linha</span>
+   805→              </Button>
+   806→            </div>
+   807→          </CardHeader>
+   808→          <CardContent>
+   809→            <div className="overflow-x-auto rounded-lg border max-h-[500px] overflow-y-auto">
+   810→              <Table>
+   811→                <TableHeader className="sticky top-0 z-10">
+   812→                  <TableRow className="bg-slate-50">
+   813→                    <TableHead className="w-24 text-xs font-semibold">DATA</TableHead>
+   814→                    <TableHead className="min-w-[180px] text-xs font-semibold">NOME DO DOENTE/PACIENTE</TableHead>
+   815→                    <TableHead className="w-20 text-xs font-semibold">Nº INSC.</TableHead>
+   816→                    <TableHead className="w-28 text-xs font-semibold">EMPRESA</TableHead>
+   817→                    <TableHead className="min-w-[110px] text-xs font-semibold">ACTOS (código)</TableHead>
+   818→                    <TableHead className="w-12 text-xs font-semibold">K</TableHead>
+   819→                    <TableHead className="min-w-[120px] text-xs font-semibold">DIAGNÓSTICO</TableHead>
+   820→                    <TableHead className="w-24 text-xs font-semibold">COD. DIAG.</TableHead>
+   821→                    <TableHead className="w-24 text-xs font-semibold">Obs</TableHead>
+   822→                    <TableHead className="w-10"></TableHead>
+   823→                  </TableRow>
+   824→                </TableHeader>
+   825→                <TableBody>
+   826→                  {rows.map((row) => (
+   827→                    <TableRow key={row.id} className="group">
+   828→                      <TableCell className="p-1">
+   829→                        <Input
+   830→                          type="date"
+   831→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   832→                          value={row.data}
+   833→                          onChange={e => updateRow(row.id, 'data', e.target.value)}
+   834→                        />
+   835→                      </TableCell>
+   836→                      <TableCell className="p-1">
+   837→                        <Input
+   838→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   839→                          placeholder="Nome do paciente"
+   840→                          value={row.nome}
+   841→                          onChange={e => updateRow(row.id, 'nome', e.target.value)}
+   842→                        />
+   843→                      </TableCell>
+   844→                      <TableCell className="p-1">
+   845→                        <Input
+   846→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   847→                          placeholder="Nº"
+   848→                          value={row.nInsc}
+   849→                          onChange={e => updateRow(row.id, 'nInsc', e.target.value)}
+   850→                        />
+   851→                      </TableCell>
+   852→                      <TableCell className="p-1">
+   853→                        <Input
+   854→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   855→                          placeholder="Empresa"
+   856→                          value={row.empresa}
+   857→                          onChange={e => updateRow(row.id, 'empresa', e.target.value)}
+   858→                        />
+   859→                      </TableCell>
+   860→                      <TableCell className="p-1 relative">
+   861→                        {actosLoading ? (
+   862→                          <div className="h-8 flex items-center">
+   863→                            <Loader2 className="h-3 w-3 animate-spin text-slate-400" />
+   864→                          </div>
+   865→                        ) : (
+   866→                          <ActoCombobox
+   867→                            value={row.actos}
+   868→                            onChange={(code, desc, grupo, unidade) =>
+   869→                              handleActoSelect(row.id, code, desc, grupo, unidade)
+   870→                            }
+   871→                            actosList={actosList}
+   872→                          />
+   873→                        )}
+   874→                        {/* Grupo badge */}
+   875→                        {row.grupo && (
+   876→                          <div className="absolute -top-0.5 -right-0.5">
+   877→                            <span className={`text-[8px] px-1 rounded ${GRUPO_COLORS[row.grupo] || GRUPO_COLORS.outros}`}>
+   878→                              {row.grupo === 'mcdt' ? 'MCDT' :
+   879→                               row.grupo === 'consulta_externa' ? 'CE' :
+   880→                               row.grupo === 'urgencia' ? 'URG' :
+   881→                               row.grupo === 'enfermaria' ? 'ENF' : '?'}
+   882→                            </span>
+   883→                          </div>
+   884→                        )}
+   885→                      </TableCell>
+   886→                      <TableCell className="p-1">
+   887→                        <Input
+   888→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1 text-center"
+   889→                          placeholder="K"
+   890→                          value={row.k}
+   891→                          onChange={e => updateRow(row.id, 'k', e.target.value)}
+   892→                        />
+   893→                      </TableCell>
+   894→                      <TableCell className="p-1">
+   895→                        <Input
+   896→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   897→                          placeholder="Diagnóstico"
+   898→                          value={row.diagnostico}
+   899→                          onChange={e => updateRow(row.id, 'diagnostico', e.target.value)}
+   900→                        />
+   901→                      </TableCell>
+   902→                      <TableCell className="p-1">
+   903→                        <Input
+   904→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   905→                          placeholder="Código"
+   906→                          value={row.codDiag}
+   907→                          onChange={e => updateRow(row.id, 'codDiag', e.target.value)}
+   908→                        />
+   909→                      </TableCell>
+   910→                      <TableCell className="p-1">
+   911→                        <Input
+   912→                          className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1"
+   913→                          placeholder="Obs"
+   914→                          value={row.obs}
+   915→                          onChange={e => updateRow(row.id, 'obs', e.target.value)}
+   916→                          title={row.actosDesc || undefined}
+   917→                        />
+   918→                      </TableCell>
+   919→                      <TableCell className="p-1">
+   920→                        <Button
+   921→                          variant="ghost"
+   922→                          size="sm"
+   923→                          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-700 hover:bg-red-50"
+   924→                          onClick={() => removeRow(row.id)}
+   925→                          disabled={rows.length <= 1}
+   926→                        >
+   927→                          <Trash2 className="h-3.5 w-3.5" />
+   928→                        </Button>
+   929→                      </TableCell>
+   930→                    </TableRow>
+   931→                  ))}
+   932→                </TableBody>
+   933→              </Table>
+   934→            </div>
+   935→          </CardContent>
+   936→        </Card>
+   937→
+   938→        {/* Seção 3: Totais e Local dos Actos */}
+   939→        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+   940→          <Card>
+   941→            <CardHeader className="pb-4">
+   942→              <CardTitle className="text-lg font-semibold flex items-center gap-2">
+   943→                <div className="h-2 w-2 rounded-full bg-emerald-500" />
+   944→                Totais
+   945→              </CardTitle>
+   946→            </CardHeader>
+   947→            <CardContent className="space-y-4">
+   948→              <div className="space-y-2">
+   949→                <Label htmlFor="totalConsultas">Total de Consultas</Label>
+   950→                <Input
+   951→                  id="totalConsultas"
+   952→                  placeholder="Número total de consultas"
+   953→                  value={totalConsultas}
+   954→                  onChange={e => setTotalConsultas(e.target.value)}
+   955→                />
+   956→              </div>
+   957→              <div className="space-y-2">
+   958→                <Label htmlFor="outros">Outros</Label>
+   959→                <Input
+   960→                  id="outros"
+   961→                  placeholder="Outros valores"
+   962→                  value={outros}
+   963→                  onChange={e => setOutros(e.target.value)}
+   964→                />
+   965→              </div>
+   966→            </CardContent>
+   967→          </Card>
+   968→
+   969→          <Card>
+   970→            <CardHeader className="pb-4">
+   971→              <CardTitle className="text-lg font-semibold flex items-center gap-2">
+   972→                <div className="h-2 w-2 rounded-full bg-emerald-500" />
+   973→                Local dos Actos
+   974→              </CardTitle>
+   975→            </CardHeader>
+   976→            <CardContent>
+   977→              <div className="grid grid-cols-2 gap-3">
+   978→                {[
+   979→                  { value: 'Internamento', label: 'Internamento' },
+   980→                  { value: 'Bloco', label: 'Bloco' },
+   981→                  { value: 'Parto', label: 'Parto' },
+   982→                  { value: 'Estomatologia', label: 'Estomatologia' },
+   983→                  { value: 'Fisioterapia', label: 'Fisioterapia' },
+   984→                  { value: 'Outros', label: 'Outros' },
+   985→                ].map(item => (
+   986→                  <div key={item.value} className="flex items-center space-x-2">
+   987→                    <Checkbox
+   988→                      id={item.value}
+   989→                      checked={localActos.includes(item.value)}
+   990→                      onCheckedChange={() => toggleLocal(item.value)}
+   991→                    />
+   992→                    <Label htmlFor={item.value} className="font-normal cursor-pointer text-sm">
+   993→                      {item.label}
+   994→                    </Label>
+   995→                  </div>
+   996→                ))}
+   997→              </div>
+   998→            </CardContent>
+   999→          </Card>
+  1000→        </div>
+  1001→
+  1002→        {/* Seção 4: Assinatura */}
+  1003→        <Card>
+  1004→          <CardHeader className="pb-4">
+  1005→            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+  1006→              <div className="h-2 w-2 rounded-full bg-emerald-500" />
+  1007→              Assinatura
+  1008→            </CardTitle>
+  1009→          </CardHeader>
+  1010→          <CardContent>
+  1011→            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  1012→              <div className="space-y-2">
+  1013→                <Label htmlFor="assinatura">Nome para Assinatura</Label>
+  1014→                <Input
+  1015→                  id="assinatura"
+  1016→                  placeholder="Nome do signatário"
+  1017→                  value={assinatura}
+  1018→                  onChange={e => setAssinatura(e.target.value)}
+  1019→                />
+  1020→              </div>
+  1021→              <div className="space-y-2">
+  1022→                <Label htmlFor="dataAssinatura">Data da Assinatura</Label>
+  1023→                <Input
+  1024→                  id="dataAssinatura"
+  1025→                  type="date"
+  1026→                  value={dataAssinatura}
+  1027→                  onChange={e => setDataAssinatura(e.target.value)}
+  1028→                />
+  1029→              </div>
+  1030→            </div>
+  1031→          </CardContent>
+  1032→        </Card>
+  1033→      </main>
+  1034→
+  1035→      {/* Floating Action Button (mobile) */}
+  1036→      <div className="fixed bottom-6 right-6 md:hidden z-50 flex flex-col gap-2">
+  1037→        {extracting ? null : (
+  1038→          <Button
+  1039→            size="lg"
+  1040→            onClick={() => fileInputRef.current?.click()}
+  1041→            className="rounded-full shadow-xl h-12 w-12 p-0 bg-blue-600 hover:bg-blue-700 text-white"
+  1042→            title="Carregar PDF"
+  1043→          >
+  1044→            <FileUp className="h-5 w-5" />
+  1045→          </Button>
+  1046→        )}
+  1047→        <Button
+  1048→          size="lg"
+  1049→          onClick={generateDocx}
+  1050→          disabled={generating}
+  1051→          className="rounded-full shadow-xl h-14 w-14 p-0 bg-emerald-600 hover:bg-emerald-700 text-white"
+  1052→        >
+  1053→          {generating ? (
+  1054→            <Loader2 className="h-6 w-6 animate-spin" />
+  1055→          ) : (
+  1056→            <FileDown className="h-6 w-6" />
+  1057→          )}
+  1058→        </Button>
+  1059→      </div>
+  1060→    </div>
+  1061→  )
+  1062→}
