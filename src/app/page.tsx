@@ -101,7 +101,14 @@ interface ActoItem {
   nome: string;
   grupo: string;
   grupo_nome: string;
+  subgrupo: string | null;
+  local: string;
   unidade: string | null;
+}
+
+interface LocalItem {
+  key: string;
+  nome: string;
 }
 
 interface PatientRow {
@@ -113,6 +120,7 @@ interface PatientRow {
   actos: string;
   actosDesc: string;
   grupo: string;
+  local: string;
   k: string;
   diagnostico: string;
   codDiag: string;
@@ -127,12 +135,38 @@ interface UnknownAct {
 }
 
 const GRUPO_COLORS: Record<string, string> = {
+  consulta_externa: 'bg-yellow-100 text-yellow-700',
   enfermaria: 'bg-green-100 text-green-700',
   urgencia: 'bg-red-100 text-red-700',
   mcdt: 'bg-blue-100 text-blue-700',
-  consulta_externa: 'bg-yellow-100 text-yellow-700',
+  udic: 'bg-purple-100 text-purple-700',
+  procedimentos: 'bg-orange-100 text-orange-700',
+  relatorios: 'bg-slate-100 text-slate-700',
+  medicina_intensiva: 'bg-rose-100 text-rose-700',
+  atividade_externa: 'bg-teal-100 text-teal-700',
   outros: 'bg-gray-100 text-gray-600',
 };
+
+const GRUPO_SHORT: Record<string, string> = {
+  consulta_externa: 'CE',
+  enfermaria: 'ENF',
+  urgencia: 'URG',
+  mcdt: 'MCDT',
+  udic: 'UDIC',
+  procedimentos: 'PROC',
+  relatorios: 'REL',
+  medicina_intensiva: 'MI',
+  atividade_externa: 'AE',
+  outros: '?',
+};
+
+const LOCAL_OPTIONS_DEFAULT: LocalItem[] = [
+  { key: 'enfermaria', nome: 'Enfermaria' },
+  { key: 'urgencia', nome: 'Urgência' },
+  { key: 'udic', nome: 'UDIC' },
+  { key: 'mcdt', nome: 'Meios complementares (MCDTs)' },
+  { key: 'consulta_externa', nome: 'Consulta Externa' },
+];
 
 // ============================================================
 // ActoCombobox Component
@@ -144,7 +178,7 @@ function ActoCombobox({
   actosList,
 }: {
   value: string;
-  onChange: (code: string, desc: string, grupo: string, unidade: string | null) => void;
+  onChange: (code: string, desc: string, grupo: string, local: string, unidade: string | null) => void;
   actosList: ActoItem[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -182,7 +216,7 @@ function ActoCombobox({
     if (cleaned.length === 11) {
       const match = actosList.find(a => a.codigo === cleaned);
       if (match) {
-        onChange(match.codigo, match.nome, match.grupo, match.unidade);
+        onChange(match.codigo, match.nome, match.grupo, match.local, match.unidade);
         setSearch('');
         setIsOpen(false);
       }
@@ -190,14 +224,14 @@ function ActoCombobox({
   };
 
   const handleSelect = (acto: ActoItem) => {
-    onChange(acto.codigo, acto.nome, acto.grupo, acto.unidade);
+    onChange(acto.codigo, acto.nome, acto.grupo, acto.local, acto.unidade);
     setSearch('');
     setIsOpen(false);
   };
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onChange('', '', '', null);
+    onChange('', '', '', '', null);
     setSearch('');
   };
 
@@ -477,7 +511,7 @@ export default function Home() {
   const createEspEmptyRow = useCallback((): PatientRow => ({
     id: crypto.randomUUID(),
     data: '', nome: '', nInsc: '', empresa: '',
-    actos: '', actosDesc: '', grupo: '',
+    actos: '', actosDesc: '', grupo: '', local: '',
     k: '', diagnostico: '', codDiag: '', obs: '',
   }), []);
 
@@ -486,13 +520,26 @@ export default function Home() {
     for (let i = 0; i < 8; i++) initial.push({
       id: crypto.randomUUID(),
       data: '', nome: '', nInsc: '', empresa: '',
-      actos: '', actosDesc: '', grupo: '',
+      actos: '', actosDesc: '', grupo: '', local: '',
       k: '', diagnostico: '', codDiag: '', obs: '',
     });
     return initial;
   });
 
   const [espLocalActos, setEspLocalActos] = useState<string[]>([]);
+  const [espCustomLocais, setEspCustomLocais] = useState<LocalItem[]>([]);
+  const [espNewLocalName, setEspNewLocalName] = useState('');
+  const [espShowNewLocal, setEspShowNewLocal] = useState(false);
+  const [espCustomActos, setEspCustomActos] = useState<ActoItem[]>([]);
+  const [espNewActoCodigo, setEspNewActoCodigo] = useState('');
+  const [espNewActoNome, setEspNewActoNome] = useState('');
+  const [espNewActoGrupo, setEspNewActoGrupo] = useState('');
+  const [espNewActoLocal, setEspNewActoLocal] = useState('');
+  const [espShowNewActo, setEspShowNewActo] = useState(false);
+  const [espDiaSelecionado, setEspDiaSelecionado] = useState(new Date().getDate());
+  const [espMesNum, setEspMesNum] = useState(new Date().getMonth() + 1);
+  const [espAno, setEspAno] = useState(new Date().getFullYear());
+  const [espMapasGuardados, setEspMapasGuardados] = useState<{mes: number; ano: number; label: string}[]>([]);
   const [espTotalConsultas, setEspTotalConsultas] = useState('');
   const [espOutros, setEspOutros] = useState('');
   const [espAssinatura, setEspAssinatura] = useState('');
@@ -509,10 +556,10 @@ export default function Home() {
     setEspRows(prev => prev.map(r => (r.id === id ? { ...r, [field]: value } : r)));
   }, []);
 
-  const handleEspActoSelect = useCallback((id: string, code: string, desc: string, grupo: string, unidade: string | null) => {
+  const handleEspActoSelect = useCallback((id: string, code: string, desc: string, grupo: string, local: string, unidade: string | null) => {
     setEspRows(prev => prev.map(r => {
       if (r.id !== id) return r;
-      return { ...r, actos: code, actosDesc: desc, grupo: grupo, obs: unidade || r.obs };
+      return { ...r, actos: code, actosDesc: desc, grupo: grupo, local: local || r.local, obs: unidade || r.obs };
     }));
   }, []);
 
@@ -540,6 +587,7 @@ export default function Home() {
     setEspLocalActos([]); setEspTotalConsultas(''); setEspOutros('');
     setEspAssinatura(''); setEspDataAssinatura(''); setEspPdfFileName('');
     setEspUnknownActs([]); setEspShowUnknownPanel(false);
+    setEspDiaSelecionado(new Date().getDate());
     if (espFileInputRef.current) espFileInputRef.current.value = '';
     toast({ title: 'Formulário limpo', description: 'Todos os campos foram redefinidos.' });
   }, [toast, createEspEmptyRow]);
@@ -561,10 +609,17 @@ export default function Home() {
       const pacientes: PatientRow[] = (data.pacientes || []).map((p: any) => ({
         id: crypto.randomUUID(), data: p.data || '', nome: p.nome || '',
         nInsc: p.n_insc || '', empresa: p.empresa || '', actos: p.acto_codigo || '',
-        actosDesc: p.acto || '', grupo: p.grupo || '', k: p.k || '1',
+        actosDesc: p.acto || '', grupo: p.grupo || '', local: p.local || '', k: p.k || '1',
         diagnostico: p.diagnostico || '', codDiag: p.codDiag || '', obs: p.obs || '',
       }));
       setEspRows(pacientes.length > 0 ? pacientes : Array.from({ length: 8 }, () => createEspEmptyRow()));
+      // Auto-detect locais from PDF
+      if (data.locaisUsados && data.locaisUsados.length > 0) {
+        setEspLocalActos(data.locaisUsados);
+      }
+      // Set mes/ano from PDF
+      if (data.mesNum) setEspMesNum(data.mesNum);
+      if (data.ano) setEspAno(data.ano);
       if (data.desconhecidos && data.desconhecidos.length > 0) {
         setEspUnknownActs(data.desconhecidos.map((u: any) => ({
           acto_desc: u.acto_desc || '', acto_raw: u.acto_raw || '',
@@ -593,11 +648,15 @@ export default function Home() {
         pacientes: espRows.map(r => ({
           data: r.data, nome: r.nome, nInsc: r.nInsc, n_insc: r.nInsc,
           empresa: r.empresa, actos: r.actos, acto_codigo: r.actos,
-          acto: r.actosDesc, grupo: r.grupo, k: r.k,
+          acto: r.actosDesc, grupo: r.grupo, local: r.local, k: r.k,
           diagnostico: r.diagnostico, codDiag: r.codDiag, obs: r.obs,
         })),
         localActos: espLocalActos, totalConsultas: espTotalConsultas,
         outros: espOutros, assinatura: espAssinatura, dataAssinatura: espDataAssinatura,
+        customActos: espCustomActos.reduce((acc: Record<string, any>, a) => {
+          acc[a.codigo] = { nome: a.nome, grupo: a.grupo, local: a.local };
+          return acc;
+        }, {}),
       };
       const res = await fetch('/api/generate-docx', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
@@ -622,6 +681,40 @@ export default function Home() {
     for (const r of espRows) { if (r.actos && r.grupo) { stats[r.grupo] = (stats[r.grupo] || 0) + 1; } }
     return stats;
   }, [espRows]);
+
+  // All locais (default + custom)
+  const espAllLocais = useMemo(() => [...LOCAL_OPTIONS_DEFAULT, ...espCustomLocais], [espCustomLocais]);
+
+  // All actos (from API + custom)
+  const espAllActos = useMemo(() => [...espActosList, ...espCustomActos], [espActosList, espCustomActos]);
+
+  // Dias com atos preenchidos
+  const espDiasPreenchidos = useMemo(() => {
+    const dias = new Set<number>();
+    for (const r of espRows) {
+      if (r.data && r.actos) {
+        try {
+          const parts = r.data.split('-');
+          if (parts.length === 3) dias.add(parseInt(parts[2], 10));
+        } catch {}
+      }
+    }
+    return dias;
+  }, [espRows]);
+
+  // Rows filtradas pelo dia selecionado
+  const espRowsForSelectedDia = useMemo(() => {
+    if (espDiaSelecionado === 0) return espRows; // 0 = todos
+    return espRows.filter(r => {
+      if (!r.data || !r.actos) return false;
+      try {
+        const parts = r.data.split('-');
+        return parts.length === 3 && parseInt(parts[2], 10) === espDiaSelecionado;
+      } catch { return false; }
+    });
+  }, [espRows, espDiaSelecionado]);
+
+  const espDiasNoMes = useMemo(() => new Date(espAno, espMesNum, 0).getDate(), [espMesNum, espAno]);
 
   const MESES_NOMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -1369,18 +1462,15 @@ export default function Home() {
           {/* Group Stats Bar */}
           {espFilledCount > 0 && Object.keys(espGroupStats).length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {Object.entries(espGroupStats).map(([g, count]) => {
-                const names: Record<string, string> = { enfermaria: 'Enfermaria', urgencia: 'Urgência', mcdt: 'MCDT', consulta_externa: 'Cons. Externa', outros: 'Outros' };
-                return (
-                  <span key={g} className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${GRUPO_COLORS[g] || GRUPO_COLORS.outros}`}>
-                    {names[g] || g}: {count}
-                  </span>
-                );
-              })}
+              {Object.entries(espGroupStats).map(([g, count]) => (
+                <span key={g} className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${GRUPO_COLORS[g] || GRUPO_COLORS.outros}`}>
+                  {GRUPO_SHORT[g] || g}: {count}
+                </span>
+              ))}
             </div>
           )}
 
-          {/* Seção 1: Identificação do Médico */}
+          {/* Seção 1: Identificação + Dia Selector */}
           <Card>
             <CardHeader className="pb-4">
               <CardTitle className="text-lg font-semibold flex items-center gap-2">
@@ -1396,7 +1486,11 @@ export default function Home() {
                 </div>
                 <div className="space-y-2">
                   <Label>Mês</Label>
-                  <select value={espMesNome} onChange={e => setEspMesNome(e.target.value)}
+                  <select value={espMesNome} onChange={e => {
+                    setEspMesNome(e.target.value);
+                    const idx = MESES_NOMES.indexOf(e.target.value);
+                    if (idx >= 0) setEspMesNum(idx + 1);
+                  }}
                     className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
                     <option value="">Selecionar mês...</option>
@@ -1444,7 +1538,44 @@ export default function Home() {
             </CardContent>
           </Card>
 
-          {/* Seção 2: Tabela de Pacientes */}
+          {/* Seção 2: Barra de Dias do Mês */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-blue-600" />
+                  Dias do Mês — {espMesNome || 'Selecione mês'} {espAno}
+                </CardTitle>
+                <div className="flex gap-1">
+                  <Button variant={espDiaSelecionado === 0 ? 'default' : 'outline'} size="sm" className="h-7 text-xs"
+                    onClick={() => setEspDiaSelecionado(0)}>
+                    Todos
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-1">
+                {Array.from({ length: espDiasNoMes }, (_, i) => i + 1).map(dia => {
+                  const hasData = espDiasPreenchidos.has(dia);
+                  const isSel = espDiaSelecionado === dia;
+                  return (
+                    <button key={dia}
+                      onClick={() => setEspDiaSelecionado(dia)}
+                      className={`h-8 w-8 rounded text-xs font-medium transition-all relative
+                        ${isSel ? 'bg-blue-600 text-white shadow-md' : hasData ? 'bg-blue-100 text-blue-700 hover:bg-blue-200' : 'bg-gray-50 text-gray-500 hover:bg-gray-100'}
+                      `}
+                    >
+                      {dia}
+                      {hasData && !isSel && <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 bg-blue-500 rounded-full" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Seção 3: Tabela de Pacientes */}
           <Card>
             <CardHeader className="pb-4">
               <div className="flex items-center justify-between">
@@ -1475,6 +1606,7 @@ export default function Home() {
                       <TableHead className="w-20 text-xs font-semibold">Nº INSC.</TableHead>
                       <TableHead className="w-28 text-xs font-semibold">EMPRESA</TableHead>
                       <TableHead className="min-w-[110px] text-xs font-semibold">ACTOS (código)</TableHead>
+                      <TableHead className="w-24 text-xs font-semibold">LOCAL</TableHead>
                       <TableHead className="w-12 text-xs font-semibold">K</TableHead>
                       <TableHead className="min-w-[120px] text-xs font-semibold">DIAGNÓSTICO</TableHead>
                       <TableHead className="w-24 text-xs font-semibold">COD. DIAG.</TableHead>
@@ -1483,7 +1615,7 @@ export default function Home() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {espRows.map((row) => (
+                    {espRowsForSelectedDia.map((row) => (
                       <TableRow key={row.id} className="group">
                         <TableCell className="p-1">
                           <Input type="date" className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1" value={row.data} onChange={e => updateEspRow(row.id, 'data', e.target.value)} />
@@ -1501,15 +1633,24 @@ export default function Home() {
                           {espActosLoading ? (
                             <div className="h-8 flex items-center"><Loader2 className="h-3 w-3 animate-spin text-slate-400" /></div>
                           ) : (
-                            <ActoCombobox value={row.actos} onChange={(code, desc, grupo, unidade) => handleEspActoSelect(row.id, code, desc, grupo, unidade)} actosList={espActosList} />
+                            <ActoCombobox value={row.actos} onChange={(code, desc, grupo, local, unidade) => handleEspActoSelect(row.id, code, desc, grupo, local, unidade)} actosList={espAllActos} />
                           )}
                           {row.grupo && (
                             <div className="absolute -top-0.5 -right-0.5">
                               <span className={`text-[8px] px-1 rounded ${GRUPO_COLORS[row.grupo] || GRUPO_COLORS.outros}`}>
-                                {row.grupo === 'mcdt' ? 'MCDT' : row.grupo === 'consulta_externa' ? 'CE' : row.grupo === 'urgencia' ? 'URG' : row.grupo === 'enfermaria' ? 'ENF' : '?'}
+                                {GRUPO_SHORT[row.grupo] || '?'}
                               </span>
                             </div>
                           )}
+                        </TableCell>
+                        <TableCell className="p-1">
+                          <select className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1 w-full bg-transparent"
+                            value={row.local} onChange={e => updateEspRow(row.id, 'local', e.target.value)}>
+                            <option value="">—</option>
+                            {espAllLocais.map(l => (
+                              <option key={l.key} value={l.key}>{l.nome}</option>
+                            ))}
+                          </select>
                         </TableCell>
                         <TableCell className="p-1">
                           <Input className="h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-1 text-center" placeholder="K" value={row.k} onChange={e => updateEspRow(row.id, 'k', e.target.value)} />
@@ -1558,30 +1699,142 @@ export default function Home() {
             </Card>
             <Card>
               <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-blue-500" />
-                  Local dos Actos
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <div className="h-2 w-2 rounded-full bg-blue-500" />
+                    Local dos Actos
+                  </CardTitle>
+                  <Button variant="outline" size="sm" className="gap-1 text-xs"
+                    onClick={() => setEspShowNewLocal(!espShowNewLocal)}>
+                    <Plus className="h-3 w-3" />
+                    Novo Local
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { value: 'Internamento', label: 'Internamento' },
-                    { value: 'Bloco', label: 'Bloco' },
-                    { value: 'Parto', label: 'Parto' },
-                    { value: 'Estomatologia', label: 'Estomatologia' },
-                    { value: 'Fisioterapia', label: 'Fisioterapia' },
-                    { value: 'Outros', label: 'Outros' },
-                  ].map(item => (
-                    <div key={item.value} className="flex items-center space-x-2">
-                      <Checkbox id={item.value} checked={espLocalActos.includes(item.value)} onCheckedChange={() => toggleEspLocal(item.value)} />
-                      <Label htmlFor={item.value} className="font-normal cursor-pointer text-sm">{item.label}</Label>
+                  {espAllLocais.map(item => (
+                    <div key={item.key} className="flex items-center space-x-2">
+                      <Checkbox id={`local-${item.key}`} checked={espLocalActos.includes(item.key)} onCheckedChange={() => toggleEspLocal(item.key)} />
+                      <Label htmlFor={`local-${item.key}`} className="font-normal cursor-pointer text-sm">{item.nome}</Label>
                     </div>
                   ))}
                 </div>
+                {espShowNewLocal && (
+                  <div className="mt-3 flex gap-2 items-end">
+                    <div className="flex-1 space-y-1">
+                      <Label className="text-xs">Nome do novo local</Label>
+                      <Input className="h-8 text-sm" placeholder="Ex: Bloco Operatório" value={espNewLocalName}
+                        onChange={e => setEspNewLocalName(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' && espNewLocalName.trim()) {
+                            const key = espNewLocalName.trim().toLowerCase().replace(/\s+/g, '_');
+                            setEspCustomLocais(prev => [...prev, { key, nome: espNewLocalName.trim() }]);
+                            setEspNewLocalName('');
+                            setEspShowNewLocal(false);
+                            toast({ title: 'Local adicionado', description: `Novo local: ${espNewLocalName.trim()}` });
+                          }
+                        }}
+                      />
+                    </div>
+                    <Button size="sm" className="h-8" disabled={!espNewLocalName.trim()}
+                      onClick={() => {
+                        if (!espNewLocalName.trim()) return;
+                        const key = espNewLocalName.trim().toLowerCase().replace(/\s+/g, '_');
+                        setEspCustomLocais(prev => [...prev, { key, nome: espNewLocalName.trim() }]);
+                        setEspNewLocalName('');
+                        setEspShowNewLocal(false);
+                        toast({ title: 'Local adicionado', description: `Novo local criado com sucesso` });
+                      }}>
+                      Adicionar
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
+
+          {/* Seção: Criar Novo Ato */}
+          <Card className="border-dashed border-2 border-blue-200">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <Plus className="h-4 w-4 text-blue-600" />
+                  Adicionar Novo Ato ao Catálogo
+                </CardTitle>
+                <Button variant="outline" size="sm" className="gap-1 text-xs"
+                  onClick={() => setEspShowNewActo(!espShowNewActo)}>
+                  {espShowNewActo ? 'Fechar' : 'Novo Ato'}
+                </Button>
+              </div>
+            </CardHeader>
+            {espShowNewActo && (
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Código</Label>
+                    <Input className="h-8 text-sm font-mono" placeholder="XX.XX.XX.XX" value={espNewActoCodigo}
+                      onChange={e => setEspNewActoCodigo(e.target.value.replace(/[^0-9.]/g, ''))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Nome do Ato</Label>
+                    <Input className="h-8 text-sm" placeholder="Descrição do ato" value={espNewActoNome}
+                      onChange={e => setEspNewActoNome(e.target.value)} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Grupo (Área)</Label>
+                    <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-sm"
+                      value={espNewActoGrupo} onChange={e => setEspNewActoGrupo(e.target.value)}>
+                      <option value="">Selecionar...</option>
+                      <option value="consulta_externa">Consulta Externa</option>
+                      <option value="enfermaria">Enfermaria</option>
+                      <option value="urgencia">Urgência</option>
+                      <option value="mcdt">Meios Complementares</option>
+                      <option value="udic">UDIC</option>
+                      <option value="procedimentos">Procedimentos</option>
+                      <option value="relatorios">Relatórios</option>
+                      <option value="medicina_intensiva">Medicina Intensiva</option>
+                      <option value="atividade_externa">Atividade Externa</option>
+                      <option value="outros">Outros</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Local</Label>
+                    <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-1 text-sm"
+                      value={espNewActoLocal} onChange={e => setEspNewActoLocal(e.target.value)}>
+                      <option value="">Selecionar...</option>
+                      {espAllLocais.map(l => (
+                        <option key={l.key} value={l.key}>{l.nome}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <Button size="sm" className="gap-1"
+                  disabled={!espNewActoCodigo || !espNewActoNome || !espNewActoGrupo}
+                  onClick={() => {
+                    const newActo: ActoItem = {
+                      codigo: espNewActoCodigo,
+                      nome: espNewActoNome,
+                      grupo: espNewActoGrupo,
+                      grupo_nome: GRUPO_SHORT[espNewActoGrupo] || espNewActoGrupo.toUpperCase(),
+                      subgrupo: null,
+                      local: espNewActoLocal || espNewActoGrupo,
+                      unidade: null,
+                    };
+                    setEspCustomActos(prev => [...prev, newActo]);
+                    setEspNewActoCodigo('');
+                    setEspNewActoNome('');
+                    setEspNewActoGrupo('');
+                    setEspNewActoLocal('');
+                    setEspShowNewActo(false);
+                    toast({ title: 'Ato adicionado', description: `${newActo.codigo} — ${newActo.nome}` });
+                  }}>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Adicionar Ato
+                </Button>
+              </CardContent>
+            )}
+          </Card>
 
           {/* Seção 4: Assinatura */}
           <Card>

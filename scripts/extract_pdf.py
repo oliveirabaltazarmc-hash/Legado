@@ -3,7 +3,8 @@
 Extract medical activity data from a LISTAGEM DE ACTIVIDADE DE MÉDICOS PDF
 and output it as JSON for the MAPA MODELO form.
 
-Now includes automatic matching to act codes using actos_codigos.py.
+v2: Includes automatic classification into 9 functional areas,
+    local assignment, and day-based organization.
 
 Usage: python extract_pdf.py <input.pdf> <output.json>
 """
@@ -16,7 +17,7 @@ import pdfplumber
 
 # Import the act codes dictionary
 sys.path.insert(0, '/home/z/my-project/scripts')
-from actos_codigos import match_acto, ACTOS, GRUPO_NOMES
+from actos_codigos import match_acto, ACTOS, GRUPO_NOMES, LOCAIS_DEFAULT
 
 
 def extract_data(pdf_path):
@@ -24,9 +25,12 @@ def extract_data(pdf_path):
     result = {
         'medico': '',
         'mes': '',
+        'mesNum': 0,
+        'ano': 0,
         'pacientes': [],
         'totalConsultas': '',
         'outros': '',
+        'locaisUsados': [],  # locais detectados automaticamente
     }
 
     all_text_lines = []
@@ -48,12 +52,16 @@ def extract_data(pdf_path):
     date_range_match = re.search(r'(\d{4}-\d{2}-\d{1,2})\s*/\s*(\d{4}-\d{2}-\d{1,2})', full_text)
     if date_range_match:
         start_date = date_range_match.group(1)
-        month_num = int(start_date.split('-')[1])
+        parts = start_date.split('-')
+        month_num = int(parts[1])
+        year_num = int(parts[0])
         month_names = [
             '', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
             'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
         ]
         result['mes'] = month_names[month_num]
+        result['mesNum'] = month_num
+        result['ano'] = year_num
 
     # Extract doctor name
     doctor_match = re.search(r'([A-ZÁÉÍÓÚÃÕÂÊÎÔÛÇ\s]+?)\s*\[\d+\]', full_text)
@@ -173,7 +181,6 @@ def extract_data(pdf_path):
             if tidx is not None:
                 used_table_indices.add(tidx)
                 t_entry = table_entries[tidx]
-                # Use the table entry's act description for matching (cleaner)
                 matched_rows.append({
                     'data': text_row['data'],
                     'acto_raw': t_entry['acto_raw'],
@@ -205,15 +212,24 @@ def extract_data(pdf_path):
             })
 
     # --- Match each row to an act code from the dictionary ---
+    # Now includes local assignment and grupo from the 9 functional areas
     desconhecidos = []
+    locais_detectados = set()
+
     for row in matched_rows:
-        # Try matching: first by raw text (which may contain the code), then by description
         m = match_acto(row.get('acto_raw', ''), row.get('acto_desc', ''))
 
         if m.get('codigo_conhecido', False):
             row['acto_codigo'] = m['codigo']
-            row['acto'] = m['nome']          # short name from dictionary
+            row['acto'] = m['nome']
             row['grupo'] = m['grupo']
+            row['local'] = m.get('local', '')
+            row['subgrupo'] = m.get('subgrupo', '')
+
+            # Track which locais are used
+            if row['local']:
+                locais_detectados.add(row['local'])
+
             # Unit goes to obs
             unidade = m.get('unidade')
             if unidade:
@@ -222,22 +238,39 @@ def extract_data(pdf_path):
                 row['obs'] = row.get('obs', '')
         else:
             row['acto_codigo'] = ''
-            row['acto'] = row['acto_desc']  # keep original description
+            row['acto'] = row['acto_desc']
             row['grupo'] = 'outros'
+            row['local'] = ''
+            row['subgrupo'] = None
             row['obs'] = row.get('obs', '')
             desconhecidos.append({
                 'acto_desc': row['acto_desc'],
                 'acto_raw': row.get('acto_raw', ''),
             })
 
+    # --- Extract day number from date ---
+    for row in matched_rows:
+        data = row.get('data', '')
+        if data:
+            try:
+                parts = data.split('-')
+                row['dia'] = int(parts[2]) if len(parts) == 3 else 0
+            except (ValueError, IndexError):
+                row['dia'] = 0
+        else:
+            row['dia'] = 0
+
     # --- Extract totals from the summary section ---
     total_match = re.search(r'Total\s+(?:N\?o\s+)?Definido\s+(\d+,\d+)', full_text)
     if total_match:
         result['totalConsultas'] = total_match.group(1).replace(',', '.')
 
-    # Build pacientes list (keep all fields for frontend compatibility)
+    # Build pacientes list
     result['pacientes'] = matched_rows
     result['totalEntries'] = len(matched_rows)
+
+    # Locais usados (auto-detectados do PDF)
+    result['locaisUsados'] = sorted(list(locais_detectados))
 
     # Include unknown acts for the frontend to suggest additions
     if desconhecidos:
@@ -258,12 +291,24 @@ if __name__ == '__main__':
 
     print(f"Extracted {len(data['pacientes'])} entries")
     print(f"Doctor: {data['medico']}")
-    print(f"Month: {data['mes']}")
+    print(f"Month: {data['mes']} ({data['mesNum']}/{data['ano']})")
 
     # Show matching summary
     known = sum(1 for p in data['pacientes'] if p.get('acto_codigo'))
     unknown = sum(1 for p in data['pacientes'] if not p.get('acto_codigo'))
     print(f"Matched: {known} known, {unknown} unknown")
+
+    # Show locais detected
+    print(f"Locais detectados: {data['locaisUsados']}")
+
+    # Show group stats
+    grupo_counts = {}
+    for p in data['pacientes']:
+        g = p.get('grupo', 'outros')
+        grupo_counts[g] = grupo_counts.get(g, 0) + 1
+    print("Grupo stats:")
+    for g in sorted(grupo_counts.keys()):
+        print(f"  {GRUPO_NOMES.get(g, g)}: {grupo_counts[g]}")
 
     if unknown > 0:
         print("\n--- UNKNOWN ACTS ---")

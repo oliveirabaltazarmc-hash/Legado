@@ -1,45 +1,93 @@
 {
   "actos": [
     {
+      "codigo": "01.00.99.07",
+      "nome": "Consulta de especialidade",
+      "grupo": "consulta_externa",
+      "grupo_nome": "CONSULTA EXTERNA",
+      "subgrupo": "especialista",
+      "local": "consulta_externa",
+      "unidade": null
+    },
+    {
       "codigo": "01.00.99.10",
-      "nome": "Consulta de especialidade - Interno",
-      "grupo": "enfermaria",
-      "grupo_nome": "ENFERMARIA",
+      "nome": "Consulta de especialidade (Interno)",
+      "grupo": "consulta_externa",
+      "grupo_nome": "CONSULTA EXTERNA",
+      "subgrupo": "interno",
+      "local": "consulta_externa",
+      "unidade": null
+    },
+    {
+      "codigo": "01.00.99.13",
+      "nome": "Consulta de especialidade urgente",
+      "grupo": "consulta_externa",
+      "grupo_nome": "CONSULTA EXTERNA",
+      "subgrupo": "especialista",
+      "local": "consulta_externa",
+      "unidade": null
+    },
+    {
+      "codigo": "01.00.99.16",
+      "nome": "Consulta de especialidade urgente (Interno)",
+      "grupo": "consulta_externa",
+      "grupo_nome": "CONSULTA EXTERNA",
+      "subgrupo": "interno",
+      "local": "consulta_externa",
       "unidade": null
     },
     {
       "codigo": "01.02.02.01",
-      "nome": "R1 - Passagem geral",
+      "nome": "Visita médica (R1)",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "interno",
+      "local": "enfermaria",
       "unidade": null
     },
     {
       "codigo": "01.02.02.02",
-      "nome": "R2 - Observação deonte int M.R",
+      "nome": "Visita médica (R2)",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "interno",
+      "local": "enfermaria",
       "unidade": null
     },
     {
       "codigo": "01.02.02.03",
-      "nome": "R3 - AT Esp. Resp. Com",
+      "nome": "Visita médica (R3)",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "interno",
+      "local": "enfermaria",
       "unidade": null
     },
     {
       "codigo": "01.02.02.04",
-      "nome": "R4 - Med Resp - Med Emerg",
+      "nome": "Visita médica (R4)",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "interno",
+      "local": "enfermaria",
       "unidade": null
     },
     {
-      "codigo": "01.03.00.04",
-      "nome": "Relatório de processo clínico",
+      "codigo": "01.02.02.05",
+      "nome": "Visita médica (R5)",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "interno",
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "01.03.00.27",
+      "nome": "Atenção médica diferenciada",
+      "grupo": "enfermaria",
+      "grupo_nome": "ENFERMARIA",
+      "subgrupo": "especialista",
+      "local": "enfermaria",
       "unidade": null
     },
     {
@@ -47,6 +95,8 @@
       "nome": "Interconsulta",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "especialista",
+      "local": "enfermaria",
       "unidade": null
     },
     {
@@ -54,258 +104,409 @@
       "nome": "Visita médica",
       "grupo": "enfermaria",
       "grupo_nome": "ENFERMARIA",
+      "subgrupo": "especialista",
+      "local": "enfermaria",
       "unidade": null
     },
     {
-      "codigo": "02.06.00.20",
-      "nome": "Relatório médico",
-      "grupo": "enfermaria",
-      "grupo_nome": "ENFERMARIA",
-      "unidade": null
-    },
-    {
-      "codigo": "07.00.00.18",
-      "nome": "Relatório médico c/ base no PC",
-      "grupo": "enfermaria",
-      "grupo_nome": "ENFERMARIA",
-      "unidade": null
-    },
-    {
-      "codigo": "01.00.99.13",
-      "nome": "Consulta de especialidade urgente",
+      "codigo": "01.03.99.03",
+      "nome": "Encaminhamento para Especialista",
       "grupo": "urgencia",
       "grupo_nome": "URGÊNCIA",
+      "subgrupo": null,
+      "local": "urgencia",
       "unidade": null
-    },
-    {
-      "codigo": "01.00.99.16",
-      "nome": "Consulta de especialidade urgente - Interno",
-      "grupo": "urgencia",
-      "grupo_nome": "URGÊNCIA",
-      "unidade": null
-    },
-    {
-      "codigo": "01.02.02.05",
-      "nome": "R5 - Resposta Emerg e Reanima",
-      "grupo": "urgencia",
-      "grupo_nome": "URGÊNCIA",
-      "unidade": null
-    },
-    {
-      "codigo": "01.03.00.07",
-      "nome": "Avaliação tto inicial do doente crítico",
-      "grupo": "urgencia",
-      "grupo_nome": "URGÊNCIA",
-      "unidade": "1h"
-    },
-    {
-      "codigo": "01.03.00.08",
-      "nome": "Assistência permanente adicional",
-      "grupo": "urgencia",
-      "grupo_nome": "URGÊNCIA",
-      "unidade": "a cada hora"
     },
     {
       "codigo": "01.03.99.07",
       "nome": "Chamada noturna",
       "grupo": "urgencia",
       "grupo_nome": "URGÊNCIA",
-      "unidade": null
-    },
-    {
-      "codigo": "02.06.00.28",
-      "nome": "RCP",
-      "grupo": "urgencia",
-      "grupo_nome": "URGÊNCIA",
-      "unidade": null
-    },
-    {
-      "codigo": "02.00.00.04",
-      "nome": "Pericardiocentese",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "02.03.00.54",
-      "nome": "Pacemaker externo (alt)",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "02.06.00.60",
-      "nome": "Pacing externo",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "02.99.01.05",
-      "nome": "Cateter venoso central",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "02.99.01.07",
-      "nome": "Gasimetria",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.00.00.03",
-      "nome": "ECG 12 c/ relatório",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.00.03.01",
-      "nome": "ETT s/ doppler",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.00.03.02",
-      "nome": "ETT c/ doppler",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.00.03.03",
-      "nome": "ETE",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.00.03.04",
-      "nome": "ETT sobrecarga",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.00.03.05",
-      "nome": "ETT intra op",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.01.03.06",
-      "nome": "ETT c/ contraste",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.02.00.02",
-      "nome": "Implantação de cateter Swan-Ganz",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.03.00.01",
-      "nome": "CAT direito",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.04.00.01",
-      "nome": "CVE eletiva",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.04.04.01",
-      "nome": "Pacing temporário (via endovenosa)",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.04.05.07",
-      "nome": "Interrogação de CDI",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.05.03.01",
-      "nome": "Pacing temporário (via epicárdica)",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "09.05.03.08",
-      "nome": "Remoção de sistema de pacemaker",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "80.90.01.02",
-      "nome": "Biopsia miocárdica",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "80.90.01.03",
-      "nome": "Biopsia pericárdica",
-      "grupo": "mcdt",
-      "grupo_nome": "MEIOS COMPLEMENTARES",
-      "unidade": null
-    },
-    {
-      "codigo": "01.00.99.07",
-      "nome": "Consulta de especialidade",
-      "grupo": "consulta_externa",
-      "grupo_nome": "CONSULTA EXTERNA",
-      "unidade": null
-    },
-    {
-      "codigo": "01.03.00.27",
-      "nome": "Atenção médica diferenciada",
-      "grupo": "consulta_externa",
-      "grupo_nome": "CONSULTA EXTERNA",
-      "unidade": null
-    },
-    {
-      "codigo": "01.03.00.31",
-      "nome": "Deslocação médica a empresa",
-      "grupo": "consulta_externa",
-      "grupo_nome": "CONSULTA EXTERNA",
-      "unidade": null
-    },
-    {
-      "codigo": "01.03.99.03",
-      "nome": "Encaminhamento / Especialista",
-      "grupo": "consulta_externa",
-      "grupo_nome": "CONSULTA EXTERNA",
+      "subgrupo": null,
+      "local": "urgencia",
       "unidade": null
     },
     {
       "codigo": "01.03.99.19",
       "nome": "Deslocação do especialista",
-      "grupo": "consulta_externa",
-      "grupo_nome": "CONSULTA EXTERNA",
+      "grupo": "urgencia",
+      "grupo_nome": "URGÊNCIA",
+      "subgrupo": null,
+      "local": "urgencia",
+      "unidade": null
+    },
+    {
+      "codigo": "01.05.00.40",
+      "nome": "Consulta urgente não presencial",
+      "grupo": "urgencia",
+      "grupo_nome": "URGÊNCIA",
+      "subgrupo": null,
+      "local": "urgencia",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.00.03",
+      "nome": "ECG",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "eletrocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.00.08",
+      "nome": "Holter de 24 horas",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "eletrocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.03.01",
+      "nome": "Ecocardiograma transtorácico sem Doppler",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "ecocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.03.02",
+      "nome": "Ecocardiograma transtorácico com Doppler",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "ecocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.03.03",
+      "nome": "Ecocardiograma transesofágico",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "ecocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.03.04",
+      "nome": "Ecocardiograma de sobrecarga",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "ecocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.00.03.05",
+      "nome": "Ecocardiograma intraoperatório",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "ecocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.01.03.06",
+      "nome": "Ecocardiograma com contraste",
+      "grupo": "mcdt",
+      "grupo_nome": "MEIOS COMPLEMENTARES (MCDTs)",
+      "subgrupo": "ecocardiografia",
+      "local": "mcdt",
+      "unidade": null
+    },
+    {
+      "codigo": "09.02.00.02",
+      "nome": "Implantação de cateter Swan-Ganz",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "09.03.00.01",
+      "nome": "Cateterismo cardíaco direito",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "09.04.00.01",
+      "nome": "Cardioversão elétrica eletiva",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "09.04.04.01",
+      "nome": "Pacing temporário (endovenoso)",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "09.04.05.07",
+      "nome": "Interrogação de CDI",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "09.05.03.01",
+      "nome": "Pacing temporário (epicárdico)",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "09.05.03.08",
+      "nome": "Remoção de sistema de pacemaker",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.ABLACAO",
+      "nome": "Ablação",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.ANGIO.CORON",
+      "nome": "Angioplastia coronária",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.CAT.ESQ",
+      "nome": "Cateterismo esquerdo",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.CDI.IMPL",
+      "nome": "Implante de CDI",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.CORON.ANGIO",
+      "nome": "Coronariografia + Angioplastia",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.CORON.DIAG",
+      "nome": "Coronariografia diagnóstica",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.CRT.IMPL",
+      "nome": "Implante de CRT",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.EF",
+      "nome": "Estudo eletrofisiológico",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "UDIC.PM.IMPL",
+      "nome": "Implante de pacemaker",
+      "grupo": "udic",
+      "grupo_nome": "UDIC",
+      "subgrupo": null,
+      "local": "udic",
+      "unidade": null
+    },
+    {
+      "codigo": "02.00.00.04",
+      "nome": "Pericardiocentese",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "02.03.00.54",
+      "nome": "Pacemaker externo",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "02.06.00.28",
+      "nome": "Reanimação cardiopulmonar",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "urgencia",
+      "unidade": null
+    },
+    {
+      "codigo": "02.06.00.60",
+      "nome": "Pacing externo",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "02.99.01.05",
+      "nome": "Cateter venoso central",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "02.99.01.07",
+      "nome": "Gasimetria arterial",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "80.90.01.02",
+      "nome": "Biópsia miocárdica",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "80.90.01.03",
+      "nome": "Biópsia pericárdica",
+      "grupo": "procedimentos",
+      "grupo_nome": "PROCEDIMENTOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "01.03.00.04",
+      "nome": "Relatório de processo clínico",
+      "grupo": "relatorios",
+      "grupo_nome": "RELATÓRIOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "02.06.00.20",
+      "nome": "Relatório médico",
+      "grupo": "relatorios",
+      "grupo_nome": "RELATÓRIOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "07.00.00.18",
+      "nome": "Relatório médico baseado no processo clínico",
+      "grupo": "relatorios",
+      "grupo_nome": "RELATÓRIOS",
+      "subgrupo": null,
+      "local": "enfermaria",
+      "unidade": null
+    },
+    {
+      "codigo": "01.03.00.07",
+      "nome": "Avaliação inicial do doente crítico",
+      "grupo": "medicina_intensiva",
+      "grupo_nome": "MEDICINA INTENSIVA",
+      "subgrupo": null,
+      "local": "urgencia",
+      "unidade": "1h"
+    },
+    {
+      "codigo": "01.03.00.08",
+      "nome": "Assistência permanente adicional",
+      "grupo": "medicina_intensiva",
+      "grupo_nome": "MEDICINA INTENSIVA",
+      "subgrupo": null,
+      "local": "urgencia",
+      "unidade": "a cada hora"
+    },
+    {
+      "codigo": "01.03.00.31",
+      "nome": "Deslocação médica à empresa",
+      "grupo": "atividade_externa",
+      "grupo_nome": "ATIVIDADE EXTERNA",
+      "subgrupo": null,
+      "local": "consulta_externa",
       "unidade": null
     }
   ],
-  "grupos": {
-    "enfermaria": "ENFERMARIA",
-    "urgencia": "URGÊNCIA",
-    "mcdt": "MEIOS COMPLEMENTARES",
-    "consulta_externa": "CONSULTA EXTERNA"
-  }
+  "locais": [
+    {
+      "key": "enfermaria",
+      "nome": "Enfermaria"
+    },
+    {
+      "key": "urgencia",
+      "nome": "Urgência"
+    },
+    {
+      "key": "udic",
+      "nome": "UDIC"
+    },
+    {
+      "key": "mcdt",
+      "nome": "Meios complementares (MCDTs)"
+    },
+    {
+      "key": "consulta_externa",
+      "nome": "Consulta Externa"
+    }
+  ]
 }

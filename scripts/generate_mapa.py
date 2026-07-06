@@ -5,10 +5,12 @@ NON-DESTRUCTIVE approach for existing content: only modifies text content,
 never removes or creates structural XML elements in the existing tables.
 NEW content (legend table) is appended after the signature.
 
-Now includes:
-- Act codes instead of names in ACTOS column
-- Grouping by activity type (Enfermaria, Urgência, MCDT, Consulta Externa)
-- Legend table with totals per code, per group, and grand total
+v2: Includes:
+- 5 new locais (Enfermaria, Urgência, UDIC, MCDTs, Consulta Externa)
+- 9 functional areas for grouping
+- Legend table with totals per area and grand total
+- Custom locais support
+- Act codes only in ACTOS column (no descriptions)
 
 Usage: python generate_mapa.py <input_template.docx> <output.docx> <json_data_file>
 """
@@ -24,7 +26,7 @@ from docx.oxml import OxmlElement
 
 # Import act codes
 sys.path.insert(0, '/home/z/my-project/scripts')
-from actos_codigos import ACTOS, GRUPO_ORDEM, GRUPO_NOMES
+from actos_codigos import ACTOS, GRUPO_ORDEM, GRUPO_NOMES, LOCAIS_DEFAULT
 
 
 def set_cell_text_safe(cell, text):
@@ -60,92 +62,74 @@ def set_cell_text_safe(cell, text):
             tc.remove(p)
 
 
-def create_legend_table(doc, pacientes):
-    """
-    Create a legend table at the end of the document (after signature).
-    Lists each used code with its name and count.
-    Groups by activity type with subtotals, plus a grand total.
-    """
-    # --- Collect data ---
-    # Count occurrences per code
-    code_counts = Counter()
-    code_names = {}  # code -> (name, grupo)
-    for p in pacientes:
-        codigo = p.get('acto_codigo', '') or p.get('actos', '')
-        if not codigo:
-            continue
-        # Try to get name from dictionary
-        if codigo in ACTOS:
-            nome = ACTOS[codigo]['nome']
-            grupo = ACTOS[codigo]['grupo']
+def _make_table_row(cells_data, is_header=False, is_group_row=False, is_total_row=False):
+    """Helper to create a DOCX table row from cell data."""
+    tr = OxmlElement('w:tr')
+    for i, (text, width) in enumerate(cells_data):
+        tc = OxmlElement('w:tc')
+        tcPr = OxmlElement('w:tcPr')
+        tcW = OxmlElement('w:tcW')
+        tcW.set(qn('w:w'), str(width))
+        tcW.set(qn('w:type'), 'dxa')
+        tcPr.append(tcW)
+
+        vAlign = OxmlElement('w:vAlign')
+        vAlign.set(qn('w:val'), 'center')
+        tcPr.append(vAlign)
+
+        if is_group_row or is_total_row:
+            shd = OxmlElement('w:shd')
+            shd.set(qn('w:val'), 'clear')
+            shd.set(qn('w:color'), 'auto')
+            shd.set(qn('w:fill'), 'D9E2F3')
+            tcPr.append(shd)
+
+        tc.append(tcPr)
+
+        p = OxmlElement('w:p')
+        pPr_el = OxmlElement('w:pPr')
+        jc_el = OxmlElement('w:jc')
+        if i == 2:
+            jc_el.set(qn('w:val'), 'right')
         else:
-            nome = p.get('acto', p.get('actos', ''))
-            grupo = p.get('grupo', 'outros')
+            jc_el.set(qn('w:val'), 'left')
+        pPr_el.append(jc_el)
+        p.append(pPr_el)
 
-        k_str = p.get('k', '1')
-        try:
-            k_val = int(float(k_str.replace(',', '.')))
-        except (ValueError, TypeError):
-            k_val = 1
+        r = OxmlElement('w:r')
+        rPr = OxmlElement('w:rPr')
 
-        code_counts[codigo] += k_val
-        code_names[codigo] = (nome, grupo)
+        rFonts = OxmlElement('w:rFonts')
+        rFonts.set(qn('w:ascii'), 'Arial')
+        rFonts.set(qn('w:hAnsi'), 'Arial')
+        rPr.append(rFonts)
 
-    if not code_counts:
-        return  # Nothing to add
+        sz = OxmlElement('w:sz')
+        sz.set(qn('w:val'), '18')
+        rPr.append(sz)
+        szCs = OxmlElement('w:szCs')
+        szCs.set(qn('w:val'), '18')
+        rPr.append(szCs)
 
-    # --- Add "LEGENDA DE CÓDIGOS" heading paragraph ---
-    # Find the signature paragraph and add after it
-    sig_para = None
-    for p in doc.paragraphs:
-        if 'Assinatura' in p.text:
-            sig_para = p
-            break
+        if is_header or is_group_row or is_total_row:
+            b = OxmlElement('w:b')
+            rPr.append(b)
 
-    # Create heading paragraph
-    heading_p = OxmlElement('w:p')
+        r.append(rPr)
+        t = OxmlElement('w:t')
+        t.text = str(text)
+        t.set(qn('xml:space'), 'preserve')
+        r.append(t)
+        p.append(r)
+        tc.append(p)
+        tr.append(tc)
+    return tr
 
-    # Paragraph properties: spacing before/after
-    pPr = OxmlElement('w:pPr')
-    spacing = OxmlElement('w:spacing')
-    spacing.set(qn('w:before'), '240')
-    spacing.set(qn('w:after'), '120')
-    pPr.append(spacing)
-    # Center alignment
-    jc = OxmlElement('w:jc')
-    jc.set(qn('w:val'), 'center')
-    pPr.append(jc)
-    heading_p.append(pPr)
 
-    # Bold run with heading text
-    r = OxmlElement('w:r')
-    rPr = OxmlElement('w:rPr')
-    b = OxmlElement('w:b')
-    rPr.append(b)
-    sz = OxmlElement('w:sz')
-    sz.set(qn('w:val'), '20')  # 10pt
-    rPr.append(sz)
-    rFonts = OxmlElement('w:rFonts')
-    rFonts.set(qn('w:ascii'), 'Arial')
-    rFonts.set(qn('w:hAnsi'), 'Arial')
-    rPr.append(rFonts)
-    r.append(rPr)
-    t = OxmlElement('w:t')
-    t.text = 'LEGENDA DE CÓDIGOS'
-    t.set(qn('xml:space'), 'preserve')
-    r.append(t)
-    heading_p.append(r)
-
-    if sig_para is not None:
-        sig_para._p.addnext(heading_p)
-    else:
-        # Fallback: add to end of body
-        doc.element.body.append(heading_p)
-
-    # --- Build the table ---
+def _make_table_with_borders():
+    """Create a table OxmlElement with borders and grid."""
     tbl = OxmlElement('w:tbl')
 
-    # Table properties
     tblPr = OxmlElement('w:tblPr')
     tblStyle = OxmlElement('w:tblStyle')
     tblStyle.set(qn('w:val'), 'Tabelacomgrelha')
@@ -164,98 +148,111 @@ def create_legend_table(doc, pacientes):
         tblBorders.append(border)
     tblPr.append(tblBorders)
 
-    # Table grid (3 columns: Código, Descrição, Total)
     tblGrid = OxmlElement('w:tblGrid')
-    for w_val in ['1800', '5200', '1200']:  # Código, Descrição, Total
+    for w_val in ['1800', '5200', '1200']:
         gridCol = OxmlElement('w:gridCol')
         gridCol.set(qn('w:w'), w_val)
         tblGrid.append(gridCol)
+
     tbl.append(tblPr)
     tbl.append(tblGrid)
+    return tbl
 
-    # --- Helper to create table rows ---
-    def make_row(cells_data, is_header=False, is_group_row=False, is_total_row=False):
-        tr = OxmlElement('w:tr')
-        for i, (text, width) in enumerate(cells_data):
-            tc = OxmlElement('w:tc')
-            tcPr = OxmlElement('w:tcPr')
-            tcW = OxmlElement('w:tcW')
-            tcW.set(qn('w:w'), str(width))
-            tcW.set(qn('w:type'), 'dxa')
-            tcPr.append(tcW)
 
-            # Vertical alignment center
-            vAlign = OxmlElement('w:vAlign')
-            vAlign.set(qn('w:val'), 'center')
-            tcPr.append(vAlign)
+def create_legend_table(doc, pacientes, custom_actos=None):
+    """
+    Create a legend table at the end of the document (after signature).
+    Lists each used code with its name and count, grouped by 9 functional areas.
+    Includes totals per area and grand total.
+    """
+    custom_actos = custom_actos or {}
 
-            # Shading for group/total rows
-            if is_group_row or is_total_row:
-                shd = OxmlElement('w:shd')
-                shd.set(qn('w:val'), 'clear')
-                shd.set(qn('w:color'), 'auto')
-                shd.set(qn('w:fill'), 'D9E2F3')  # Light blue
-                tcPr.append(shd)
+    # --- Collect data ---
+    code_counts = Counter()
+    code_names = {}  # code -> (name, grupo)
+    for p in pacientes:
+        codigo = p.get('acto_codigo', '') or p.get('actos', '')
+        if not codigo:
+            continue
+        # Try to get name from dictionary
+        if codigo in ACTOS:
+            nome = ACTOS[codigo]['nome']
+            grupo = ACTOS[codigo]['grupo']
+        elif codigo in custom_actos:
+            nome = custom_actos[codigo].get('nome', codigo)
+            grupo = custom_actos[codigo].get('grupo', 'outros')
+        else:
+            nome = p.get('acto', p.get('actos', ''))
+            grupo = p.get('grupo', 'outros')
 
-            tc.append(tcPr)
+        k_str = p.get('k', '1')
+        try:
+            k_val = int(float(k_str.replace(',', '.')))
+        except (ValueError, TypeError):
+            k_val = 1
 
-            # Paragraph
-            p = OxmlElement('w:p')
-            pPr_el = OxmlElement('w:pPr')
-            jc_el = OxmlElement('w:jc')
-            if i == 2:  # Total column: right-aligned
-                jc_el.set(qn('w:val'), 'right')
-            else:
-                jc_el.set(qn('w:val'), 'left')
-            pPr_el.append(jc_el)
-            p.append(pPr_el)
+        code_counts[codigo] += k_val
+        code_names[codigo] = (nome, grupo)
 
-            # Run
-            r = OxmlElement('w:r')
-            rPr = OxmlElement('w:rPr')
+    if not code_counts:
+        return
 
-            # Font
-            rFonts = OxmlElement('w:rFonts')
-            rFonts.set(qn('w:ascii'), 'Arial')
-            rFonts.set(qn('w:hAnsi'), 'Arial')
-            rPr.append(rFonts)
+    # --- Add "LEGENDA DE CÓDIGOS" heading paragraph ---
+    sig_para = None
+    for p in doc.paragraphs:
+        if 'Assinatura' in p.text:
+            sig_para = p
+            break
 
-            # Size 9pt (18 half-points)
-            sz = OxmlElement('w:sz')
-            sz.set(qn('w:val'), '18')
-            rPr.append(sz)
-            szCs = OxmlElement('w:szCs')
-            szCs.set(qn('w:val'), '18')
-            rPr.append(szCs)
+    heading_p = OxmlElement('w:p')
+    pPr = OxmlElement('w:pPr')
+    spacing = OxmlElement('w:spacing')
+    spacing.set(qn('w:before'), '240')
+    spacing.set(qn('w:after'), '120')
+    pPr.append(spacing)
+    jc = OxmlElement('w:jc')
+    jc.set(qn('w:val'), 'center')
+    pPr.append(jc)
+    heading_p.append(pPr)
 
-            # Bold for header/group/total rows
-            if is_header or is_group_row or is_total_row:
-                b = OxmlElement('w:b')
-                rPr.append(b)
+    r = OxmlElement('w:r')
+    rPr = OxmlElement('w:rPr')
+    b = OxmlElement('w:b')
+    rPr.append(b)
+    sz = OxmlElement('w:sz')
+    sz.set(qn('w:val'), '20')
+    rPr.append(sz)
+    rFonts = OxmlElement('w:rFonts')
+    rFonts.set(qn('w:ascii'), 'Arial')
+    rFonts.set(qn('w:hAnsi'), 'Arial')
+    rPr.append(rFonts)
+    r.append(rPr)
+    t = OxmlElement('w:t')
+    t.text = 'LEGENDA DE CÓDIGOS'
+    t.set(qn('xml:space'), 'preserve')
+    r.append(t)
+    heading_p.append(r)
 
-            r.append(rPr)
-            t = OxmlElement('w:t')
-            t.text = text
-            t.set(qn('xml:space'), 'preserve')
-            r.append(t)
-            p.append(r)
-            tc.append(p)
-            tr.append(tc)
-        return tr
+    if sig_para is not None:
+        sig_para._p.addnext(heading_p)
+    else:
+        doc.element.body.append(heading_p)
+
+    # --- Build the legend table ---
+    tbl = _make_table_with_borders()
 
     # Header row
-    tbl.append(make_row([
+    tbl.append(_make_table_row([
         ('CÓDIGO', 1800),
         ('DESCRIÇÃO DO ATO', 5200),
         ('TOTAL', 1200),
     ], is_header=True))
 
-    # Data rows grouped by group
+    # Data rows grouped by area
     grand_total = 0
     grupo_order = GRUPO_ORDEM + ['outros']
 
     for grupo_key in grupo_order:
-        # Find all codes in this group
         grupo_codes = {
             code: count for code, count in code_counts.items()
             if code_names.get(code, ('', ''))[1] == grupo_key
@@ -263,13 +260,12 @@ def create_legend_table(doc, pacientes):
         if not grupo_codes:
             continue
 
-        # Group subtotal
         grupo_total = sum(grupo_codes.values())
         grand_total += grupo_total
         grupo_label = GRUPO_NOMES.get(grupo_key, 'OUTROS')
 
-        # Group header row (merged look: code column empty, description=group name, total=subtotal)
-        tbl.append(make_row([
+        # Group header row
+        tbl.append(_make_table_row([
             ('', 1800),
             (grupo_label, 5200),
             (str(grupo_total), 1200),
@@ -279,14 +275,14 @@ def create_legend_table(doc, pacientes):
         for code in sorted(grupo_codes.keys()):
             count = grupo_codes[code]
             nome = code_names[code][0]
-            tbl.append(make_row([
+            tbl.append(_make_table_row([
                 (code, 1800),
                 (nome, 5200),
                 (str(count), 1200),
             ]))
 
     # Grand total row
-    tbl.append(make_row([
+    tbl.append(_make_table_row([
         ('', 1800),
         ('TOTAL GERAL', 5200),
         (str(grand_total), 1200),
@@ -331,8 +327,7 @@ def fill_template(template_path, output_path, data):
     t1 = doc.tables[1]
     pacientes = data.get('pacientes', [])
 
-    # --- GROUP PATIENTS BY ACTIVITY TYPE ---
-    # Sort by group order, then by date within each group
+    # --- GROUP PATIENTS BY ACTIVITY TYPE (9 areas) ---
     grupo_rank = {g: i for i, g in enumerate(GRUPO_ORDEM)}
     grupo_rank['outros'] = 999
 
@@ -351,9 +346,7 @@ def fill_template(template_path, output_path, data):
             group_separators.append((i, g))
             prev_grupo = g
 
-    # Build flat list: [separator_or_patient, ...]
-    # separator = {"__separator__": True, "grupo": "enfermaria"}
-    # patient = original patient dict
+    # Build flat list with separators
     flat_items = []
     sep_idx = 0
     for i, p in enumerate(sorted_pacientes):
@@ -411,17 +404,15 @@ def fill_template(template_path, output_path, data):
         row_idx, row_tcs = data_row_map[i]
 
         if item.get("__separator__"):
-            # Separator row: put group name in ACTOS column (index 4), clear rest
             grupo_nome = GRUPO_NOMES.get(item["grupo"], "OUTROS")
             for ci in range(min(len(row_tcs), 9)):
                 from docx.table import _Cell
                 cell = _Cell(row_tcs[ci], t1)
-                if ci == 4:  # ACTOS column
+                if ci == 4:
                     set_cell_text_safe(cell, f"--- {grupo_nome} ---")
                 else:
                     set_cell_text_safe(cell, "")
         else:
-            # Patient row
             pac = item
             data_val = pac.get('data', '')
             if data_val:
@@ -432,7 +423,7 @@ def fill_template(template_path, output_path, data):
                 except:
                     pass
 
-            # Use acto_codigo for ACTOS column, fall back to actos field
+            # ACTOS column: apenas o CÓDIGO
             acto_display = pac.get('acto_codigo', '') or pac.get('actos', '')
 
             fill_values = [
@@ -464,21 +455,49 @@ def fill_template(template_path, output_path, data):
     )
 
     # === TABLE 2: Local dos Actos ===
+    # Updated: 5 new locais + custom
     t2 = doc.tables[2]
     locais = data.get('localActos', [])
+
+    # New mapping: Enfermaria, Urgência, UDIC, MCDTs, Consulta Externa
+    # Also support custom locais mapped to the "Outros" cell
     locais_map = {
-        'Internamento': 1,
-        'Bloco': 3,
-        'Parto': 5,
-        'Estomatologia': 7,
-        'Fisioterapia': 9,
+        'Enfermaria': 1,
+        'Urgência': 3,
+        'UDIC': 5,
+        'Meios complementares (MCDTs)': 7,
+        'Consulta Externa': 9,
         'Outros': 11,
     }
 
+    # Map locais keys to their display names
+    locais_key_to_name = {l['key']: l['nome'] for l in LOCAIS_DEFAULT}
+
+    # Mark locais
+    locais_to_mark = set()
+    for loc_key in locais:
+        if loc_key in locais_key_to_name:
+            locais_to_mark.add(locais_key_to_name[loc_key])
+        else:
+            # Custom local -> mark as "Outros" and we'll add the name
+            locais_to_mark.add('Outros')
+
+    # Also auto-detect locais from pacientes if locaisUsados is present
+    locais_usados = data.get('locaisUsados', [])
+    for loc_key in locais_usados:
+        if loc_key in locais_key_to_name:
+            locais_to_mark.add(locais_key_to_name[loc_key])
+
     for loc_name, cell_idx in locais_map.items():
         cell = t2.rows[0].cells[cell_idx]
-        mark = '( X )' if loc_name in locais else '(   )'
+        mark = '( X )' if loc_name in locais_to_mark else '(   )'
         set_cell_text_safe(cell, mark)
+
+    # If there are custom locais, add their names to the Outros cell
+    custom_locais = [loc for loc in locais if loc not in locais_key_to_name]
+    if custom_locais:
+        outros_cell = t2.rows[0].cells[11]
+        set_cell_text_safe(outros_cell, f'( X ) {", ".join(custom_locais)}')
 
     # === SIGNATURE PARAGRAPH ===
     assinatura = data.get('assinatura', '')
@@ -507,7 +526,8 @@ def fill_template(template_path, output_path, data):
             break
 
     # === LEGEND TABLE ===
-    create_legend_table(doc, pacientes)
+    custom_actos = data.get('customActos', {})
+    create_legend_table(doc, pacientes, custom_actos)
 
     doc.save(output_path)
     print(f"DOCX generated: {output_path}")
